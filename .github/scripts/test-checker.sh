@@ -23,6 +23,24 @@ git rm -q --cached .github/workflows/pr-gate.yml
 reject 'missing required workflows: .github/workflows/pr-gate.yml'
 git add .github/workflows/pr-gate.yml
 
+# A second CI OK must be rejected by the real Git pathspec and checker together.
+for ext in yml yaml YML YAML; do
+  extra=".github/workflows/extra.$ext"
+  cat > "$extra" <<'EOF'
+on: pull_request
+permissions: write-all
+jobs:
+  rogue:
+    name: CI OK
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"
+EOF
+  git add "$extra"
+  reject "$extra: a new workflow needs its own contract in workflow.rs first"
+  git rm -qf "$extra"
+done
+
 fixtures=tools/check/tests/fixtures
 mkdir -p "$fixtures"
 cp "$root/$fixtures/good.ttl" "$fixtures/bad.ttl"

@@ -21,7 +21,7 @@ bash .github/scripts/test-scan.sh
 )
 root=$PWD
 check_tracked() {
-  git ls-files -z -- ':(icase)*.ttl' '.github/workflows/*.yml' '.github/workflows/*.yaml' |
+  git ls-files -z -- ':(icase)*.ttl' ':(icase).github/workflows/*.yml' ':(icase).github/workflows/*.yaml' |
     "$root/tools/target/debug/check"
 }
 check_tracked

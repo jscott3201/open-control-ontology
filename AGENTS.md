@@ -42,4 +42,5 @@ Release by PR from `development` to `main` using a merge commit once
   ASHRAE text.
 - `.agents/gate.sh` is the single source of gate commands. Workflows only
   call it. Pin actions by full commit SHA.
+- The workflow set is closed: add a contract in `tools/check/src/workflow.rs` before adding a workflow.
 - Consumers pin producers. Advance a pin when the consumer needs a feature.

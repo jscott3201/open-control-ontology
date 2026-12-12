@@ -23,23 +23,21 @@ fn check_action(action: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn check_node(node: &Value, gating: bool, aggregate: bool) -> Result<(), String> {
+fn check_node(node: &Value, aggregate: bool) -> Result<(), String> {
     if let Some(action) = node.get("uses") {
         check_action(action.as_str().ok_or("invalid uses")?)?;
     }
-    if gating {
-        for key in ["continue-on-error", "permissions", "defaults"] {
-            if node.get(key).is_some() {
-                return Err(format!("forbidden job or step override: {key}"));
-            }
+    for key in ["continue-on-error", "permissions", "defaults"] {
+        if node.get(key).is_some() {
+            return Err(format!("forbidden job or step override: {key}"));
         }
-        if aggregate {
-            if node["if"] != "always()" {
-                return Err("ci-ok must run with if: always()".into());
-            }
-        } else if node.get("if").is_some() {
-            return Err("unexpected if on job or step".into());
+    }
+    if aggregate {
+        if node["if"] != "always()" {
+            return Err("ci-ok must run with if: always()".into());
         }
+    } else if node.get("if").is_some() {
+        return Err("unexpected if on job or step".into());
     }
     Ok(())
 }
@@ -49,19 +47,32 @@ fn yaml(text: &str) -> Result<Value, String> {
 }
 
 pub fn validate(path: &str, text: &str) -> Result<(), String> {
+    let (triggers, command) = match path {
+        PR => (
+            "pull_request: {branches: [development]}\nworkflow_dispatch:",
+            "bash .agents/gate.sh",
+        ),
+        RELEASE => (
+            "push: {branches: [development, main]}\n\
+             pull_request: {branches: [main]}\n\
+             schedule: [{cron: '23 6 * * *'}]\n\
+             workflow_dispatch:",
+            "bash .agents/gate.sh full",
+        ),
+        _ => return Err("a new workflow needs its own contract in workflow.rs first".into()),
+    };
     let doc = yaml(text)?;
     let jobs = doc["jobs"].as_mapping().ok_or("missing jobs")?;
-    let gating = matches!(path, PR | RELEASE);
     for (id, job) in jobs {
-        check_node(job, gating, id == "ci-ok")?;
+        check_node(job, id == "ci-ok")?;
         if let Some(steps) = job["steps"].as_sequence() {
             for step in steps {
-                check_node(step, gating, false)?;
+                check_node(step, false)?;
             }
         }
     }
-    if !gating {
-        return Ok(());
+    if doc["on"] != yaml(triggers)? {
+        return Err("unexpected workflow triggers (on)".into());
     }
     if doc["permissions"] != yaml("contents: read")? {
         return Err("permissions must be contents: read only".into());
@@ -69,17 +80,18 @@ pub fn validate(path: &str, text: &str) -> Result<(), String> {
     if doc["defaults"] != yaml("run: {shell: bash}")? {
         return Err("expected default bash shell".into());
     }
-    let (branches, command) = if path == PR {
-        ("[development]", "bash .agents/gate.sh")
-    } else {
-        ("[main]", "bash .agents/gate.sh full")
-    };
-    if doc["on"]["pull_request"] != yaml(&format!("branches: {branches}"))? {
-        return Err("unexpected pull request trigger".into());
-    }
     let ci = &doc["jobs"]["ci-ok"];
     if jobs.len() != 2 || ci["name"] != "CI OK" || ci["needs"] != yaml("[gate]")? {
         return Err("CI OK must need every other job (gate)".into());
+    }
+    for (id, minutes) in [("gate", 20), ("ci-ok", 5)] {
+        let job = &doc["jobs"][id];
+        if job["runs-on"] != "ubuntu-latest" {
+            return Err(format!("{id} requires runs-on: ubuntu-latest"));
+        }
+        if job["timeout-minutes"] != minutes {
+            return Err(format!("{id} requires timeout-minutes: {minutes}"));
+        }
     }
     let results = yaml(
         r#"

@@ -133,6 +133,32 @@ fn aggregate_checks_all_results() {
 fn disjoint_pr_targets_and_valid_yaml() {
     reject(PR, "[development]", "[development, main]", "trigger");
     reject(RELEASE, "[main]", "[development]", "trigger");
+    reject(PR, "on:", "on:\n  push:", "workflow triggers");
+    reject(
+        RELEASE,
+        "on:",
+        "on:\n  pull_request_target:",
+        "workflow triggers",
+    );
+    reject(RELEASE, "23 6", "24 6", "workflow triggers");
+    reject(PR, "  workflow_dispatch:", "", "workflow triggers");
     assert!(validate(PR, "jobs: [").is_err());
     assert!(validate(PR, "{}").unwrap_err().contains("missing jobs"));
+}
+
+#[test]
+fn both_jobs_require_hosted_runners_and_time_limits() {
+    for path in [PR, RELEASE] {
+        for (job, minutes) in [("gate", 20), ("ci-ok", 5)] {
+            let timeout = format!("timeout-minutes: {minutes}");
+            let reason = format!("{job} requires {timeout}");
+            reject(path, &timeout, "", &reason);
+            reject(path, &timeout, "timeout-minutes: 60", &reason);
+            let source = if path == PR { DEV } else { PROD };
+            let (before, after) = source.split_once(&timeout).unwrap();
+            let changed = after.replacen("ubuntu-latest", "self-hosted", 1);
+            let error = validate(path, &format!("{before}{timeout}{changed}")).unwrap_err();
+            assert_eq!(error, format!("{job} requires runs-on: ubuntu-latest"));
+        }
+    }
 }
