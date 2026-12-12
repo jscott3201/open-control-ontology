@@ -46,6 +46,29 @@ fn demand_override_matches_ancestors_but_not_the_reverse() {
     }
 }
 
+fn tag(name: &str) -> String {
+    format!("<https://brickschema.org/schema/BrickTag#{name}>")
+}
+
+#[test]
+fn demand_override_declares_exact_tags() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let declarations =
+        graph(&std::fs::read(root.join("extensions/brick_extension_oco.ttl")).unwrap()).unwrap();
+    let class =
+        NamedNodeRef::new("https://w3id.org/open-control/brick#Demand_Override_Status").unwrap();
+    let predicate =
+        NamedNodeRef::new("https://brickschema.org/schema/Brick#hasAssociatedTag").unwrap();
+    let tags = declarations
+        .objects_for_subject_predicate(class, predicate)
+        .map(|term| term.to_string())
+        .collect::<Names>();
+    assert_eq!(
+        tags,
+        Names::from(["Demand", "Overridden", "Point", "Status"].map(tag))
+    );
+}
+
 #[test]
 fn downstream_tag_rule_infers_demand_only_for_the_specialization() {
     use shifty_engine::{CompiledShapes, SessionData, SessionOptions};
@@ -94,12 +117,14 @@ fn downstream_tag_rule_infers_demand_only_for_the_specialization() {
             .map(|t| t.object.to_string())
             .collect::<Names>()
     };
-    let expected = |name: &str| format!("<https://brickschema.org/schema/BrickTag#{name}>");
     assert_eq!(
         tags("urn:test:demand"),
-        Names::from(["Demand", "Overridden", "Point", "Status"].map(expected))
+        Names::from(["Demand", "Overridden", "Point", "Status"].map(tag))
     );
-    assert!(!tags("urn:test:generic").contains(&expected("Demand")));
+    assert_eq!(
+        tags("urn:test:generic"),
+        Names::from(["Overridden", "Point", "Status"].map(tag))
+    );
 }
 
 fn ttl(body: &str) -> Graph {
