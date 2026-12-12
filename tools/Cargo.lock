@@ -32,6 +32,7 @@ dependencies = [
 name = "check"
 version = "0.1.0"
 dependencies = [
+ "oxrdf",
  "oxttl",
  "serde",
  "serde_json",

@@ -1,0 +1,262 @@
+//! Declaration roles, metadata, references and measured versus computed points.
+
+use super::*;
+
+const CLASS: &str = iri!(owl, "Class");
+const SHAPE: &str = iri!(sh, "NodeShape");
+const OBJECT: &str = iri!(owl, "ObjectProperty");
+const DATA: &str = iri!(owl, "DatatypeProperty");
+const INDIVIDUAL: &str = iri!(owl, "NamedIndividual");
+const FUNCTION: &str = iri!(oco, "DerivationFunction");
+const INPUT: &str = iri!(oco, "inputClass");
+const USES: &str = iri!(oco, "derivationFunction");
+const DOMAIN: &str = iri!(rdfs, "domain");
+const RANGE: &str = iri!(rdfs, "range");
+const TAG: &str = iri!(brick, "hasAssociatedTag");
+
+fn class(graph: &Graph, brick: &Brick, s: &str) -> bool {
+    graph.get(s).is_some_and(|n| n.is(CLASS)) || brick.live(s).is_ok()
+}
+
+fn metadata(s: &str, n: &Node) -> Result<(), Error> {
+    if !n.english(LABEL) {
+        return fail(s, Lint::Label);
+    }
+    if !n.english(DEFINITION) {
+        return fail(s, Lint::Definition);
+    }
+    Ok(())
+}
+
+fn class_name(s: &str, name: &str, brick: &Brick) -> Result<(), Error> {
+    if name.len() > 64 {
+        return fail(s, Lint::Length);
+    }
+    if !name.split('_').all(|word| {
+        word.starts_with(|c: char| c.is_ascii_uppercase())
+            && word.bytes().all(|c| c.is_ascii_alphanumeric())
+    }) {
+        return fail(s, Lint::Name);
+    }
+    if brick.collision(name) {
+        return fail(s, Lint::Collision);
+    }
+    Ok(())
+}
+
+fn property(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
+    if !n.one(DOMAIN).and_then(named).is_some_and(|d| {
+        class(graph, brick, d) && (![INPUT, USES].contains(&s) || d == iri!(oco, "DerivedSignal"))
+    }) {
+        return fail(s, Lint::Domain);
+    }
+    let Some(range) = n.one(RANGE).and_then(named) else {
+        return fail(s, Lint::Range);
+    };
+    if n.is(OBJECT) {
+        if !class(graph, brick, range) {
+            return fail(s, Lint::Range);
+        }
+    } else if !range
+        .strip_prefix("http://www.w3.org/2001/XMLSchema#")
+        .is_some_and(|x| {
+            matches!(
+                x,
+                "string"
+                    | "boolean"
+                    | "integer"
+                    | "decimal"
+                    | "float"
+                    | "double"
+                    | "dateTime"
+                    | "date"
+                    | "duration"
+                    | "anyURI"
+                    | "nonNegativeInteger"
+                    | "positiveInteger"
+                    | "int"
+                    | "long"
+            )
+        })
+    {
+        return fail(s, Lint::Range);
+    }
+    if (s == INPUT && range != iri!(brick, "Class")) || (s == USES && range != FUNCTION) {
+        return fail(s, Lint::Range);
+    }
+    Ok(())
+}
+
+fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
+    let roles = [CLASS, OBJECT, DATA, INDIVIDUAL, iri!(sh, "PropertyShape")];
+    let count = roles.iter().filter(|ty| n.is(ty)).count();
+    if count > 1 || (n.is(SHAPE) && !n.is(CLASS) && count > 0) {
+        return fail(s, Lint::ConflictingTypes);
+    }
+    if [INPUT, USES].contains(&s) && !n.is(OBJECT) {
+        return fail(s, Lint::Declaration);
+    }
+    if n.is(CLASS) || n.0.contains_key(PARENT) || n.0.contains_key(TAG) {
+        if !n.is(CLASS) || !n.is(SHAPE) {
+            return fail(s, Lint::Declaration);
+        }
+        class_name(s, name, brick)?;
+        metadata(s, n)?;
+        if !n.0.contains_key(TAG)
+            || !n
+                .values(TAG)
+                .all(|t| named(t).is_some_and(|tag| brick.tags.contains(tag)))
+        {
+            return fail(s, Lint::Tag);
+        }
+    } else if n.is(OBJECT) || n.is(DATA) {
+        metadata(s, n)?;
+        property(s, n, graph, brick)?;
+    } else if n.is(INDIVIDUAL) || n.is(FUNCTION) {
+        if !n.is(INDIVIDUAL)
+            || !n.is(FUNCTION)
+            || !graph.get(FUNCTION).is_some_and(|ty| ty.is(CLASS))
+        {
+            return fail(s, Lint::FunctionType);
+        }
+        metadata(s, n)?;
+    } else if !n.is(SHAPE) && !n.is(iri!(sh, "PropertyShape")) {
+        return fail(s, Lint::Declaration);
+    }
+    if n.values(TYPE).any(|t| {
+        !named(t).is_some_and(|ty| {
+            roles.contains(&ty) || ty == SHAPE || (ty == FUNCTION && n.is(INDIVIDUAL))
+        })
+    }) {
+        return fail(s, Lint::ConflictingTypes);
+    }
+    Ok(())
+}
+
+fn references(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
+    for (p, values) in &n.0 {
+        if p.starts_with(iri!(oco, "")) {
+            let Some(prop) = graph.get(p) else {
+                return fail(p, Lint::Dangling);
+            };
+            let Some(range) = prop.one(RANGE).and_then(named) else {
+                return fail(p, Lint::Value);
+            };
+            for v in values {
+                let valid = match v {
+                    Term::Literal(l) => prop.is(DATA) && l.datatype().as_str() == range,
+                    Term::NamedNode(o) => {
+                        prop.is(OBJECT)
+                            && if range == iri!(brick, "Class") {
+                                class(graph, brick, o.as_str())
+                            } else {
+                                graph.get(o.as_str()).is_some_and(|target| target.is(range))
+                            }
+                    }
+                    _ => false,
+                };
+                if !valid {
+                    return fail(s, Lint::Value);
+                }
+            }
+        } else if ![
+            TYPE,
+            LABEL,
+            DEFINITION,
+            iri!(rdfs, "comment"),
+            iri!(rdfs, "isDefinedBy"),
+        ]
+        .contains(&p.as_str())
+            && !(n.is(CLASS) && [PARENT, TAG].contains(&p.as_str()))
+            && !((n.is(OBJECT) || n.is(DATA)) && [DOMAIN, RANGE].contains(&p.as_str()))
+            && !((n.is(SHAPE) || n.is(iri!(sh, "PropertyShape"))) && p.starts_with(iri!(sh, "")))
+        {
+            return fail(s, Lint::Declaration);
+        }
+        for o in values.iter().filter_map(named) {
+            if o.starts_with(iri!(oco, "")) && !graph.contains_key(o) {
+                return fail(o, Lint::Dangling);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn point(
+    s: &str,
+    ancestors: &BTreeSet<String>,
+    graph: &Graph,
+    brick: &Brick,
+) -> Result<(), Error> {
+    if [
+        iri!(oco, "SoftwareSignal"),
+        iri!(oco, "DerivedSignal"),
+        iri!(oco, "DerivedAggregate"),
+    ]
+    .contains(&s)
+    {
+        return Ok(());
+    }
+    if ancestors.contains(iri!(oco, "DerivedSignal")) {
+        let Some(n) = graph.get(s) else {
+            return fail(s, Lint::Declaration);
+        };
+        if !n.0.contains_key(INPUT)
+            || !n
+                .values(INPUT)
+                .all(|i| named(i).is_some_and(|id| class(graph, brick, id)))
+        {
+            return fail(s, Lint::Inputs);
+        }
+        if !n
+            .one(USES)
+            .and_then(named)
+            .and_then(|id| graph.get(id))
+            .is_some_and(|f| f.is(FUNCTION) && f.is(INDIVIDUAL))
+        {
+            return fail(s, Lint::Function);
+        }
+    } else if ancestors.contains(iri!(brick, "Point")) {
+        let kinds = [
+            "Sensor",
+            "Status",
+            "Setpoint",
+            "Command",
+            "Parameter",
+            "Alarm",
+        ];
+        let Some((_, suffix)) = s.rsplit_once('_') else {
+            return fail(s, Lint::Suffix);
+        };
+        if !kinds.contains(&suffix)
+            || kinds.iter().any(|kind| {
+                ancestors.contains(&format!("{}{kind}", iri!(brick, ""))) && *kind != suffix
+            })
+        {
+            return fail(s, Lint::Suffix);
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn validate(graph: &Graph, brick: &Brick) -> Result<(), Error> {
+    for (s, n) in graph {
+        if s == ONTOLOGY || s.starts_with(iri!(brick, "")) {
+            continue;
+        }
+        let Some(name) = s
+            .strip_prefix(iri!(oco, ""))
+            .filter(|name| !name.is_empty())
+        else {
+            return fail(s, Lint::Declaration);
+        };
+        declaration(s, name, n, graph, brick)?;
+    }
+    hierarchy::validate(graph, brick)?;
+    for (s, n) in graph {
+        if s.starts_with(iri!(oco, "")) {
+            references(s, n, graph, brick)?;
+        }
+    }
+    Ok(())
+}

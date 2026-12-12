@@ -25,6 +25,39 @@ Licensed standard text (ASHRAE) is never committed.
 
 See [AGENTS.md](AGENTS.md) for the contribution process and local gate.
 
+## Brick extension
+
+Edit [the Turtle source](extensions/brick_extension_oco.ttl), currently an
+ontology header only. From the repository root, regenerate both consumer files:
+
+```sh
+cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
+(cd dist && shasum -a 256 -c brick-extension.nt.sha256)
+```
+
+`pins --check-extension` runs in the gate. Both modes verify the pins first
+and use the same parsed Brick triples. The checker reads at most 1 MiB of
+source, accepts up to 32,768 distinct triples and bounds expanded N-Triples
+at 8 MiB including repeats. It sorts distinct UTF-8 lines by byte, including
+one LF per line. The gate compares both files against fresh bytes in memory.
+The checksum sidecar lets consumers verify `brick-extension.nt` with standard
+tools without changing the upstream pin manifest.
+
+The [revision 1 rules](docs/design/brick-extension.md) apply to the extension
+only. [Checking shapes](checks/classes.ttl) are a syntax-checked placeholder
+for #8, outside the digest. No SHACL validator runs yet.
+
+- A retired Brick term has `owl:deprecated true` (including boolean `1`)
+  or a `brick:deprecation` link. See the [pinned Brick 1.5.0 rule](third_party/Brick.ttl#L5699-L5705)
+  that derives the former from the latter. `brick:aliasOf` identifies aliases.
+- Concrete derived classes use repeated `oco:inputClass` links to classes
+  and one `oco:derivationFunction` link to a named `oco:DerivationFunction`
+  individual. Both object properties have domain `oco:DerivedSignal`, with
+  ranges `brick:Class` and `oco:DerivationFunction` respectively.
+- Brick-to-Brick additions require an entry and domain rationale in
+  [the reviewed edge list](tools/check/src/bin/pins/extension/hierarchy.rs).
+  It is empty. The hierarchy checks do not establish full OWL consistency.
+
 ## License
 
 Original work is licensed under either of

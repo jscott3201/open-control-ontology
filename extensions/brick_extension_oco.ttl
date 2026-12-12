@@ -1,0 +1,13 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://w3id.org/open-control/brick> a owl:Ontology ;
+    owl:imports <https://brickschema.org/schema/1.5/Brick> ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:label "Open Control Brick extension"@en ;
+    dcterms:creator "Open Control contributors" ;
+    dcterms:description "Shared building controls vocabulary for Open Control."@en ;
+    dcterms:license <https://spdx.org/licenses/MIT.html>,
+        <https://spdx.org/licenses/Apache-2.0.html> .

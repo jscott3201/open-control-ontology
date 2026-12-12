@@ -1,0 +1,616 @@
+//! Exercise the full parser and lints. Only synthetic edge cases use a miniature Brick.
+
+use super::*;
+use std::sync::OnceLock;
+
+const PREFIXES: &str = r#"
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc: <http://purl.org/dc/terms/> .
+"#;
+
+const HEADER: &str = r#"
+<https://w3id.org/open-control/brick> a owl:Ontology ;
+ owl:imports <https://brickschema.org/schema/1.5/Brick> ;
+ owl:versionInfo "0.1.0" ; rdfs:label "Test"@en ;
+ dc:creator "Creator" ; dc:description "Fixture"@en ;
+ dc:license <https://spdx.org/licenses/MIT.html>, <https://spdx.org/licenses/Apache-2.0.html> .
+"#;
+
+pub(crate) fn header_fixture() -> String {
+    format!("{PREFIXES}{HEADER}")
+}
+
+fn brick() -> &'static Brick {
+    static VERIFIED: OnceLock<Brick> = OnceLock::new();
+    VERIFIED.get_or_init(|| {
+        super::super::verify(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .as_path(),
+        )
+        .unwrap()
+    })
+}
+
+fn check(body: &str) -> Result<Vec<u8>, Error> {
+    build(format!("{PREFIXES}{HEADER}{body}").as_bytes(), brick())
+}
+
+fn reject(body: &str, why: Lint) {
+    match check(body) {
+        Err(Error::Lint(_, actual)) => assert_eq!(actual, why),
+        other => panic!("expected {why:?}, got {other:?}"),
+    }
+}
+
+fn class(name: &str, parent: &str) -> String {
+    format!(
+        r#"oco:{name} a owl:Class, sh:NodeShape ; rdfs:label "Label"@en ;
+        skos:definition "Definition"@en ; brick:hasAssociatedTag tag:Point ;
+        rdfs:subClassOf {parent} .
+    "#
+    )
+}
+
+fn measured() -> String {
+    class("Sample_Status", "brick:Overridden_Status")
+}
+
+#[test]
+fn header_alone_round_trips_without_prefix_dependencies() {
+    let bytes = check("").unwrap();
+    assert_eq!(bytes.split_inclusive(|b| *b == b'\n').count(), 8);
+    assert_eq!(build(&bytes, brick()).unwrap(), bytes);
+}
+
+#[test]
+fn byte_golden_sorts_escaped_utf8_lines_and_deduplicates() {
+    let a = r#"<urn:s> <urn:p> "é\n\"test\"" ."#;
+    let b = r#"<urn:s> <urn:p> "Z" ."#;
+    let expected = format!("{b}\n{a}\n");
+    for input in [format!("{a}\n{b}\n{a}"), format!("{b}\n{a}")] {
+        assert_eq!(parse(input.as_bytes()).unwrap().1, expected.as_bytes());
+    }
+    let body = measured();
+    assert_eq!(
+        check(&body).unwrap(),
+        check(&format!("{body}{body}")).unwrap()
+    );
+}
+
+#[test]
+fn missing_ontology() {
+    assert!(matches!(
+        build(PREFIXES.as_bytes(), brick()),
+        Err(Error::Header("missing ontology"))
+    ));
+}
+
+macro_rules! header_case {
+    ($test:ident,$from:literal,$to:literal,$reason:literal) => {
+        #[test]
+        fn $test() {
+            let input = format!("{PREFIXES}{}", HEADER.replace($from, $to));
+            assert!(matches!(
+                build(input.as_bytes(), brick()),
+                Err(Error::Header($reason))
+            ));
+        }
+    };
+}
+header_case!(
+    wrong_ontology_type,
+    "owl:Ontology",
+    "owl:Class",
+    "owl:Ontology"
+);
+header_case!(
+    wrong_import,
+    "1.5/Brick",
+    "1.4/Brick",
+    "expected exactly the Brick 1.5 import"
+);
+header_case!(
+    multiple_imports,
+    "1.5/Brick>",
+    "1.5/Brick>, <urn:other>",
+    "expected exactly the Brick 1.5 import"
+);
+header_case!(wrong_licence, "MIT.html", "other", "MIT OR Apache-2.0");
+header_case!(missing_creator, "dc:creator \"Creator\" ;", "", "metadata");
+header_case!(wrong_release, "0.1.0", "1.0.0", "metadata");
+
+#[test]
+fn base_directives_including_trailing_and_mixed_case() {
+    for text in [
+        "@base <https://example.org/> .",
+        "BASE <urn:base>",
+        "BaSe <urn:base>",
+    ] {
+        assert!(matches!(check(text), Err(Error::Base)));
+    }
+    check("# @base <urn:test> .\noco:Shape a sh:NodeShape ; sh:message \"BASE\" .").unwrap();
+}
+
+#[test]
+fn relative_iris_are_syntax_errors() {
+    for body in [
+        "<relative> a owl:Class .",
+        "@prefix x: <relative/> .",
+        "oco:S a sh:NodeShape ; sh:path <x> .",
+    ] {
+        assert!(matches!(check(body), Err(Error::Syntax(_))));
+    }
+}
+
+#[test]
+fn blank_subject_and_object() {
+    for body in ["_:s a sh:NodeShape .", "oco:S sh:property [] ."] {
+        assert!(matches!(check(body), Err(Error::Blank)));
+    }
+}
+
+#[test]
+fn list_constraints_and_rules_are_forbidden_even_with_named_objects() {
+    for predicate in [
+        "or",
+        "and",
+        "in",
+        "xone",
+        "languageIn",
+        "alternativePath",
+        "ignoredProperties",
+        "rule",
+    ] {
+        let body = format!("oco:S a sh:NodeShape ; sh:{predicate} oco:S .");
+        assert!(
+            matches!(check(&body),Err(Error::Forbidden(p)) if p==format!("http://www.w3.org/ns/shacl#{predicate}"))
+        );
+    }
+    for p in ["first", "rest"] {
+        assert!(matches!(
+            check(&format!("oco:S rdf:{p} rdf:nil .")),
+            Err(Error::Forbidden(_))
+        ));
+    }
+}
+
+#[test]
+fn list_path_rejected_but_simple_path_allowed() {
+    for path in ["()", "(brick:hasTag brick:hasTag)"] {
+        assert!(matches!(
+            check(&format!("oco:S a sh:PropertyShape ; sh:path {path} .")),
+            Err(Error::Forbidden(_))
+        ));
+    }
+    check("oco:S a sh:PropertyShape ; sh:path brick:hasTag .").unwrap();
+}
+
+#[test]
+fn expanded_output_is_bounded_even_with_repeated_triples() {
+    let input = format!(
+        "@prefix x: <urn:{}> .\n{}",
+        "a".repeat(8192),
+        "x:s x:p x:o .\n".repeat(400)
+    );
+    assert!(matches!(parse(input.as_bytes()), Err(Error::Limit)));
+}
+
+macro_rules! mutate {
+    ($test:ident,$fixture:expr,$from:literal,$to:literal,$why:ident) => {
+        #[test]
+        fn $test() {
+            reject(&$fixture.replacen($from, $to, 1), Lint::$why);
+        }
+    };
+}
+mutate!(
+    missing_class_type,
+    measured(),
+    "owl:Class, ",
+    "",
+    Declaration
+);
+mutate!(
+    missing_shape_type,
+    measured(),
+    ", sh:NodeShape",
+    "",
+    Declaration
+);
+mutate!(
+    missing_label,
+    measured(),
+    "rdfs:label \"Label\"@en ;",
+    "",
+    Label
+);
+mutate!(blank_label, measured(), "Label", "  ", Label);
+mutate!(foreign_label, measured(), "@en", "@fr", Label);
+mutate!(
+    missing_definition,
+    measured(),
+    "skos:definition \"Definition\"@en ;",
+    "",
+    Definition
+);
+mutate!(blank_definition, measured(), "Definition", " ", Definition);
+mutate!(
+    foreign_definition,
+    measured(),
+    "\"Definition\"@en",
+    "\"Definition\"@fr",
+    Definition
+);
+mutate!(
+    missing_tag,
+    measured(),
+    "brick:hasAssociatedTag tag:Point ;",
+    "",
+    Tag
+);
+mutate!(
+    unknown_tag,
+    measured(),
+    "tag:Point",
+    "tag:Point, tag:Missing",
+    Tag
+);
+mutate!(
+    missing_parent,
+    measured(),
+    ";\n        rdfs:subClassOf brick:Overridden_Status",
+    "",
+    Parent
+);
+mutate!(
+    unknown_parent,
+    measured(),
+    "brick:Overridden_Status",
+    "brick:Missing",
+    Parent
+);
+mutate!(
+    second_parent_unknown,
+    measured(),
+    "brick:Overridden_Status",
+    "brick:Status, oco:Missing",
+    Parent
+);
+mutate!(
+    deprecated_parent,
+    measured(),
+    "brick:Overridden_Status",
+    "brick:Acceleration_Time",
+    Deprecated
+);
+mutate!(
+    alias_parent,
+    measured(),
+    "brick:Overridden_Status",
+    "brick:Discharge_Air_Temperature_Sensor",
+    Alias
+);
+mutate!(
+    inherited_disjointness,
+    measured(),
+    "brick:Overridden_Status",
+    "brick:Overridden_Status, brick:Sensor",
+    Disjoint
+);
+mutate!(
+    wrong_point_kind,
+    measured(),
+    "Sample_Status",
+    "Sample_Sensor",
+    Suffix
+);
+mutate!(
+    missing_point_kind,
+    measured(),
+    "Sample_Status",
+    "Sample",
+    Suffix
+);
+mutate!(
+    lowercase_word,
+    measured(),
+    "Sample_Status",
+    "sample_Status",
+    Name
+);
+mutate!(
+    double_separator,
+    measured(),
+    "Sample_Status",
+    "Sample__Status",
+    Name
+);
+mutate!(
+    live_name_collision,
+    measured(),
+    "Sample_Status",
+    "Overridden_Status",
+    Collision
+);
+mutate!(
+    alias_collision,
+    measured(),
+    "Sample_Status",
+    "Discharge_Air_Temperature_Sensor",
+    Collision
+);
+mutate!(
+    retired_collision,
+    measured(),
+    "Sample_Status",
+    "Acceleration_Time",
+    Collision
+);
+mutate!(
+    external_declaration,
+    measured(),
+    "oco:Sample_Status",
+    "<urn:external>",
+    Declaration
+);
+
+#[test]
+fn name_byte_boundary() {
+    check(&class(&"X".repeat(64), "brick:Equipment")).unwrap();
+    reject(&class(&"X".repeat(65), "brick:Equipment"), Lint::Length);
+}
+
+#[test]
+fn indirect_point_and_cycle() {
+    check(&(measured() + &class("Child_Status", "oco:Sample_Status"))).unwrap();
+    reject(
+        &(measured() + &class("Child", "oco:Sample_Status")),
+        Lint::Suffix,
+    );
+    reject(
+        &(class("First", "oco:Second") + &class("Second", "oco:First, brick:Equipment")),
+        Lint::Cycle,
+    );
+}
+
+fn fixture_brick(body: &str) -> Brick {
+    let mut b = Brick::default();
+    for t in TurtleParser::new().for_slice(format!("{PREFIXES}{body}").as_bytes()) {
+        b.index(t.unwrap());
+    }
+    b
+}
+
+#[test]
+fn deprecation_link_alone_retires_a_class() {
+    let b = fixture_brick("brick:Old a owl:Class ; brick:deprecation [] .");
+    assert_eq!(b.live(iri!(brick, "Old")), Err(Lint::Deprecated));
+}
+
+#[test]
+fn reviewed_edges_need_live_endpoints_and_new_information() {
+    let a = iri!(brick, "A");
+    let b = iri!(brick, "B");
+    let edge = parse(format!("{PREFIXES}brick:A rdfs:subClassOf brick:B .").as_bytes())
+        .unwrap()
+        .0;
+    let verify = |extra: &str| {
+        let base = fixture_brick(&format!(
+            "brick:A a owl:Class . brick:B a owl:Class . {extra}"
+        ));
+        hierarchy::check(&edge, &base, &[(a, b)])
+    };
+    verify("").unwrap();
+    assert!(matches!(
+        verify("brick:B owl:deprecated true ."),
+        Err(Error::Lint(_, Lint::Deprecated))
+    ));
+    assert!(matches!(
+        verify("brick:A rdfs:subClassOf brick:B ."),
+        Err(Error::Lint(_, Lint::RedundantEdge))
+    ));
+    assert!(matches!(
+        verify("brick:B rdfs:subClassOf brick:A ."),
+        Err(Error::Lint(_, Lint::Cycle))
+    ));
+    assert!(matches!(
+        verify("brick:A owl:equivalentClass brick:C . brick:C owl:disjointWith brick:B ."),
+        Err(Error::Lint(_, Lint::Disjoint))
+    ));
+    assert!(matches!(
+        verify("[] a owl:AllDisjointClasses ; owl:members (brick:A brick:B) ."),
+        Err(Error::Lint(_, Lint::Disjoint))
+    ));
+    reject(
+        "brick:Chilled_Water_Valve rdfs:subClassOf brick:Cooling_Valve .",
+        Lint::UnreviewedEdge,
+    );
+}
+
+const PROPERTY: &str = r#"
+oco:limit a owl:DatatypeProperty ; rdfs:domain brick:Status ; rdfs:range xsd:integer ;
+    rdfs:label "Limit"@en ; skos:definition "Limit value"@en .
+"#;
+mutate!(property_label, PROPERTY, "Limit\"@en", "Limit\"@fr", Label);
+mutate!(
+    property_definition,
+    PROPERTY,
+    "Limit value",
+    " ",
+    Definition
+);
+mutate!(
+    unknown_domain,
+    PROPERTY,
+    "brick:Status",
+    "brick:Missing",
+    Domain
+);
+mutate!(
+    wrong_datatype_range,
+    PROPERTY,
+    "xsd:integer",
+    "brick:Status",
+    Range
+);
+mutate!(
+    unknown_datatype,
+    PROPERTY,
+    "xsd:integer",
+    "xsd:unknown",
+    Range
+);
+mutate!(
+    wrong_object_range,
+    PROPERTY,
+    "owl:DatatypeProperty",
+    "owl:ObjectProperty",
+    Range
+);
+mutate!(
+    conflicting_roles,
+    PROPERTY,
+    "owl:DatatypeProperty",
+    "owl:DatatypeProperty, owl:ObjectProperty",
+    ConflictingTypes
+);
+
+#[test]
+fn typed_property_values_and_dangling_links() {
+    let source = measured() + PROPERTY;
+    reject(
+        &(source.replace("domain brick:Status", "domain brick:Equipment")
+            + "oco:Sample_Status oco:limit 3 ."),
+        Lint::Domain,
+    );
+    check(&(source.clone() + "oco:Sample_Status oco:limit 3 .")).unwrap();
+    reject(
+        &(source + "oco:Sample_Status oco:limit \"3\" ."),
+        Lint::Value,
+    );
+    reject(
+        &(measured() + "oco:Sample_Status oco:missing 3 ."),
+        Lint::Dangling,
+    );
+    reject(
+        "oco:S a sh:NodeShape ; sh:property oco:Unknown .",
+        Lint::Dangling,
+    );
+}
+
+fn derived() -> String {
+    class("SoftwareSignal", "brick:Point")
+        + &class("DerivedSignal", "oco:SoftwareSignal")
+        + &class("DerivedAggregate", "oco:DerivedSignal")
+        + &class("Expected_Pump_Power", "oco:DerivedAggregate")
+        + &class("DerivationFunction", "brick:Class")
+        + r#"
+    oco:inputClass a owl:ObjectProperty ; rdfs:domain oco:DerivedSignal ; rdfs:range brick:Class ;
+        rdfs:label "Input"@en ; skos:definition "Source class"@en .
+    oco:derivationFunction a owl:ObjectProperty ; rdfs:domain oco:DerivedSignal ; rdfs:range oco:DerivationFunction ;
+        rdfs:label "Function"@en ; skos:definition "Calculation"@en .
+    oco:mean a owl:NamedIndividual, oco:DerivationFunction ;
+        rdfs:label "Mean"@en ; skos:definition "Average"@en .
+    oco:Expected_Pump_Power oco:inputClass brick:Sensor ; oco:derivationFunction oco:mean .
+    "#
+}
+
+#[test]
+fn derived_names_and_non_point_classes_need_no_suffix() {
+    check(&derived()).unwrap();
+    check(&class("Sample_Equipment", "brick:Equipment")).unwrap();
+}
+mutate!(
+    software_parent,
+    derived(),
+    "rdfs:subClassOf brick:Point",
+    "rdfs:subClassOf brick:Equipment",
+    SignalParent
+);
+mutate!(
+    derived_parent,
+    derived(),
+    "rdfs:subClassOf oco:SoftwareSignal",
+    "rdfs:subClassOf brick:Point",
+    SignalParent
+);
+mutate!(
+    aggregate_parent,
+    derived(),
+    "rdfs:subClassOf oco:DerivedSignal",
+    "rdfs:subClassOf brick:Point",
+    SignalParent
+);
+mutate!(
+    missing_inputs,
+    derived(),
+    "oco:inputClass brick:Sensor ;",
+    "",
+    Inputs
+);
+mutate!(
+    unknown_input,
+    derived(),
+    "brick:Sensor",
+    "brick:Unknown",
+    Inputs
+);
+mutate!(
+    missing_function,
+    derived(),
+    "; oco:derivationFunction oco:mean",
+    "",
+    Function
+);
+mutate!(
+    unknown_function,
+    derived(),
+    "oco:derivationFunction oco:mean",
+    "oco:derivationFunction oco:missing",
+    Function
+);
+mutate!(
+    multiple_functions,
+    derived(),
+    "oco:derivationFunction oco:mean",
+    "oco:derivationFunction oco:mean, oco:other",
+    Function
+);
+mutate!(
+    unnamed_function,
+    derived(),
+    "owl:NamedIndividual, ",
+    "",
+    FunctionType
+);
+mutate!(
+    untyped_function,
+    derived(),
+    ", oco:DerivationFunction",
+    "",
+    FunctionType
+);
+mutate!(
+    function_label,
+    derived(),
+    "\"Mean\"@en",
+    "\"Mean\"@fr",
+    Label
+);
+mutate!(function_definition, derived(), "Average", " ", Definition);
+mutate!(
+    object_literal,
+    derived(),
+    "oco:inputClass brick:Sensor",
+    "oco:inputClass \"Sensor\"",
+    Inputs
+);

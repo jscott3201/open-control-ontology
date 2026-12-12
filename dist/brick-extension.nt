@@ -1,0 +1,8 @@
+<https://w3id.org/open-control/brick> <http://purl.org/dc/terms/creator> "Open Control contributors" .
+<https://w3id.org/open-control/brick> <http://purl.org/dc/terms/description> "Shared building controls vocabulary for Open Control."@en .
+<https://w3id.org/open-control/brick> <http://purl.org/dc/terms/license> <https://spdx.org/licenses/Apache-2.0.html> .
+<https://w3id.org/open-control/brick> <http://purl.org/dc/terms/license> <https://spdx.org/licenses/MIT.html> .
+<https://w3id.org/open-control/brick> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .
+<https://w3id.org/open-control/brick> <http://www.w3.org/2000/01/rdf-schema#label> "Open Control Brick extension"@en .
+<https://w3id.org/open-control/brick> <http://www.w3.org/2002/07/owl#imports> <https://brickschema.org/schema/1.5/Brick> .
+<https://w3id.org/open-control/brick> <http://www.w3.org/2002/07/owl#versionInfo> "0.1.0" .
