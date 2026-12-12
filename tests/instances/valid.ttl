@@ -1,0 +1,3 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+<urn:test:sensor> a brick:Temperature_Sensor ;
+    brick:hasUnit <http://qudt.org/vocab/unit/DEG_C> .

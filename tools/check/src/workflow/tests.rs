@@ -20,6 +20,24 @@ fn both_workflows_pass() {
 }
 
 #[test]
+fn both_gates_use_the_pinned_python() {
+    for path in [PR, RELEASE] {
+        reject(
+            path,
+            "actions/setup-python@",
+            "other/setup-python@",
+            "setup-python",
+        );
+        reject(
+            path,
+            "python-version-file: tools/.python-version",
+            "python-version: '3.x'",
+            "setup-python",
+        );
+    }
+}
+
+#[test]
 fn action_requires_owner_repo_and_lowercase_commit() {
     let sha = "a".repeat(40);
     check_action(&format!("owner/repo/sub/path@{sha}")).unwrap();

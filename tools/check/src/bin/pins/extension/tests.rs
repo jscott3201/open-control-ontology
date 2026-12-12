@@ -37,6 +37,7 @@ fn brick() -> &'static Brick {
                 .as_path(),
         )
         .unwrap()
+        .brick
     })
 }
 

@@ -339,12 +339,12 @@ fn artifact(root: &Path, name: &'static str, bytes: &[u8], mode: Mode) -> Result
     Ok(())
 }
 
-pub(super) fn run(root: &Path, brick: &Brick, mode: Mode) -> Result<(), Error> {
+pub(super) fn run(root: &Path, brick: &Brick, mode: Mode) -> Result<Vec<u8>, Error> {
     let source = read_file(&root.join(SOURCE), 1024 * 1024, None)?;
     let bytes = build(&source, brick)?;
     let digest = format!("{:x}  brick-extension.nt\n", Sha256::digest(&bytes));
     artifact(root, OUTPUT, &bytes, mode)?;
     artifact(root, DIGEST, digest.as_bytes(), mode)?;
     println!("Extension: {} bytes, {}", bytes.len(), digest.trim());
-    Ok(())
+    Ok(bytes)
 }

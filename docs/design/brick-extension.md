@@ -142,6 +142,33 @@ required features and mismatches block promotion; pySHACL remains authoritative
 if qualification fails. After parity, run Shifty every PR and both in `full`;
 reopen qualification on tool, shape or upstream changes or any disagreement.
 
+**Qualification status (GitHub #8): not promoted.** Both gate modes run
+`pins --qualify` with an isolated Python environment. Refresh the wheel
+lock from `tools/` with the command in `requirements.txt`. Dependency
+installation needs a wheel cache or package index; validation does not
+follow imports. The verifier supplies the checked bytes directly. The
+current pins use anonymous Turtle nodes only; the gate rejects labelled
+blank nodes in pins to prevent collisions when joining documents. The
+extension has no blank nodes. Each instance pass adds one fixture.
+
+The declarations pass adds explicit `sh:targetNode` triples for all local
+OWL classes. While E contains only the header, a separate metadata probe
+exercises a complete bilingual class and a class missing an English label
+and definition. `sh:languageIn` checks English language ranges; the Rust
+declaration check additionally requires exact `@en`. The instance probes
+use a temperature sensor with a QUDT-declared unit and an unknown unit.
+Both reports must match the expected conformance and sorted results,
+including multiplicity, focus, optional path, constraint component and
+source shape. Keys in this corpus are IRIs; an anonymous key blocks
+qualification rather than comparing process-local blank node names.
+
+Only after every class has a positive fixture and all the above comparisons
+pass may a follow-up PR move Python setup and the oracle to `full`. Keep
+Shifty and the expected results on every PR, update the workflow checker
+and its tests together, and restore both validators on PRs on any trigger
+above. Until then, a disagreement fails the gate and pySHACL decides the
+expected semantics.
+
 ## 4. What crosses repository boundaries?
 
 **Verified.** [Brick 1.5.0](https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl)
