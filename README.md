@@ -19,6 +19,8 @@ library each pin this repository at a fixed commit. Nothing here is released yet
 Upstream ontologies are pinned by digest and are not copied in without a licence check. Licensed
 standard text (ASHRAE) is never committed.
 
+See [AGENTS.md](AGENTS.md) for the contribution process and local gate.
+
 ## License
 
 Licensed under either of
