@@ -36,8 +36,28 @@ check_vendor_set() {
 git ls-files --error-unmatch pins/upstream.json extensions/brick_extension_oco.ttl \
   checks/classes.ttl dist/brick-extension.nt{,.sha256} >/dev/null
 check_vendor_set
-"$root/tools/target/debug/pins" --check-extension
+git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
+  tests/declarations/{metadata,invalid}.ttl \
+  tests/instances/{valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.ttl \
+  tests/expected/{declarations,metadata,invalid,valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.json >/dev/null
+(
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+  version=$(cat tools/.python-version)
+  python=python3
+  if ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
+    python=$(uv python find "$version" 2>/dev/null) || python=''
+  fi
+  if [[ -z $python ]] || ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
+    echo "SHACL qualification requires Python $version" >&2
+    exit 1
+  fi
+  "$python" -m venv "$scratch/venv"
+  export PATH="$scratch/venv/bin:$PATH"
+  python -m pip install --disable-pip-version-check -q --require-hashes --only-binary=:all: -r tools/requirements.txt
+  "$root/tools/target/debug/pins" --qualify "$scratch/pairs"
+)
 (
   source .github/scripts/test-pins.sh
 )
-echo "Gate OK ($mode): tracked-file scan, fmt, clippy, tests, workflows, Turtle, upstream pins and extension."
+echo "Gate OK ($mode): tracked-file scan, fmt, clippy, tests, workflows, Turtle, upstream pins, extension and SHACL parity."

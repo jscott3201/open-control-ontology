@@ -106,9 +106,17 @@ pub fn validate(path: &str, text: &str) -> Result<(), String> {
     let steps = doc["jobs"]["gate"]["steps"]
         .as_sequence()
         .ok_or("missing gate steps")?;
-    let [checkout, run] = steps.as_slice() else {
-        return Err("expected only checkout and gate".into());
+    let [checkout, python, run] = steps.as_slice() else {
+        return Err("expected only checkout, setup-python and gate".into());
     };
+    if !python["uses"]
+        .as_str()
+        .is_some_and(|s| s.starts_with("actions/setup-python@"))
+        || python["with"] != yaml("python-version-file: tools/.python-version")?
+        || python.as_mapping().is_none_or(|m| m.len() != 2)
+    {
+        return Err("expected setup-python with the qualification version file".into());
+    }
     let options = if path == RELEASE {
         yaml(
             "persist-credentials: false\nref: ${{ github.event_name == 'schedule' && 'development' || github.sha }}",

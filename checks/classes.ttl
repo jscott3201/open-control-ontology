@@ -1,3 +1,29 @@
-# Declaration checks will target local classes during validator qualification (#8).
-# This separate graph is syntax-checked, never shipped with the extension.
+# pins adds sh:targetNode for each local class. Never shipped with the extension.
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix check: <urn:oco:check:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+
+check:Class a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:property check:Types, check:Label, check:Definition, check:Tags, check:Parents .
+
+check:Types a sh:PropertyShape ; sh:path rdf:type ;
+    sh:hasValue owl:Class, sh:NodeShape .
+
+# Allow translations. Core language ranges include regional subtags; pins
+# additionally requires an exact @en literal and checks Unicode whitespace.
+check:English a sh:NodeShape ; sh:languageIn ( "en" ) .
+check:Label a sh:PropertyShape ; sh:path rdfs:label ;
+    sh:nodeKind sh:Literal ; sh:pattern "\\S" ;
+    sh:qualifiedValueShape check:English ; sh:qualifiedMinCount 1 .
+check:Definition a sh:PropertyShape ; sh:path skos:definition ;
+    sh:nodeKind sh:Literal ; sh:pattern "\\S" ;
+    sh:qualifiedValueShape check:English ; sh:qualifiedMinCount 1 .
+check:Tags a sh:PropertyShape ; sh:path brick:hasAssociatedTag ;
+    sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class brick:Tag .
+check:Parents a sh:PropertyShape ; sh:path rdfs:subClassOf ;
+    sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class owl:Class .

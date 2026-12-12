@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Cross-check Shifty 0.7.0 against hash-locked pySHACL 0.40.2 on verified
+  offline declaration and instance graphs in both gates, with SPARQL
+  targets, rule-free shapes and fixture coverage reporting (GitHub #8).
 - Check Brick extension declarations against verified Brick and gate the
   sorted N-Triples consumer file and SHA-256 sidecar (GitHub #7).
 - Pin Brick, inlined REC, QUDT and the s223 reference with licence records;

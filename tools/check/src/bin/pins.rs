@@ -13,6 +13,8 @@ use thiserror::Error;
 
 #[path = "pins/extension.rs"]
 mod extension;
+#[path = "pins/qualification.rs"]
+mod qualification;
 
 #[cfg(test)]
 #[path = "pins/tests.rs"]
@@ -144,7 +146,7 @@ impl Graph {
         url: &str,
         spdx: &str,
         mut visit: impl FnMut(oxrdf::Triple),
-    ) -> Result<(), PinError> {
+    ) -> Result<Vec<u8>, PinError> {
         let path = format!("third_party/{name}.ttl");
         if self.storage != "vendored"
             || self.path != path
@@ -169,11 +171,16 @@ impl Graph {
             ttl.len(),
             self.sha256
         );
-        Ok(())
+        Ok(ttl)
     }
 }
 
-fn verify(root: &Path) -> Result<extension::Brick, PinError> {
+struct Verified {
+    brick: extension::Brick,
+    sources: [Vec<u8>; 3],
+}
+
+fn verify(root: &Path) -> Result<Verified, PinError> {
     const BRICK_URL: &str =
         "https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl";
     let path = root.join("pins/upstream.json");
@@ -213,11 +220,12 @@ fn verify(root: &Path) -> Result<extension::Brick, PinError> {
     }
 
     let mut brick = extension::Brick::default();
-    pins.brick
+    let ontology = pins
+        .brick
         .verify(root, "Brick", "1.5.0", BRICK_URL, "BSD-3-Clause", |t| {
             brick.index(t)
         })?;
-    pins.qudt_unit.verify(
+    let unit = pins.qudt_unit.verify(
         root,
         "unit",
         "3.3.0",
@@ -225,7 +233,7 @@ fn verify(root: &Path) -> Result<extension::Brick, PinError> {
         "CC-BY-4.0",
         drop,
     )?;
-    pins.qudt_quantitykind.verify(
+    let quantity = pins.qudt_quantitykind.verify(
         root,
         "quantitykind",
         "3.3.0",
@@ -234,34 +242,48 @@ fn verify(root: &Path) -> Result<extension::Brick, PinError> {
         drop,
     )?;
 
-    Ok(brick)
+    Ok(Verified {
+        brick,
+        sources: [ontology, unit, quantity],
+    })
+}
+
+fn run() -> Result<(), qualification::Error> {
+    let root = Path::new(".");
+    let mut args = std::env::args_os().skip(1);
+    let (mode, scratch) = match (args.next(), args.next(), args.next()) {
+        (None, None, None) => (None, None),
+        (Some(arg), None, None) if arg == "--check-extension" => {
+            (Some(extension::Mode::Check), None)
+        }
+        (Some(arg), None, None) if arg == "--write-extension" => {
+            (Some(extension::Mode::Write), None)
+        }
+        (Some(arg), Some(dir), None) if arg == "--qualify" => {
+            (Some(extension::Mode::Check), Some(PathBuf::from(dir)))
+        }
+        _ => return Err(qualification::Error::Usage),
+    };
+    let verified = verify(root)?;
+    if let Some(mode) = mode {
+        let bytes = extension::run(root, &verified.brick, mode)?;
+        if let Some(dir) = scratch {
+            qualification::run(&dir, &verified.sources, &bytes)?;
+        }
+    }
+    Ok(())
 }
 
 fn main() -> ExitCode {
-    let root = Path::new(".");
-    let mut args = std::env::args_os().skip(1);
-    let mode = match (args.next(), args.next()) {
-        (None, None) => None,
-        (Some(arg), None) if arg == "--check-extension" => Some(extension::Mode::Check),
-        (Some(arg), None) if arg == "--write-extension" => Some(extension::Mode::Write),
-        _ => {
-            eprintln!("usage: pins [--check-extension|--write-extension]");
-            return ExitCode::from(2);
-        }
-    };
-    let result = verify(root)
-        .map_err(extension::Error::from)
-        .and_then(|brick| {
-            if let Some(mode) = mode {
-                extension::run(root, &brick, mode)?;
-            }
-            Ok(())
-        });
-    match result {
+    match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");
-            ExitCode::FAILURE
+            if matches!(error, qualification::Error::Usage) {
+                ExitCode::from(2)
+            } else {
+                ExitCode::FAILURE
+            }
         }
     }
 }

@@ -16,7 +16,8 @@ Oxigraph's RDF crates for ontology tooling.
 1. Branch from `development` as `<area>/<what-it-does>`.
 2. Update [CHANGELOG.md](CHANGELOG.md) under Unreleased in the same PR,
    citing `(GitHub #N)` for each change. Stage new files before checking them.
-3. With Git, Bash and rustup installed, run `bash .agents/gate.sh full`.
+3. With Git, Bash, rustup and the Python in `tools/.python-version` installed
+   (on PATH or discoverable by `uv`), run `bash .agents/gate.sh full`.
    Paste the actual tail in the PR. Full mode cleans `tools/target` first.
 4. Open a PR into `development`. Related issues may share a PR; write
    `Closes #N` once per issue. Squash-merge only when the branch is up to date

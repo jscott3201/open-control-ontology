@@ -1,0 +1,5 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix ref: <https://brickschema.org/schema/Brick/ref#> .
+@prefix bacnet: <http://data.ashrae.org/bacnet/> .
+<urn:test:sensor> a brick:Point ; brick:hasQuantity <urn:test:not-quantity> .
+<urn:test:ref> a ref:BACnetReference ; bacnet:device-identifier 42 .

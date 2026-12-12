@@ -16,6 +16,12 @@ fi
 git rm -qf third_party/extra
 manifest=pins/upstream.json
 verifier="$root/tools/target/debug/pins"
+status=0
+output=$("$verifier" --qualify 2>&1) || status=$?
+if [[ $status != 2 || $output != *'--qualify scratch-directory'* ]]; then
+  echo "Missing qualification directory: expected usage and exit 2; got $status: $output" >&2
+  exit 1
+fi
 cp "$root/$manifest" "$manifest"
 
 reject() {

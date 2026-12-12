@@ -1,0 +1,18 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+
+oco:Example_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:label "Example"@en, "Exemple"@fr ;
+    skos:definition "A fixture sensor."@en ;
+    brick:hasAssociatedTag tag:Point ;
+    rdfs:subClassOf brick:Sensor .
+
+oco:Incomplete_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:label "Exemple"@fr ;
+    brick:hasAssociatedTag tag:Point ;
+    rdfs:subClassOf brick:Sensor .

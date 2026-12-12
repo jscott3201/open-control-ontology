@@ -1,0 +1,13 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+<urn:test:service> a rec:ServiceObject ; rec:status "invalid", "Closed" ;
+    rec:severity "Minor" ; rec:relatedTo <urn:test:plant> .
+<urn:test:point> a brick:Point ; brick:aggregate <urn:test:aggregate> .
+<urn:test:aggregate> brick:aggregationFunction "invalid" .
+<urn:test:empty> a brick:DDAHU .
+<urn:test:double> a brick:DDAHU ; brick:hasPart <urn:test:hot1>, <urn:test:hot2>, <urn:test:cold> .
+<urn:test:hot1> a brick:Hot_Deck .
+<urn:test:hot2> a brick:Hot_Deck .
+<urn:test:cold> a brick:Cold_Deck .
+<urn:test:plant> a brick:Plant .
+<urn:test:part> brick:isPartOf <urn:test:plant> .

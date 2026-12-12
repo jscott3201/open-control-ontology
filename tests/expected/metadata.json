@@ -1,0 +1,21 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<https://w3id.org/open-control/brick#Incomplete_Sensor>",
+      "path": "<http://www.w3.org/2000/01/rdf-schema#label>",
+      "component": "http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent",
+      "shape": "<urn:oco:check:Label>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<https://w3id.org/open-control/brick#Incomplete_Sensor>",
+      "path": "<http://www.w3.org/2004/02/skos/core#definition>",
+      "component": "http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent",
+      "shape": "<urn:oco:check:Definition>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    }
+  ]
+}
