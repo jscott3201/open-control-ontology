@@ -646,12 +646,58 @@ mutate!(
 #[test]
 fn generic_point_does_not_prove_a_kind() {
     reject(&class("Bogus_Status", "brick:Point"), Lint::Suffix);
+    reject(&class("Bogus_Status", "brick:Equipment"), Lint::Suffix);
 }
 
 #[test]
 fn limit_needs_a_limit_ancestor() {
     check(&class("Sample_Limit", "brick:Limit")).unwrap();
     reject(&class("Sample_Limit", "brick:Parameter"), Lint::Suffix);
+}
+
+#[test]
+fn software_signals_cannot_use_measured_suffixes() {
+    for suffix in [
+        "Sensor",
+        "Status",
+        "Setpoint",
+        "Command",
+        "Parameter",
+        "Alarm",
+        "Limit",
+    ] {
+        reject(
+            &(class("SoftwareSignal", "brick:Point")
+                + &class(&format!("Foo_{suffix}"), "oco:SoftwareSignal")),
+            Lint::Suffix,
+        );
+    }
+}
+
+#[test]
+fn valid_derivation_links_do_not_permit_a_status_suffix() {
+    reject(
+        &derived().replace("Expected_Pump_Power", "Expected_Pump_Status"),
+        Lint::Suffix,
+    );
+}
+
+#[test]
+fn software_signals_cannot_inherit_status() {
+    reject(
+        &(class("SoftwareSignal", "brick:Point")
+            + &class("Hybrid", "brick:Status, oco:SoftwareSignal")),
+        Lint::Suffix,
+    );
+}
+
+#[test]
+fn software_signals_cannot_inherit_sensor() {
+    reject(
+        &(class("SoftwareSignal", "brick:Point")
+            + &class("Plain_Value", "oco:SoftwareSignal, brick:Sensor")),
+        Lint::Suffix,
+    );
 }
 
 #[test]

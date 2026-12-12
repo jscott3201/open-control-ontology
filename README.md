@@ -51,8 +51,10 @@ for #8, outside the digest. No SHACL validator runs yet.
   `_Parameter`, `_Alarm` or `_Limit`, with the corresponding `brick:Sensor`,
   `brick:Status`, `brick:Setpoint`, `brick:Command`, `brick:Parameter`,
   `brick:Alarm` or `brick:Limit` ancestor. `brick:Point` alone is insufficient.
-  `oco:SoftwareSignal` descendants are non-measured (ruling 6). A direct
-  non-derived child needs neither a suffix nor derivation links.
+  `oco:SoftwareSignal` descendants, including derived classes, must have
+  neither a reserved suffix nor a measured kind ancestor (ruling 6).
+- Labels and definitions require at least one literal tagged exactly `@en`;
+  `@en-US` alone does not qualify. All values must be nonblank literals.
 - Class names cannot reuse any Brick subject name, including quantities,
   substances and properties. A retired Brick term has `owl:deprecated true` (including boolean `1`)
   or a `brick:deprecation` link. See the [pinned Brick 1.5.0 rule](third_party/Brick.ttl#L5699-L5705)

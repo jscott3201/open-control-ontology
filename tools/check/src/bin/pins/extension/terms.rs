@@ -215,16 +215,31 @@ pub(super) fn point(
     graph: &Graph,
     brick: &Brick,
 ) -> Result<(), Error> {
-    if [
-        iri!(oco, "SoftwareSignal"),
-        iri!(oco, "DerivedSignal"),
-        iri!(oco, "DerivedAggregate"),
-    ]
-    .contains(&s)
+    const KINDS: [&str; 7] = [
+        "Sensor",
+        "Status",
+        "Setpoint",
+        "Command",
+        "Parameter",
+        "Alarm",
+        "Limit",
+    ];
+    let suffix = s
+        .rsplit_once('_')
+        .map(|(_, kind)| kind)
+        .filter(|kind| KINDS.contains(kind));
+    let inherits = |kind: &str| ancestors.contains(&format!("{}{kind}", iri!(brick, "")));
+    if s == iri!(oco, "SoftwareSignal") || ancestors.contains(iri!(oco, "SoftwareSignal")) {
+        if suffix.is_some() || KINDS.into_iter().any(inherits) {
+            return fail(s, Lint::Suffix);
+        }
+    } else if (ancestors.contains(iri!(brick, "Point")) || suffix.is_some())
+        && !suffix.is_some_and(inherits)
     {
-        return Ok(());
+        return fail(s, Lint::Suffix);
     }
-    if ancestors.contains(iri!(oco, "DerivedSignal")) {
+
+    if ancestors.contains(iri!(oco, "DerivedSignal")) && s != iri!(oco, "DerivedAggregate") {
         let Some(n) = graph.get(s) else {
             return fail(s, Lint::Declaration);
         };
@@ -242,25 +257,6 @@ pub(super) fn point(
             .is_some_and(|f| f.is(FUNCTION) && f.is(INDIVIDUAL))
         {
             return fail(s, Lint::Function);
-        }
-    } else if ancestors.contains(iri!(brick, "Point"))
-        && !ancestors.contains(iri!(oco, "SoftwareSignal"))
-    {
-        let kinds = [
-            "Sensor",
-            "Status",
-            "Setpoint",
-            "Command",
-            "Parameter",
-            "Alarm",
-            "Limit",
-        ];
-        let Some((_, suffix)) = s.rsplit_once('_') else {
-            return fail(s, Lint::Suffix);
-        };
-        if !kinds.contains(&suffix) || !ancestors.contains(&format!("{}{suffix}", iri!(brick, "")))
-        {
-            return fail(s, Lint::Suffix);
         }
     }
     Ok(())

@@ -103,7 +103,9 @@ pub(super) enum Lint {
     Alias,
     #[error("cyclic superclass dependency")]
     Cycle,
-    #[error("measured point needs a matching point-kind suffix")]
+    #[error(
+        "measured points need a matching kind suffix; software signals cannot have a measured suffix or kind ancestor"
+    )]
     Suffix,
     #[error("incorrect parent in the SoftwareSignal hierarchy")]
     SignalParent,
