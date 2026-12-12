@@ -1,0 +1,5 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+
+<urn:test:demand> a oco:Demand_Override_Status .
+<urn:test:generic> a brick:Overridden_Status .

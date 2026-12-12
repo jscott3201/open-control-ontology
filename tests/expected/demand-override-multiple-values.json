@@ -1,0 +1,21 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:demand>",
+      "path": "<https://brickschema.org/schema/Brick#lastKnownValue>",
+      "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
+      "shape": "<https://brickschema.org/schema/Brick#Status> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/BrickShape#LastKnownValueShape>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#lastKnownValue>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:demand>",
+      "path": "<https://brickschema.org/schema/Brick#lastKnownValue>",
+      "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#OneLastKnownValuePerEntity> [<http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#lastKnownValue>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    }
+  ]
+}

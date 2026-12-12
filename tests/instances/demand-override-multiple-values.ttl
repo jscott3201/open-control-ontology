@@ -1,0 +1,12 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix bsh: <https://brickschema.org/schema/BrickShape#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Each reading is valid, but a Status can have only one last known value.
+<urn:test:demand> a oco:Demand_Override_Status ;
+    brick:lastKnownValue <urn:test:earlier>, <urn:test:later> .
+<urn:test:earlier> a bsh:LastKnownValueShape ;
+    brick:value false ; brick:timestamp "2026-01-01T12:00:00Z"^^xsd:dateTime .
+<urn:test:later> a bsh:LastKnownValueShape ;
+    brick:value true ; brick:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime .

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add `oco:Demand_Override_Status` under `brick:Overridden_Status` for
+  demand-based exhaust fan overrides (GitHub #9).
 - Cross-check Shifty 0.7.0 against hash-locked pySHACL 0.40.2 on verified
   offline declaration and instance graphs in both gates, with SPARQL
   targets, rule-free shapes and fixture coverage reporting (GitHub #8).
