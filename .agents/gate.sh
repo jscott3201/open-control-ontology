@@ -7,14 +7,25 @@ if [[ $# -gt 1 || ( $mode != pr && $mode != full ) ]]; then
   exit 2
 fi
 
-# Both modes run the same checks until a check needs a release-only budget.
+if [[ $mode == full ]]; then
+  cargo clean --manifest-path tools/Cargo.toml --target-dir tools/target
+fi
 bash .github/scripts/check-no-secrets.sh
+bash .github/scripts/test-scan.sh
 (
   cd tools
   cargo fmt --all -- --check
   cargo clippy --workspace --all-targets --locked -- -D warnings
   cargo test --workspace --locked
+  cargo build --locked --bin check --target-dir target
 )
-git ls-files -z -- '*.ttl' '.github/workflows/*.yml' '.github/workflows/*.yaml' |
-  cargo run --quiet --locked --manifest-path tools/Cargo.toml --bin check
+root=$PWD
+check_tracked() {
+  git ls-files -z -- ':(icase)*.ttl' '.github/workflows/*.yml' '.github/workflows/*.yaml' |
+    "$root/tools/target/debug/check"
+}
+check_tracked
+(
+  source .github/scripts/test-checker.sh
+)
 echo "Gate OK ($mode): tracked-file scan, fmt, clippy, tests, workflows and Turtle."

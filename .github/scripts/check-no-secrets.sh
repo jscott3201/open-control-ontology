@@ -4,7 +4,7 @@ export LC_ALL=C
 
 # Print filenames only: a matched token must not end up in CI logs.
 scan() {
-  if git grep -lE -e "$1" --; then
+  if git grep -lE -e "$1" -- :/; then
     echo "FAIL: $2 in tracked files" >&2
     exit 1
   else
@@ -13,11 +13,11 @@ scan() {
   fi
 }
 
-scan '/(Users|home)/[^/[:space:]]+' 'absolute home path'
+scan '(^|[^[:alnum:]_./-])(/(Users|home)/[^/[:space:]]+|/root[/]|[A-Za-z]:[\\/]Users[\\/][^\\/[:space:]]+)' 'absolute home path'
 scan '[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}' 'UUID shape'
 scan '(AKIA|ASIA)[0-9A-Z]{16}' 'AWS access key ID'
-scan '-----BEGIN ((RSA|EC|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY( BLOCK)?-----' 'private key'
+scan '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----' 'private key'
 scan 'xox[abprs]-[A-Za-z0-9-]{10,}' 'Slack token'
 scan '(gh[pousr]_|github_pat_)[A-Za-z0-9_]{36,}' 'GitHub token'
-scan 'sk-[A-Za-z0-9_-]{20,}' 'API token'
+scan '(^|[^[:alnum:]_])sk-[A-Za-z0-9_-]{20,}' 'API token'
 echo 'Tracked-file scan clean.'

@@ -1,5 +1,7 @@
 //! Check NUL-separated tracked paths from git ls-files, relative to the repo root.
 
+#![forbid(unsafe_code)]
+
 mod workflow;
 
 use oxttl::TurtleParser;
@@ -19,7 +21,10 @@ fn check(path: &str) -> Result<(), Box<dyn Error>> {
     if !fs::symlink_metadata(path)?.is_file() {
         return Err("expected a regular file".into());
     }
-    if path.ends_with(".ttl") {
+    if path
+        .rsplit_once('.')
+        .is_some_and(|(_, ext)| ext.eq_ignore_ascii_case("ttl"))
+    {
         let parsed = turtle(File::open(path)?);
         if path == "tools/check/tests/fixtures/bad.ttl" {
             match parsed {
@@ -30,16 +35,21 @@ fn check(path: &str) -> Result<(), Box<dyn Error>> {
         }
         parsed?;
     } else {
-        workflow::validate(&fs::read_to_string(path)?)?;
+        workflow::validate(path, &fs::read_to_string(path)?)?;
     }
     Ok(())
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let mut required = vec![workflow::PR, workflow::RELEASE];
     for entry in io::stdin().lock().split(0) {
         let path = String::from_utf8(entry?)?;
         check(&path).map_err(|e| format!("{path}: {e}"))?;
+        required.retain(|name| *name != path);
         println!("Checked {path}");
+    }
+    if !required.is_empty() {
+        return Err(format!("missing required workflows: {}", required.join(", ")).into());
     }
     Ok(())
 }

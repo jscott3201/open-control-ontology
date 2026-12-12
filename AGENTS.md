@@ -17,13 +17,22 @@ Oxigraph's RDF crates for ontology tooling.
 2. Update [CHANGELOG.md](CHANGELOG.md) under Unreleased in the same PR,
    citing `(GitHub #N)` for each change. Stage new files before checking them.
 3. With Git, Bash and rustup installed, run `bash .agents/gate.sh full`.
-   Paste the actual tail in the PR. The PR and full modes currently run the
-   same checks; the release workflow repeats them on a fresh checkout.
+   Paste the actual tail in the PR. Full mode cleans `tools/target` first.
 4. Open a PR into `development`. Related issues may share a PR; write
    `Closes #N` once per issue. Squash-merge only when the branch is up to date
-   and `CI OK` has reported success on the current head.
-5. Release by PR from `development` to `main` using a merge commit.
-   Require both workflows' `CI OK` results on the up-to-date head.
+   and `pr-gate.yml` has reported `CI OK` on the current head.
+
+## Release
+
+Before opening a release PR, fetch `origin` and check
+`git merge-base --is-ancestor origin/main origin/development`. If it fails,
+branch from `development`, run `git merge origin/main` and open a sync PR
+into `development`. After `CI OK`, use a **merge commit, never squash**:
+a squash loses the ancestry needed by strict branch protection. This sync
+is the only exception to squash-merging into `development`.
+
+Release by PR from `development` to `main` using a merge commit once
+`release-gate.yml` alone reports `CI OK` on the up-to-date head.
 
 ## Standing rules
 
@@ -31,6 +40,6 @@ Oxigraph's RDF crates for ontology tooling.
 - Keep absolute home paths, UUID-shaped strings and secrets out of tracked files.
 - Record the licence before copying upstream content. Never commit licensed
   ASHRAE text.
-- Change gate commands in `pr-gate.yml` first, then `.agents/gate.sh`, then
-  any pinned command list. Pin actions by full commit SHA.
+- `.agents/gate.sh` is the single source of gate commands. Workflows only
+  call it. Pin actions by full commit SHA.
 - Consumers pin producers. Advance a pin when the consumer needs a feature.
