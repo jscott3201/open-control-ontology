@@ -1,0 +1,4 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+<urn:test:legacy> a brick:Breakroom, brick:Entity .
+<urn:test:not-meter> brick:isVirtualMeter <urn:test:flag> .
+<urn:test:flag> brick:value true .

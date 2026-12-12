@@ -1,0 +1,2 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+<urn:test:conflict> a brick:Point, brick:Equipment .

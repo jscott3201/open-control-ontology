@@ -1,3 +1,8 @@
 @prefix brick: <https://brickschema.org/schema/Brick#> .
 <urn:test:sensor> a brick:Temperature_Sensor ;
+    brick:hasQuantity <http://qudt.org/vocab/quantitykind/Temperature> ;
+    brick:isPointOf <urn:test:ahu> ;
     brick:hasUnit <http://qudt.org/vocab/unit/DEG_C> .
+<urn:test:ahu> a brick:DDAHU ; brick:hasPart <urn:test:hot>, <urn:test:cold> .
+<urn:test:hot> a brick:Hot_Deck .
+<urn:test:cold> a brick:Cold_Deck .

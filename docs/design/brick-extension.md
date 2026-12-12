@@ -43,9 +43,10 @@ Avoid the generator's metadata risk and a hybrid's second authoring path.
 Derive one checked-in consumer file, `dist/brick-extension.nt`.
 
 **Verified.** The [repository lock](../../tools/Cargo.lock) selects `oxttl`
-0.2.6 and `oxrdf` 0.3.6. [N-Triples writing](https://docs.rs/oxttl/0.2.6/oxttl/ntriples/struct.NTriplesSerializer.html)
+0.2.4 to match Shifty 0.7.0's exact `oxrdf` 0.3.4 requirement.
+[N-Triples writing](https://docs.rs/oxttl/0.2.4/oxttl/ntriples/struct.NTriplesSerializer.html)
 operates triple by triple; [oxrdfio](https://docs.rs/oxrdfio/) provides format
-dispatch and [oxigraph](https://docs.rs/oxigraph/) a store. [This oxrdf version](https://docs.rs/oxrdf/0.3.6/oxrdf/dataset/enum.CanonicalizationAlgorithm.html)
+dispatch and [oxigraph](https://docs.rs/oxigraph/) a store. [This oxrdf version](https://docs.rs/oxrdf/0.3.4/oxrdf/dataset/enum.CanonicalizationAlgorithm.html)
 offers RDFC-1.0 blank-node canonicalization behind `rdfc-10`; [upstream development](https://github.com/oxigraph/oxigraph/tree/9bb3962b54a0fededc9e714337091f6c6d1cfc6a/lib/oxrdfcanon)
 puts it in `oxrdfcanon`.
 
@@ -111,10 +112,19 @@ blank nodes kept distinct. Let B be pinned `Brick.ttl` plus QUDT 3.3.0 unit
 and quantity-kind graphs, E the extension. Disable network imports; exclude
 `recimports`, BACnet and s223. Give both validators the same serialized pairs:
 
-| Pass | `data.ttl` | `shapes.ttl` |
+| Pass | `data.nt` | `shapes.nt` |
 | --- | --- | --- |
 | Declarations | B + E | `checks/classes.ttl`, explicitly targeting each local class |
-| Instances | B + E + one fixture | Brick + E |
+| Instances | B + E + one fixture | Brick + E minus all `sh:rule` links |
+
+Parse each document independently without a base, rejecting BASE directives
+even in checks and fixtures. Scope blank labels by document and encounter
+order; sort and deduplicate N-Triples lines. This is deterministic for the
+pinned inputs, not RDFC-1.0. Remove all triples with predicate `sh:rule`
+from **shapes only**, in both passes. Keep SPARQL targets and constraints.
+The synthetic declaration probes add one document to data and target its
+classes too; `invalid` also targets an untyped IRI and a literal explicitly,
+and checks the French label directly against `check:English`.
 
 **Validation only.** Disable RDFS, OWL-RL and SHACL-AF rule
 inference on both sides. Test asserted facts without the rule set repairing
@@ -126,18 +136,29 @@ in a separate inference step, not duplicate extension rules.
   in `tools/Cargo.toml`. Pass the parser's schema and graphs to
   [typed data-only validation](https://github.com/gtfierro/shifty/blob/v0.7.0/crates/shifty-engine/tests/graph_modes.rs)
   (`validate_graphs_with_mode`, `ValidationGraphMode::Data`) without an inference
-  pass. Read `conforms` and violations directly. One lock avoids a separate git
+  pass. Check typed conformance and presence of violations against
+  `validate_report_graphs_with_mode` in the same mode. Compare only the
+  latter's RDF result keys, not internal algebra reasons. One lock avoids a separate git
   build, platform binaries and CLI parsing. For CLI reproduction only, run
-  `shifty validate --data data.ttl --shapes shapes.ttl --graph-mode data --no-infer --format json`;
+  `shifty validate --data data.nt --shapes shapes.nt --graph-mode data --no-infer --format json`;
   parse JSON `conforms` and violations, never infer conformity from exit status.
 - Run [pySHACL 0.40.2](https://github.com/RDFLib/pySHACL/tree/v0.40.2)
   from hash-locked wheels on pinned Python:
-  `pyshacl -i none -s shapes.ttl -f turtle data.ttl` (no `-a`, `-it` or `-im`).
-  Read the RDF report.
+  `pyshacl -i none -a -s shapes.nt -f turtle data.nt` (no `-it` or `-im`).
+  [Advanced mode](https://github.com/RDFLib/pySHACL/blob/v0.40.2/pyshacl/validator.py#L298-L337)
+  enables [SPARQL targets](https://github.com/RDFLib/pySHACL/blob/v0.40.2/pyshacl/shape.py#L362-L383)
+  but also gathers and applies rules. [Rule discovery](https://github.com/RDFLib/pySHACL/blob/v0.40.2/pyshacl/rules/__init__.py#L61-L75)
+  iterates `subject_objects(SH_rule)`, now empty. Read the RDF report,
+  never the exit status, for conformance. Limit each stream to 4 MiB
+  and each invocation to 60 seconds.
 
-**Promotion.** Run both every PR until they agree on conformity,
-focus nodes and constraint components for every class's positive fixture,
-a Brick violation and missing metadata. Errors, missing reports, unsupported
+**Promotion.** Run both every PR. Require `pins --qualify` to report no
+missing components and no missing classes: every constraint component in
+the declaration and Brick instance shapes must fail with parity in at
+least one fixture, and each local class must be an explicit `rdf:type`
+in a conforming instance fixture. Count top-level results only: nested
+checks such as `languageIn` inside a qualified count do not earn credit
+for the enclosing failure. Errors, missing reports, unsupported
 required features and mismatches block promotion; pySHACL remains authoritative
 if qualification fails. After parity, run Shifty every PR and both in `full`;
 reopen qualification on tool, shape or upstream changes or any disagreement.
@@ -146,10 +167,7 @@ reopen qualification on tool, shape or upstream changes or any disagreement.
 `pins --qualify` with an isolated Python environment. Refresh the wheel
 lock from `tools/` with the command in `requirements.txt`. Dependency
 installation needs a wheel cache or package index; validation does not
-follow imports. The verifier supplies the checked bytes directly. The
-current pins use anonymous Turtle nodes only; the gate rejects labelled
-blank nodes in pins to prevent collisions when joining documents. The
-extension has no blank nodes. Each instance pass adds one fixture.
+follow imports. The verifier supplies the checked bytes directly.
 
 The declarations pass adds explicit `sh:targetNode` triples for all local
 OWL classes. While E contains only the header, a separate metadata probe
@@ -157,10 +175,13 @@ exercises a complete bilingual class and a class missing an English label
 and definition. `sh:languageIn` checks English language ranges; the Rust
 declaration check additionally requires exact `@en`. The instance probes
 use a temperature sensor with a QUDT-declared unit and an unknown unit.
-Both reports must match the expected conformance and sorted results,
-including multiplicity, focus, optional path, constraint component and
-source shape. Keys in this corpus are IRIs; an anonymous key blocks
-qualification rather than comparing process-local blank node names.
+Both reports must match `tests/expected/` on conformance and sorted
+results, including multiplicity, focus, optional canonical path, component,
+source shape, severity and optional value. Resolve Shifty blank IDs in its
+loaded shapes graph. For pySHACL match the copied description back to that
+graph. Key anonymous shapes by named `sh:property`/`sh:node` owners, path
+and sorted constraint signature, including nested shapes. Ambiguous
+matches fail closed. Never compare blank labels across validators.
 
 Only after every class has a positive fixture and all the above comparisons
 pass may a follow-up PR move Python setup and the oracle to `full`. Keep

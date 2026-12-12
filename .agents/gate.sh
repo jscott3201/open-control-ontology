@@ -37,16 +37,18 @@ git ls-files --error-unmatch pins/upstream.json extensions/brick_extension_oco.t
   checks/classes.ttl dist/brick-extension.nt{,.sha256} >/dev/null
 check_vendor_set
 git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
-  tests/declarations/metadata.ttl tests/instances/{valid,wrong-unit}.ttl >/dev/null
+  tests/declarations/{metadata,invalid}.ttl \
+  tests/instances/{valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.ttl \
+  tests/expected/{declarations,metadata,invalid,valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.json >/dev/null
 (
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
   version=$(cat tools/.python-version)
   python=python3
-  if [[ $("$python" --version) != "Python $version" ]] && command -v uv >/dev/null; then
-    python=$(uv python find "$version")
+  if ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
+    python=$(uv python find "$version" 2>/dev/null) || python=''
   fi
-  if [[ $("$python" --version) != "Python $version" ]]; then
+  if [[ -z $python ]] || ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
     echo "SHACL qualification requires Python $version" >&2
     exit 1
   fi
