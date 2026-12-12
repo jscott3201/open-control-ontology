@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pin Brick, inlined REC, QUDT and the s223 reference with licence records;
+  verify the three vendored validation graphs offline (GitHub #2).
 - Record the ruled Brick extension design: namespace, authoring, validation
   and consumer pins (GitHub #3).
 - Add the repository workflow and `CI OK` gate for tracked-file hygiene,
