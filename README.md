@@ -17,9 +17,9 @@ so the engine stays pure Rust and the ontology gets its own release cadence. The
 library each pin this repository at a fixed commit. Nothing here is released yet.
 
 The [revision 1 pins](pins/upstream.json) name each upstream by key.
-The gate verifies the vendored archives and original Turtle bytes offline:
+The gate verifies the [vendored Turtle files](third_party/README.md) offline:
 Brick 1.5.0 (including REC) and QUDT 3.3.0 units and quantity kinds only.
-It never follows imports. The s223 `fetched` record is a reference-only
+It never follows imports. The s223 `reference` record is a reference-only
 observation, not a gate download. See [upstream notices and updates](LICENSES.md).
 Licensed standard text (ASHRAE) is never committed.
 

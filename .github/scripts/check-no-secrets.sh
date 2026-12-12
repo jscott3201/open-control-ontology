@@ -4,7 +4,7 @@ export LC_ALL=C
 
 # Print filenames only: a matched token must not end up in CI logs.
 scan() {
-  if git grep -lE -e "$1" -- :/; then
+  if git grep -lE -e "$1" -- :/ "${@:3}"; then
     echo "FAIL: $2 in tracked files" >&2
     exit 1
   else
@@ -14,7 +14,8 @@ scan() {
 }
 
 scan '(^|[^[:alnum:]_./-])(/(Users|home)/[^/[:space:]]+|/root[/]|[A-Za-z]:[\\/]Users[\\/][^\\/[:space:]]+)' 'absolute home path'
-scan '[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}' 'UUID shape'
+# The pinned QUDT unit graph cites a public government URL containing a UUID.
+scan '[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}' 'UUID shape' ':(top,exclude,literal)third_party/unit.ttl'
 scan '(AKIA|ASIA)[0-9A-Z]{16}' 'AWS access key ID'
 scan '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----' 'private key'
 scan 'xox[abprs]-[A-Za-z0-9-]{10,}' 'Slack token'
