@@ -16,14 +16,18 @@ Bootstrapping. Owner decision of 2026-12-12: the ontology pieces live in their o
 so the engine stays pure Rust and the ontology gets its own release cadence. The engine and the
 library each pin this repository at a fixed commit. Nothing here is released yet.
 
-Upstream ontologies are pinned by digest and are not copied in without a licence check. Licensed
-standard text (ASHRAE) is never committed.
+The [revision 1 pins](pins/upstream.json) name each upstream by key.
+The gate verifies the [vendored Turtle files](third_party/README.md) offline:
+Brick 1.5.0 (including REC) and QUDT 3.3.0 units and quantity kinds only.
+It never follows imports. The s223 `reference` record is a reference-only
+observation, not a gate download. See [upstream notices and updates](LICENSES.md).
+Licensed standard text (ASHRAE) is never committed.
 
 See [AGENTS.md](AGENTS.md) for the contribution process and local gate.
 
 ## License
 
-Licensed under either of
+Original work is licensed under either of
 
 - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
 - MIT license ([LICENSE-MIT](LICENSE-MIT))

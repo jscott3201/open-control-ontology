@@ -17,15 +17,25 @@ bash .github/scripts/test-scan.sh
   cargo fmt --all -- --check
   cargo clippy --workspace --all-targets --locked -- -D warnings
   cargo test --workspace --locked
-  cargo build --locked --bin check --target-dir target
+  cargo build --locked --bins --target-dir target
 )
 root=$PWD
 check_tracked() {
-  git ls-files -z -- ':(icase)*.ttl' ':(icase).github/workflows/*.yml' ':(icase).github/workflows/*.yaml' |
+  # Only pins parses vendored graphs, without a base IRI.
+  git ls-files -z -- ':(icase)*.ttl' ':(icase).github/workflows/*.yml' ':(icase).github/workflows/*.yaml' ':(exclude)third_party/' |
     "$root/tools/target/debug/check"
 }
 check_tracked
 (
   source .github/scripts/test-checker.sh
 )
-echo "Gate OK ($mode): tracked-file scan, fmt, clippy, tests, workflows and Turtle."
+check_vendor_set() {
+  git ls-files -- third_party/ | diff -u <(printf '%s\n' third_party/{Brick.ttl,README.md,quantitykind.ttl,unit.ttl}) -
+}
+git ls-files --error-unmatch pins/upstream.json >/dev/null
+check_vendor_set
+"$root/tools/target/debug/pins"
+(
+  source .github/scripts/test-pins.sh
+)
+echo "Gate OK ($mode): tracked-file scan, fmt, clippy, tests, workflows, Turtle and upstream pins."

@@ -11,7 +11,7 @@ touch ../probe
 git add ../probe
 
 reject() {
-  printf '%s\n' "$1" > ../probe
+  printf '%s\n' "$1" > "${3:-../probe}"
   local output status=0
   output=$(bash "$scanner" 2>&1) || status=$?
   if [[ $status != 1 || $output != *"FAIL: $2 in tracked files"* ]]; then
@@ -41,5 +41,15 @@ https://example.org/home/overview
 relative/root/file
 -----BEGIN PUBLIC KEY-----
 EOF
+mkdir ../third_party
+unit=../third_party/unit.ttl
+other=../third_party/other.ttl
+uuid='01234567-89ab-cdef-''0123-456789abcdef'
+echo "$uuid" > "$unit"
+touch "$other"
+git add "$unit" "$other"
 bash "$scanner"
+reject "$uuid" 'UUID shape' "$other"
+: > "$other"
+reject /home'/example' 'absolute home path' "$unit"
 echo 'Scanner probes passed.'
