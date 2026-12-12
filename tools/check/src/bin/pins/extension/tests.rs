@@ -75,8 +75,13 @@ fn header_alone_round_trips_without_prefix_dependencies() {
 fn byte_golden_sorts_escaped_utf8_lines_and_deduplicates() {
     let a = r#"<urn:s> <urn:p> "é\n\"test\"" ."#;
     let b = r#"<urn:s> <urn:p> "Z" ."#;
-    let expected = format!("{b}\n{a}\n");
-    for input in [format!("{a}\n{b}\n{a}"), format!("{b}\n{a}")] {
+    let c = r#"<urn:s> <urn:p> "Hello"@en-US ."#;
+    let d = r#"<urn:s> <urn:p> "42"^^<http://www.w3.org/2001/XMLSchema#integer> ."#;
+    let expected = format!("{d}\n<urn:s> <urn:p> \"Hello\"@en-us .\n{b}\n{a}\n");
+    for input in [
+        format!("{a}\n{b}\n{a}\n{c}\n{d}"),
+        format!("{d}\n{c}\n{b}\n{a}"),
+    ] {
         assert_eq!(parse(input.as_bytes()).unwrap().1, expected.as_bytes());
     }
     let body = measured();
@@ -127,6 +132,20 @@ header_case!(
 header_case!(wrong_licence, "MIT.html", "other", "MIT OR Apache-2.0");
 header_case!(missing_creator, "dc:creator \"Creator\" ;", "", "metadata");
 header_case!(wrong_release, "0.1.0", "1.0.0", "metadata");
+header_case!(tagged_version, "\"0.1.0\"", "\"0.1.0\"@en", "metadata");
+header_case!(tagged_creator, "\"Creator\"", "\"Creator\"@en", "metadata");
+header_case!(
+    typed_version,
+    "\"0.1.0\"",
+    "\"0.1.0\"^^xsd:anyURI",
+    "metadata"
+);
+header_case!(
+    typed_creator,
+    "\"Creator\"",
+    "\"Creator\"^^xsd:anyURI",
+    "metadata"
+);
 
 #[test]
 fn base_directives_including_trailing_and_mixed_case() {
@@ -410,6 +429,13 @@ fn reviewed_edges_need_live_endpoints_and_new_information() {
         hierarchy::check(&edge, &base, &[(a, b)])
     };
     verify("").unwrap();
+    verify("brick:A owl:equivalentClass brick:A_Alias .").unwrap();
+    assert!(matches!(
+        verify(
+            "brick:A owl:equivalentClass brick:A_Alias . brick:A_Alias rdfs:subClassOf brick:B ."
+        ),
+        Err(Error::Lint(_, Lint::RedundantEdge))
+    ));
     assert!(matches!(
         verify("brick:B owl:deprecated true ."),
         Err(Error::Lint(_, Lint::Deprecated))
@@ -582,7 +608,9 @@ mutate!(
     multiple_functions,
     derived(),
     "oco:derivationFunction oco:mean",
-    "oco:derivationFunction oco:mean, oco:other",
+    r#"oco:derivationFunction oco:mean, oco:other .
+    oco:other a owl:NamedIndividual, oco:DerivationFunction ;
+        rdfs:label "Other"@en ; skos:definition "Another calculation"@en"#,
     Function
 );
 mutate!(
@@ -614,3 +642,144 @@ mutate!(
     "oco:inputClass \"Sensor\"",
     Inputs
 );
+
+#[test]
+fn generic_point_does_not_prove_a_kind() {
+    reject(&class("Bogus_Status", "brick:Point"), Lint::Suffix);
+}
+
+#[test]
+fn limit_needs_a_limit_ancestor() {
+    check(&class("Sample_Limit", "brick:Limit")).unwrap();
+    reject(&class("Sample_Limit", "brick:Parameter"), Lint::Suffix);
+}
+
+#[test]
+fn non_derived_software_signals_are_not_measured() {
+    check(
+        &(class("SoftwareSignal", "brick:Point")
+            + &class("Internal_Value", "oco:SoftwareSignal")
+            + &class("Internal_Child", "oco:Internal_Value")),
+    )
+    .unwrap();
+}
+
+#[test]
+fn equivalence_cannot_reuse_the_reviewed_edge() {
+    let edge =
+        parse(format!("{PREFIXES}brick:Air_Handling_Unit rdfs:subClassOf brick:Fan .").as_bytes())
+            .unwrap()
+            .0;
+    hierarchy::check(
+        &edge,
+        brick(),
+        &[(iri!(brick, "Air_Handling_Unit"), iri!(brick, "Fan"))],
+    )
+    .unwrap();
+}
+
+#[test]
+fn quantities_substances_and_properties_reserve_names() {
+    for name in ["Volume", "Zone_Air"] {
+        reject(&class(name, "brick:Equipment"), Lint::Collision);
+    }
+    assert!(brick().collision("hasTag"));
+}
+
+#[test]
+fn domain_applies_to_individuals_and_their_type_ancestors() {
+    reject(
+        &(derived() + "oco:mean oco:inputClass brick:Sensor ."),
+        Lint::Domain,
+    );
+    for domain in ["oco:DerivationFunction", "brick:Class"] {
+        check(&(derived() + &PROPERTY.replace("brick:Status", domain) + "oco:mean oco:limit 3 ."))
+            .unwrap();
+    }
+}
+
+#[test]
+fn shapes_and_properties_cannot_bypass_domains() {
+    for declaration in [
+        "oco:S a sh:NodeShape ; oco:limit 3 .",
+        "oco:limit oco:limit 3 .",
+    ] {
+        reject(&format!("{PROPERTY}{declaration}"), Lint::Domain);
+    }
+}
+
+fn object_value(range: &str, value: &str) -> String {
+    derived()
+        + &PROPERTY
+            .replace("owl:DatatypeProperty", "owl:ObjectProperty")
+            .replace("brick:Status", "oco:DerivedSignal")
+            .replace("xsd:integer", range)
+        + &format!("oco:Expected_Pump_Power oco:limit {value} .")
+}
+
+#[test]
+fn object_property_refuses_literals() {
+    reject(&object_value("brick:Class", "\"Sensor\""), Lint::Value);
+}
+
+#[test]
+fn object_property_refuses_wrong_individual_type() {
+    reject(&object_value("oco:SoftwareSignal", "oco:mean"), Lint::Value);
+}
+
+#[test]
+fn datatype_property_refuses_named_nodes() {
+    reject(
+        &(measured() + PROPERTY + "oco:Sample_Status oco:limit brick:Status ."),
+        Lint::Value,
+    );
+}
+
+#[test]
+fn object_properties_exclude_brick_individuals() {
+    for value in ["brick:Temperature", "brick:Volume"] {
+        let err = check(&object_value("oco:DerivationFunction", value)).unwrap_err();
+        assert!(matches!(err, Error::Lint(_, Lint::Value)));
+        assert!(err.to_string().contains("not Brick individuals"));
+    }
+    reject(&object_value("brick:Quantity", "brick:Volume"), Lint::Range);
+}
+
+#[test]
+fn named_complex_paths_are_forbidden() {
+    for op in [
+        "inversePath",
+        "zeroOrMorePath",
+        "oneOrMorePath",
+        "zeroOrOnePath",
+    ] {
+        let body =
+            format!("oco:S a sh:PropertyShape ; sh:path oco:P . oco:P sh:{op} brick:hasTag .");
+        assert!(matches!(check(&body),Err(Error::Forbidden(p)) if p.ends_with(op)));
+    }
+}
+
+#[test]
+fn english_requires_exact_tag_and_nonblank_literal_companions() {
+    reject(&measured().replace("@en", "@en-US"), Lint::Label);
+    for bad in ["\" \"@fr", "brick:Status"] {
+        reject(
+            &(measured() + &format!("oco:Sample_Status skos:definition {bad} .")),
+            Lint::Definition,
+        );
+    }
+    check(&(measured() + "oco:Sample_Status rdfs:label \"Statut\"@fr .")).unwrap();
+}
+
+#[test]
+fn only_boolean_true_retires_a_named_class() {
+    for value in ["\"true\"", "\"1\"^^xsd:integer", "false"] {
+        let b = fixture_brick(&format!("brick:A a owl:Class ; owl:deprecated {value} ."));
+        assert_eq!(b.live(iri!(brick, "A")), Ok(()));
+    }
+    let b = fixture_brick(
+        "brick:A a owl:Class ; owl:deprecated \"1\"^^xsd:boolean . _:anonymous a brick:Tag .",
+    );
+    assert_eq!(b.live(iri!(brick, "A")), Err(Lint::Deprecated));
+    assert!(b.tags.is_empty());
+}

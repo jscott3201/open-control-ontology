@@ -69,6 +69,34 @@ fn extension_fixture() -> Fixture {
 }
 
 #[test]
+fn stale_temporary_file_reports_recovery_and_preserves_output() {
+    let f = extension_fixture();
+    let tmp = f.root.join("dist/brick-extension.nt.tmp");
+    fs::write(&tmp, "unfinished").unwrap();
+    let err = extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Write,
+    )
+    .unwrap_err();
+    assert!(matches!(&err,extension::Error::Temporary(p) if *p==tmp));
+    assert!(err.to_string().contains("remove it and retry"));
+    extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Check,
+    )
+    .unwrap();
+    fs::remove_file(tmp).unwrap();
+    extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Write,
+    )
+    .unwrap();
+}
+
+#[test]
 fn stale_consumer_and_stale_digest_fail_independently() {
     for name in ["dist/brick-extension.nt", "dist/brick-extension.nt.sha256"] {
         let f = extension_fixture();

@@ -4,10 +4,11 @@ use super::*;
 use oxrdf::Triple;
 
 type Names = BTreeSet<String>;
-type Edges = BTreeMap<String, Names>;
+pub(super) type Edges = BTreeMap<String, Names>;
 
 #[derive(Default)]
 pub(crate) struct Brick {
+    occupied: Names,
     classes: Names,
     aliases: Names,
     retired: Names,
@@ -24,8 +25,20 @@ impl Brick {
     pub(crate) fn index(&mut self, t: Triple) {
         let p = t.predicate.as_str();
         let s = match &t.subject {
-            NamedOrBlankNode::NamedNode(n) => n.as_str(),
-            NamedOrBlankNode::BlankNode(b) => b.as_str(),
+            NamedOrBlankNode::NamedNode(n) => {
+                if let Some(local) = n.as_str().strip_prefix(iri!(brick, "")) {
+                    self.occupied.insert(local.into());
+                }
+                n.as_str()
+            }
+            // Anonymous nodes participate only in disjoint sets and their lists.
+            NamedOrBlankNode::BlankNode(b)
+                if [iri!(rdf, "first"), iri!(rdf, "rest"), iri!(owl, "members")].contains(&p)
+                    || (p == TYPE && named(&t.object) == Some(iri!(owl, "AllDisjointClasses"))) =>
+            {
+                b.as_str()
+            }
+            NamedOrBlankNode::BlankNode(_) => return,
         };
         let o = named(&t.object);
         if p == TYPE {
@@ -40,7 +53,7 @@ impl Brick {
             self.aliases.insert(s.into());
         } else if p == iri!(brick, "deprecation")
             || (p == iri!(owl, "deprecated")
-                && matches!(&t.object,Term::Literal(l) if matches!(l.value(),"true"|"1")))
+                && matches!(&t.object,Term::Literal(l) if l.datatype().as_str()=="http://www.w3.org/2001/XMLSchema#boolean" && matches!(l.value(),"true"|"1")))
         {
             // Brick.ttl 5699–5705 explicitly derives the latter from the former.
             self.retired.insert(s.into());
@@ -87,8 +100,7 @@ impl Brick {
     }
 
     pub(super) fn collision(&self, local: &str) -> bool {
-        let name = format!("{}{local}", iri!(brick, ""));
-        self.classes.contains(&name) || self.aliases.contains(&name) || self.retired.contains(&name)
+        self.occupied.contains(local)
     }
 
     fn conflicts(&self, ancestors: &Names) -> bool {
@@ -132,11 +144,15 @@ fn ancestors(start: &str, edges: &Edges) -> Names {
 // Each entry requires a domain rationale here in review. The valve edge is deferred.
 const REVIEWED: &[(&str, &str)] = &[];
 
-pub(super) fn validate(graph: &Graph, brick: &Brick) -> Result<(), Error> {
+pub(super) fn validate(graph: &Graph, brick: &Brick) -> Result<Edges, Error> {
     check(graph, brick, REVIEWED)
 }
 
-pub(super) fn check(graph: &Graph, brick: &Brick, reviewed: &[(&str, &str)]) -> Result<(), Error> {
+pub(super) fn check(
+    graph: &Graph,
+    brick: &Brick,
+    reviewed: &[(&str, &str)],
+) -> Result<Edges, Error> {
     let mut edges = brick.parents.clone();
     let mut additions = Vec::new();
     for (s, node) in graph {
@@ -173,13 +189,14 @@ pub(super) fn check(graph: &Graph, brick: &Brick, reviewed: &[(&str, &str)]) -> 
                 return fail(class, Lint::Disjoint);
             }
         }
-        if let Some(ps) = edges.get(s)
-            && ps
-                .iter()
-                .any(|p| p != parent && ancestors(p, &edges).contains(parent))
-        {
+        // Equivalence can lead back to s. Exclude this edge for the whole walk.
+        if let Some(ps) = edges.get_mut(s) {
+            ps.remove(parent);
+        }
+        if ancestors(s, &edges).contains(parent) {
             return fail(s, Lint::RedundantEdge);
         }
+        edges.entry(s.clone()).or_default().insert(parent.into());
     }
 
     // Resolve parent dependencies without recursion, even on a cyclic input.
@@ -245,20 +262,11 @@ pub(super) fn check(graph: &Graph, brick: &Brick, reviewed: &[(&str, &str)]) -> 
         }
         terms::point(&s, &all, graph, brick)?;
         // Retain local ancestors only when used for a domain or derivation.
-        if s == iri!(oco, "DerivedSignal") || domains.contains(&s) {
+        if s == iri!(oco, "DerivedSignal")
+            || s == iri!(oco, "SoftwareSignal")
+            || domains.contains(&s)
+        {
             all.insert(s.clone());
-        }
-        if let Some(node) = graph.get(&s) {
-            for predicate in node.0.keys() {
-                if let Some(domain) = graph
-                    .get(predicate)
-                    .and_then(|p| p.one(iri!(rdfs, "domain")))
-                    .and_then(named)
-                    && !all.contains(domain)
-                {
-                    return fail(&s, Lint::Domain);
-                }
-            }
         }
         for child in children.get(&s).into_iter().flatten() {
             if pending
@@ -273,5 +281,5 @@ pub(super) fn check(graph: &Graph, brick: &Brick, reviewed: &[(&str, &str)]) -> 
     if let Some((s, _)) = pending.first_key_value() {
         return fail(s, Lint::Cycle);
     }
-    Ok(())
+    Ok(resolved)
 }

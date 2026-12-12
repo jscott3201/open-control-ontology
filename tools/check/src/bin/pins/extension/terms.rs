@@ -54,7 +54,9 @@ fn property(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error
         return fail(s, Lint::Range);
     };
     if n.is(OBJECT) {
-        if !class(graph, brick, range) {
+        if range != iri!(brick, "Class")
+            && !(range.starts_with(iri!(oco, "")) && class(graph, brick, range))
+        {
             return fail(s, Lint::Range);
         }
     } else if !range
@@ -133,7 +135,13 @@ fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> R
     Ok(())
 }
 
-fn references(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
+fn references(
+    s: &str,
+    n: &Node,
+    graph: &Graph,
+    brick: &Brick,
+    resolved: &hierarchy::Edges,
+) -> Result<(), Error> {
     for (p, values) in &n.0 {
         if p.starts_with(iri!(oco, "")) {
             let Some(prop) = graph.get(p) else {
@@ -142,6 +150,22 @@ fn references(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Err
             let Some(range) = prop.one(RANGE).and_then(named) else {
                 return fail(p, Lint::Value);
             };
+            let Some(domain) = prop.one(DOMAIN).and_then(named) else {
+                return fail(p, Lint::Domain);
+            };
+            let inherits = |id: &str| {
+                resolved
+                    .get(id)
+                    .is_some_and(|parents| parents.contains(domain))
+            };
+            if !inherits(s)
+                && !(n.is(INDIVIDUAL)
+                    && n.values(TYPE)
+                        .filter_map(named)
+                        .any(|ty| ty == domain || inherits(ty)))
+            {
+                return fail(s, Lint::Domain);
+            }
             for v in values {
                 let valid = match v {
                     Term::Literal(l) => prop.is(DATA) && l.datatype().as_str() == range,
@@ -150,7 +174,10 @@ fn references(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Err
                             && if range == iri!(brick, "Class") {
                                 class(graph, brick, o.as_str())
                             } else {
-                                graph.get(o.as_str()).is_some_and(|target| target.is(range))
+                                o.as_str().starts_with(iri!(oco, ""))
+                                    && graph.get(o.as_str()).is_some_and(|target| {
+                                        target.is(INDIVIDUAL) && target.is(range)
+                                    })
                             }
                     }
                     _ => false,
@@ -216,7 +243,9 @@ pub(super) fn point(
         {
             return fail(s, Lint::Function);
         }
-    } else if ancestors.contains(iri!(brick, "Point")) {
+    } else if ancestors.contains(iri!(brick, "Point"))
+        && !ancestors.contains(iri!(oco, "SoftwareSignal"))
+    {
         let kinds = [
             "Sensor",
             "Status",
@@ -224,14 +253,12 @@ pub(super) fn point(
             "Command",
             "Parameter",
             "Alarm",
+            "Limit",
         ];
         let Some((_, suffix)) = s.rsplit_once('_') else {
             return fail(s, Lint::Suffix);
         };
-        if !kinds.contains(&suffix)
-            || kinds.iter().any(|kind| {
-                ancestors.contains(&format!("{}{kind}", iri!(brick, ""))) && *kind != suffix
-            })
+        if !kinds.contains(&suffix) || !ancestors.contains(&format!("{}{suffix}", iri!(brick, "")))
         {
             return fail(s, Lint::Suffix);
         }
@@ -252,10 +279,10 @@ pub(super) fn validate(graph: &Graph, brick: &Brick) -> Result<(), Error> {
         };
         declaration(s, name, n, graph, brick)?;
     }
-    hierarchy::validate(graph, brick)?;
+    let resolved = hierarchy::validate(graph, brick)?;
     for (s, n) in graph {
         if s.starts_with(iri!(oco, "")) {
-            references(s, n, graph, brick)?;
+            references(s, n, graph, brick, &resolved)?;
         }
     }
     Ok(())

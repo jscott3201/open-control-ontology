@@ -61,7 +61,7 @@ pub(super) enum Error {
     Base,
     #[error("{SOURCE}: blank nodes are forbidden")]
     Blank,
-    #[error("{SOURCE}: forbidden list or rule predicate {0}")]
+    #[error("{SOURCE}: forbidden list, complex path or rule predicate {0}")]
     Forbidden(String),
     #[error("{SOURCE}: expanded extension exceeds revision 1 limits")]
     Limit,
@@ -71,6 +71,8 @@ pub(super) enum Error {
     Lint(String, Lint),
     #[error("{0}: {1}")]
     Write(PathBuf, #[source] io::Error),
+    #[error("{0}: temporary file exists; if no writer is active, remove it and retry")]
+    Temporary(PathBuf),
     #[error("{0}: stale output; regenerate with pins --write-extension")]
     Drift(&'static str),
 }
@@ -111,11 +113,15 @@ pub(super) enum Lint {
     UnreviewedEdge,
     #[error("redundant Brick subclass edge")]
     RedundantEdge,
-    #[error("expected a single declared domain class")]
+    #[error("expected a single declared domain class matching the subject")]
     Domain,
-    #[error("expected a declared range matching the property kind")]
+    #[error(
+        "expected a declared range matching the property kind; object ranges must be brick:Class or a local class for oco: individuals, not Brick individuals"
+    )]
     Range,
-    #[error("property value does not match its declared range")]
+    #[error(
+        "property value does not match its declared range; revision 1 object values must be class references or local oco: individuals, not Brick individuals"
+    )]
     Value,
     #[error("expected a named individual of the declared oco:DerivationFunction class")]
     FunctionType,
@@ -163,10 +169,26 @@ impl Node {
         self.has(TYPE, ty)
     }
     fn english(&self, p: &str) -> bool {
-        self.values(p).any(|v| {
-            matches!(v,Term::Literal(l) if !l.value().trim().is_empty()
-            && l.language().is_some_and(|lang| lang == "en" || lang.starts_with("en-")))
-        })
+        let mut english = false;
+        for v in self.values(p) {
+            let Term::Literal(l) = v else { return false };
+            if l.value().trim().is_empty() {
+                return false;
+            }
+            english |= l.language() == Some("en");
+        }
+        english
+    }
+    fn string(&self, p: &str) -> Option<&str> {
+        match self.one(p)? {
+            Term::Literal(l)
+                if l.datatype().as_str() == "http://www.w3.org/2001/XMLSchema#string"
+                    && l.language().is_none() =>
+            {
+                Some(l.value())
+            }
+            _ => None,
+        }
     }
 }
 
@@ -191,8 +213,9 @@ fn header(graph: &Graph) -> Result<(), Error> {
     }
     if !h.english(LABEL)
         || !h.english(iri!(dc, "description"))
-        || !matches!(h.one(iri!(dc,"creator")),Some(Term::Literal(l)) if !l.value().trim().is_empty())
-        || !matches!(h.one(iri!(owl,"versionInfo")),Some(Term::Literal(l)) if l.value()=="0.1.0")
+        || h.string(iri!(dc, "creator"))
+            .is_none_or(|v| v.trim().is_empty())
+        || h.string(iri!(owl, "versionInfo")) != Some("0.1.0")
         || h.0.keys().any(|p| {
             ![
                 TYPE,
@@ -229,6 +252,10 @@ fn parse(source: &[u8]) -> Result<(Graph, Vec<u8>), Error> {
             iri!(sh, "and"),
             iri!(sh, "xone"),
             iri!(sh, "alternativePath"),
+            iri!(sh, "inversePath"),
+            iri!(sh, "zeroOrMorePath"),
+            iri!(sh, "oneOrMorePath"),
+            iri!(sh, "zeroOrOnePath"),
             iri!(sh, "ignoredProperties"),
             iri!(sh, "rule"),
             iri!(rdf, "first"),
@@ -295,12 +322,13 @@ fn artifact(root: &Path, name: &'static str, bytes: &[u8], mode: Mode) -> Result
         Mode::Write => {
             // Never open an existing output for writing or follow its symlink.
             let temp = path.with_added_extension("tmp");
-            let mut file =
-                std::fs::File::create_new(&temp).map_err(|e| Error::Write(temp.clone(), e))?;
-            if let Err(e) = file
-                .write_all(bytes)
-                .and_then(|_| std::fs::rename(&temp, &path))
-            {
+            let mut file = std::fs::File::create_new(&temp).map_err(|e| match e.kind() {
+                io::ErrorKind::AlreadyExists => Error::Temporary(temp.clone()),
+                _ => Error::Write(temp.clone(), e),
+            })?;
+            let result = file.write_all(bytes);
+            drop(file);
+            if let Err(e) = result.and_then(|_| std::fs::rename(&temp, &path)) {
                 let _ = std::fs::remove_file(temp);
                 return Err(Error::Write(path, e));
             }

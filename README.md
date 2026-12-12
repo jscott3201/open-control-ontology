@@ -47,13 +47,24 @@ The [revision 1 rules](docs/design/brick-extension.md) apply to the extension
 only. [Checking shapes](checks/classes.ttl) are a syntax-checked placeholder
 for #8, outside the digest. No SHACL validator runs yet.
 
-- A retired Brick term has `owl:deprecated true` (including boolean `1`)
+- Measured points require `_Sensor`, `_Status`, `_Setpoint`, `_Command`,
+  `_Parameter`, `_Alarm` or `_Limit`, with the corresponding `brick:Sensor`,
+  `brick:Status`, `brick:Setpoint`, `brick:Command`, `brick:Parameter`,
+  `brick:Alarm` or `brick:Limit` ancestor. `brick:Point` alone is insufficient.
+  `oco:SoftwareSignal` descendants are non-measured (ruling 6). A direct
+  non-derived child needs neither a suffix nor derivation links.
+- Class names cannot reuse any Brick subject name, including quantities,
+  substances and properties. A retired Brick term has `owl:deprecated true` (including boolean `1`)
   or a `brick:deprecation` link. See the [pinned Brick 1.5.0 rule](third_party/Brick.ttl#L5699-L5705)
   that derives the former from the latter. `brick:aliasOf` identifies aliases.
 - Concrete derived classes use repeated `oco:inputClass` links to classes
   and one `oco:derivationFunction` link to a named `oco:DerivationFunction`
   individual. Both object properties have domain `oco:DerivedSignal`, with
   ranges `brick:Class` and `oco:DerivationFunction` respectively.
+- Revision 1 object properties reference classes (range `brick:Class`) or
+  local `oco:` individuals of a declared local class. Brick individuals are
+  out of scope. The domain applies to every subject. Named shapes support
+  only simple IRI `sh:path` values.
 - Brick-to-Brick additions require an entry and domain rationale in
   [the reviewed edge list](tools/check/src/bin/pins/extension/hierarchy.rs).
   It is empty. The hierarchy checks do not establish full OWL consistency.
