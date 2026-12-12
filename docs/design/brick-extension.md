@@ -1,8 +1,6 @@
 # The Open Control Brick extension
 
-**Proposed · [#3](https://github.com/jscott3201/open-control-ontology/issues/3) · owner review before implementation.**
-**Verified** marks source observations and recorded decisions. **Proposed** marks
-our recommendations and inferences, including trade-offs and risks.
+**Status: ruled, 2026-12-12.** [#3](https://github.com/jscott3201/open-control-ontology/issues/3). [Owner rulings][ruling].
 
 **Verified.** [#3 and its Rust-first comment](https://github.com/jscott3201/open-control-ontology/issues/3)
 put one standalone extension here, superseding **only the home** in item 7 of
@@ -16,12 +14,12 @@ before classes land. Neither consumer edits `Brick.ttl`.
 **Verified.** [w3id redirects to existing HTTPS content](https://github.com/perma-id/w3id.org/blob/master/docs/guides/create-an-id.md);
 it does not host the graph.
 
-**Proposed.** Use `oco:` = `https://w3id.org/open-control/brick#`; omit `#`
+Use `oco:` = `https://w3id.org/open-control/brick#`; omit `#`
 for the ontology IRI. First publish the Turtle on this repository's GitHub
 Pages at `https://jscott3201.github.io/open-control-ontology/brick.ttl`.
 Verify `Accept: text/turtle` returns Turtle, then submit `ids/open-control/`
 with a 302 rule matching `^brick$` (fragments stay client-side), maintainer
-`jscott3201` and owner-supplied email. If rejected, seek `open-control-ontology/`
+`jscott3201` and contact `jscott3201@gmail.com`. If rejected, seek `open-control-ontology/`
 instead and update all IRIs **before** any pin. Compare full IRIs; never
 resolve the redirect at build time.
 
@@ -37,7 +35,7 @@ imports SHACL and uses the current date. [The `define_extension` metadata bug](h
 imports come from `defn`, but creator, publisher and simple attributes
 are read from the global `ontology` instead.
 
-**Proposed.** Author `extensions/brick_extension_oco.ttl` directly. Give its
+Author `extensions/brick_extension_oco.ttl` directly. Give its
 `owl:Ontology` exactly one `owl:imports`, `<https://brickschema.org/schema/1.5/Brick>`
 ([released graph](https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl)),
 distinct from the class namespace `https://brickschema.org/schema/Brick#`.
@@ -53,14 +51,14 @@ puts it in `oxrdfcanon`.
 
 **Verified.** The [generic checker](../../tools/check/src/main.rs#L12-L17) supplies a base IRI.
 
-**Proposed.** Parse the extension separately without a base; reject `@base`,
+Parse the extension separately without a base; reject `@base`,
 `BASE`, relative IRIs and blank nodes. Beyond the header and reviewed subclass
 edges, allow only class, property and individual declarations and named shapes.
 No list constraints (`sh:or`, `sh:in`, `sh:languageIn`, list paths) or per-class
 `sh:rule`. Label and language meta-shapes live in `checks/classes.ttl`;
 that file, fixtures and upstream graphs are outside the ban and the digest.
 
-**Proposed.** With locked `oxttl`/`oxrdf`, serialize distinct triples as UTF-8
+With locked `oxttl`/`oxrdf`, serialize distinct triples as UTF-8
 N-Triples, one LF each, sort lines by unsigned bytes, concatenate and SHA-256.
 Test reorderings, duplicates, round trips and a byte golden. Before admitting
 lists or anonymous shapes, qualify bounded `rdfc-10` blank-node canonicalization.
@@ -69,7 +67,7 @@ must yield the same digest. This is not a claim of canonical Turtle output.
 
 ## 3. What fails every PR?
 
-**Proposed.** Extend the [existing gate](../../.agents/gate.sh), rather than
+Extend the [existing gate](../../.agents/gate.sh), rather than
 deferring semantic checks to release. Run all checks below on every PR:
 
 1. Verify the upstream digests, parse every tracked Turtle file, regenerate
@@ -108,7 +106,7 @@ can exit zero. [Brick 1.5.0](https://github.com/BrickSchema/Brick/releases/downl
 contains thousands of triple rules and `bsh:TagInferenceRule`, which follows
 superclasses to `brick:hasAssociatedTag`.
 
-**Proposed — identical offline inputs.** Merge RDF graphs with source-local
+**Identical offline inputs.** Merge RDF graphs with source-local
 blank nodes kept distinct. Let B be pinned `Brick.ttl` plus QUDT 3.3.0 unit
 and quantity-kind graphs, E the extension. Disable network imports; exclude
 `recimports`, BACnet and s223. Give both validators the same serialized pairs:
@@ -118,13 +116,15 @@ and quantity-kind graphs, E the extension. Disable network imports; exclude
 | Declarations | B + E | `checks/classes.ttl`, explicitly targeting each local class |
 | Instances | B + E + one fixture | Brick + E |
 
-**Proposed — validation only.** Disable RDFS, OWL-RL and SHACL-AF rule
+**Validation only.** Disable RDFS, OWL-RL and SHACL-AF rule
 inference on both sides. Test asserted facts without the rule set repairing
 fixtures. For downstream tag inference rely on Brick's `bsh:TagInferenceRule`
 in a separate inference step, not duplicate extension rules.
 
 - Pin [`shifty-engine = "=0.7.0"`](https://docs.rs/shifty-engine/0.7.0/shifty_engine/)
-  in `tools/Cargo.toml`. Use [typed data-only validation](https://github.com/gtfierro/shifty/blob/v0.7.0/crates/shifty-engine/tests/graph_modes.rs)
+  and [`shifty-parse = "=0.7.0"`](https://docs.rs/shifty-parse/0.7.0/shifty_parse/)
+  in `tools/Cargo.toml`. Pass the parser's schema and graphs to
+  [typed data-only validation](https://github.com/gtfierro/shifty/blob/v0.7.0/crates/shifty-engine/tests/graph_modes.rs)
   (`validate_graphs_with_mode`, `ValidationGraphMode::Data`) without an inference
   pass. Read `conforms` and violations directly. One lock avoids a separate git
   build, platform binaries and CLI parsing. For CLI reproduction only, run
@@ -135,7 +135,7 @@ in a separate inference step, not duplicate extension rules.
   `pyshacl -i none -s shapes.ttl -f turtle data.ttl` (no `-a`, `-it` or `-im`).
   Read the RDF report.
 
-**Proposed — promotion.** Run both every PR until they agree on conformity,
+**Promotion.** Run both every PR until they agree on conformity,
 focus nodes and constraint components for every class's positive fixture,
 a Brick violation and missing metadata. Errors, missing reports, unsupported
 required features and mismatches block promotion; pySHACL remains authoritative
@@ -152,14 +152,14 @@ use BSD-3-Clause; [QUDT 3.3.0](https://github.com/qudt/qudt-public-repo/blob/v3.
 requires CC BY 4.0 attribution to QUDT.org. The [Open223 file](https://open223.info/223p.ttl)
 declares Apache-2.0; [Open223](https://open223.info/) is a community source.
 
-**Proposed.** Ship only our triples. Keep future REC and s223 alignments in
+Ship only our triples. Keep future REC and s223 alignments in
 separate optional graphs with independent digests, rather than force both
 on every reader. Have #2 confirm the bundled REC 4.0 provenance and notices,
 and the authoritative s223 bytes. Never copy standard text. Use only listed,
 verified files; if a shape needs another import (including BACnet), block
 until separately pinned and licensed. No claim of full import closure.
 
-**Proposed.** Follow [revision 1 in place until 1.0.0](../../AGENTS.md).
+Follow [revision 1 in place until 1.0.0](../../AGENTS.md).
 Record release identity in `owl:versionInfo` (first `0.1.0`), not a new
 format revision. Instead of following a branch or tag, each consumer records
 the full tagged commit, artifact path, SHA-256, namespace, revision and
@@ -172,13 +172,22 @@ matching; reject package/pin skew before binding.
 
 ## 5. First content
 
-**Proposed.** First content PR into `development`: just `oco:Demand_Override_Status` under
+First content PR into `development`: just `oco:Demand_Override_Status` under
 `brick:Overridden_Status` for `sys#demand_override_active`. Prove it matches
 the parent and that generic overrides do not match the child. This tests the
 [owner ruling](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7646346302)
 without releasing an incomplete vocabulary.
 
-**Proposed.** Then add missing measured points and auxiliary heat, RTU heat source and ERV
+**Verified.** In [Shifty 0.7.0](https://github.com/gtfierro/shifty/blob/v0.7.0/crates/shifty-engine/src/lib.rs#L144-L159),
+`shifty_engine::infer` is private; the engine exposes inference via a session.
+
+**Optional smoke test for the first content PR.** In a separate session with
+`SessionOptions.inference` enabled, give one demand-override instance no
+asserted tags. Check `session.inferred()` for `brick:hasTag` with a tag
+associated only with the extension class, via Brick's `bsh:TagInferenceRule`.
+Keep those inferred triples out of both validation inputs.
+
+Then add missing measured points and auxiliary heat, RTU heat source and ERV
 recovery equipment; reuse `brick:Lighting_Equipment`. Move `SoftwareSignal`,
 `DerivedSignal` and `DerivedAggregate` together, preserving that parent-to-child
 order under `brick:Point`. Stage library integration on the complete commit;
@@ -189,19 +198,13 @@ library pin against the tagged commit.
 `Cooling_Valve` controls air temperature via a cooling coil;
 `Chilled_Water_Valve` only specifies modulation of chilled-water flow.
 
-## 6. Owner questions — proposed answers
+## Rulings
 
-1. **Identity?** Use `oco:` on w3id backed by GitHub Pages, maintained by
-   `jscott3201` (please supply email), rather than tie class IRIs to a host.
-2. **Blank nodes?** Keep revision 1 declarations and named shapes list-free;
-   put meta-shapes outside the artifact rather than require RDFC now.
-3. **Validation?** Use typed Shifty with rules off and paired qualification,
-   then pySHACL in `full` and as fallback, rather than permanent dual PR runs.
-4. **Release?** Start with demand override on `development`; wait for full
-   library coverage before `v0.1.0`, rather than tag the first slice.
-5. **Valve edge?** Refine [item 3](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7646346302):
-   defer `Chilled_Water_Valve` → `Cooling_Valve` pending evidence of coil
-   control, rather than classify every chilled-water valve as coil-specific.
-6. **Signals?** Parent `SoftwareSignal` under `brick:Point` rather than exempt
-   it from ancestry. Keep derived names like `Expected_Pump_Power` rather
-   than force measured-point suffixes onto computed values.
+1. **[Use `oco:` for `https://w3id.org/open-control/brick#`.][ruling]** Publish Turtle on GitHub Pages before requesting the redirect. The maintainer is `jscott3201`, contact `jscott3201@gmail.com`.
+2. **[Keep revision 1 free of blank nodes and relative IRIs.][ruling]** Separate checking shapes from declarations and named shapes. Pin sorted N-Triples by SHA-256 and qualify RDFC-1.0 before admitting lists.
+3. **[Validate with Shifty 0.7.0, inference off.][ruling]** Cross-check with pySHACL 0.40.2 on every PR during qualification, then in `full`. If qualification fails, pySHACL remains authoritative.
+4. **[Start with `oco:Demand_Override_Status`; release the full library class set.][ruling]** The first content PR adds only that class. Wait for the remaining classes before tagging `v0.1.0`.
+5. **[Defer `Chilled_Water_Valve` ⊑ `Cooling_Valve` for domain review.][ruling]** The [refinement to library #123 item 3](https://github.com/jscott3201/open-control-library/issues/123#issuecomment-7660443022) requires rules needing a chilled-water valve to name it explicitly until a narrower axiom is agreed.
+6. **[Place `SoftwareSignal` under `brick:Point`; require point-kind suffixes only for measured points.][ruling]** Derived classes retain names such as `Expected_Pump_Power`.
+
+[ruling]: https://github.com/jscott3201/open-control-ontology/pull/6#issuecomment-7660442855
