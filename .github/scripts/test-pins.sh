@@ -20,12 +20,18 @@ cp "$root/$manifest" "$manifest"
 
 reject() {
   local output status=0
-  output=$("$verifier" 2>&1) || status=$?
+  output=$("$verifier" "${@:2}" 2>&1) || status=$?
   if [[ $status != 1 || $output != *"$1"* ]]; then
     echo "Expected rejection for $1; got $status: $output" >&2
     exit 1
   fi
 }
+
+mkdir extensions dist
+cp "$root/extensions/brick_extension_oco.ttl" extensions/
+cp "$root"/dist/brick-extension.nt{,.sha256} dist/
+echo stale >> dist/brick-extension.nt
+reject 'dist/brick-extension.nt: stale output' --check-extension
 
 sed '/"brick": {/a\
     "unexpected": true,

@@ -1,0 +1,3 @@
+# Declaration checks will target local classes during validator qualification (#8).
+# This separate graph is syntax-checked, never shipped with the extension.
+@prefix sh: <http://www.w3.org/ns/shacl#> .

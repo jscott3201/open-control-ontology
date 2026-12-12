@@ -40,7 +40,7 @@ impl Fixture {
 
     fn check(&self) -> Result<(), PinError> {
         fs::write(self.root.join("pins/upstream.json"), self.pins.to_string()).unwrap();
-        verify(&self.root)
+        verify(&self.root).map(drop)
     }
 }
 
@@ -48,6 +48,107 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         fs::remove_dir_all(&self.root).unwrap();
     }
+}
+
+fn extension_fixture() -> Fixture {
+    let f = Fixture::new();
+    fs::create_dir(f.root.join("extensions")).unwrap();
+    fs::create_dir(f.root.join("dist")).unwrap();
+    fs::write(
+        f.root.join("extensions/brick_extension_oco.ttl"),
+        extension::tests::header_fixture(),
+    )
+    .unwrap();
+    extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Write,
+    )
+    .unwrap();
+    f
+}
+
+#[test]
+fn stale_temporary_file_reports_recovery_and_preserves_output() {
+    let f = extension_fixture();
+    let tmp = f.root.join("dist/brick-extension.nt.tmp");
+    fs::write(&tmp, "unfinished").unwrap();
+    let err = extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Write,
+    )
+    .unwrap_err();
+    assert!(matches!(&err,extension::Error::Temporary(p) if *p==tmp));
+    assert!(err.to_string().contains("remove it and retry"));
+    extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Check,
+    )
+    .unwrap();
+    fs::remove_file(tmp).unwrap();
+    extension::run(
+        &f.root,
+        &extension::Brick::default(),
+        extension::Mode::Write,
+    )
+    .unwrap();
+}
+
+#[test]
+fn stale_consumer_and_stale_digest_fail_independently() {
+    for name in ["dist/brick-extension.nt", "dist/brick-extension.nt.sha256"] {
+        let f = extension_fixture();
+        let check = || {
+            extension::run(
+                &f.root,
+                &extension::Brick::default(),
+                extension::Mode::Check,
+            )
+        };
+        check().unwrap();
+        fs::write(f.root.join(name), "stale").unwrap();
+        assert!(matches!(check(),Err(extension::Error::Drift(p)) if p==name));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn extension_files_must_be_regular() {
+    for name in [
+        "extensions/brick_extension_oco.ttl",
+        "dist/brick-extension.nt",
+        "dist/brick-extension.nt.sha256",
+    ] {
+        let f = extension_fixture();
+        let path = f.root.join(name);
+        let target = f.root.join("real");
+        fs::rename(&path, &target).unwrap();
+        std::os::unix::fs::symlink(target, &path).unwrap();
+        assert!(
+            matches!(extension::run(&f.root,&extension::Brick::default(),extension::Mode::Check),
+            Err(extension::Error::File(PinError::NotRegular(p))) if p==path)
+        );
+    }
+}
+
+#[test]
+fn oversized_source_is_refused_before_parsing() {
+    let f = extension_fixture();
+    fs::write(
+        f.root.join("extensions/brick_extension_oco.ttl"),
+        vec![0; 1024 * 1024 + 1],
+    )
+    .unwrap();
+    assert!(matches!(
+        extension::run(
+            &f.root,
+            &extension::Brick::default(),
+            extension::Mode::Check
+        ),
+        Err(extension::Error::File(PinError::Oversized(..)))
+    ));
 }
 
 #[test]

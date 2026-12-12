@@ -82,8 +82,8 @@ deferring semantic checks to release. Run all checks below on every PR:
    specificity, entering/leaving water and supply air. Check the 64-byte limit
    on names and proposed qualified examples here; the library checks actual
    `Class__Qualifier` combinations, roles and relationships at its pin.
-   Exempt `DerivedSignal` descendants from the suffix only (`Expected_Pump_Power`);
-   reserve the three legacy names in §5. Rust checks each concrete derived
+   A suffix requires its matching measured kind. Neither is allowed under
+   `SoftwareSignal` (ruling 6). Reserve the three legacy names in §5. Rust checks each concrete derived
    class has resolvable input classes and exactly one listed function, even
    for inputs without dictionary entries.
 4. Require unique local IRIs, English labels and definitions for properties

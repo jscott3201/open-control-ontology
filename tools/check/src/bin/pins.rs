@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use thiserror::Error;
 
+#[path = "pins/extension.rs"]
+mod extension;
+
 #[cfg(test)]
 #[path = "pins/tests.rs"]
 mod tests;
@@ -140,6 +143,7 @@ impl Graph {
         version: &str,
         url: &str,
         spdx: &str,
+        mut visit: impl FnMut(oxrdf::Triple),
     ) -> Result<(), PinError> {
         let path = format!("third_party/{name}.ttl");
         if self.storage != "vendored"
@@ -158,7 +162,7 @@ impl Graph {
         }
         TurtleParser::new()
             .for_reader(ttl.as_slice())
-            .try_for_each(|triple| triple.map(drop))
+            .try_for_each(|triple| triple.map(&mut visit))
             .map_err(|e| PinError::Turtle(path, e))?;
         println!(
             "Verified {name} {version}: {} bytes, SHA-256 {}",
@@ -169,7 +173,7 @@ impl Graph {
     }
 }
 
-fn verify(root: &Path) -> Result<(), PinError> {
+fn verify(root: &Path) -> Result<extension::Brick, PinError> {
     const BRICK_URL: &str =
         "https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl";
     let path = root.join("pins/upstream.json");
@@ -208,14 +212,18 @@ fn verify(root: &Path) -> Result<(), PinError> {
         return Err(PinError::Reference);
     }
 
+    let mut brick = extension::Brick::default();
     pins.brick
-        .verify(root, "Brick", "1.5.0", BRICK_URL, "BSD-3-Clause")?;
+        .verify(root, "Brick", "1.5.0", BRICK_URL, "BSD-3-Clause", |t| {
+            brick.index(t)
+        })?;
     pins.qudt_unit.verify(
         root,
         "unit",
         "3.3.0",
         "https://qudt.org/3.3.0/vocab/unit.ttl",
         "CC-BY-4.0",
+        drop,
     )?;
     pins.qudt_quantitykind.verify(
         root,
@@ -223,13 +231,33 @@ fn verify(root: &Path) -> Result<(), PinError> {
         "3.3.0",
         "https://qudt.org/3.3.0/vocab/quantitykind.ttl",
         "CC-BY-4.0",
+        drop,
     )?;
 
-    Ok(())
+    Ok(brick)
 }
 
 fn main() -> ExitCode {
-    match verify(Path::new(".")) {
+    let root = Path::new(".");
+    let mut args = std::env::args_os().skip(1);
+    let mode = match (args.next(), args.next()) {
+        (None, None) => None,
+        (Some(arg), None) if arg == "--check-extension" => Some(extension::Mode::Check),
+        (Some(arg), None) if arg == "--write-extension" => Some(extension::Mode::Write),
+        _ => {
+            eprintln!("usage: pins [--check-extension|--write-extension]");
+            return ExitCode::from(2);
+        }
+    };
+    let result = verify(root)
+        .map_err(extension::Error::from)
+        .and_then(|brick| {
+            if let Some(mode) = mode {
+                extension::run(root, &brick, mode)?;
+            }
+            Ok(())
+        });
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");
