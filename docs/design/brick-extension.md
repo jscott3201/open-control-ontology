@@ -139,15 +139,20 @@ in a separate inference step, not duplicate extension rules.
   in `tools/Cargo.toml`. Pass the parser's schema and graphs to
   [typed data-only validation](https://github.com/gtfierro/shifty/blob/v0.7.0/crates/shifty-engine/tests/graph_modes.rs)
   (`validate_graphs_with_mode`, `ValidationGraphMode::Data`) without an inference
-  pass. Check typed conformance and presence of violations against
-  `validate_report_graphs_with_mode` in the same mode. Compare only the
+  pass. Check conformance and identical failing focus sets against
+  `validate_report_graphs_with_mode` in the same mode. Require non-empty
+  reasons for every typed violation. Per focus the reason count must equal
+  the RDF result count, except that it may be higher when that focus has
+  a `NodeConstraintComponent` result: Shifty unfolds conjuncts while
+  `sh:node` reports once per failing value (SHACL §4.7.1). Compare only the
   latter's RDF result keys, not internal algebra reasons. One lock avoids a separate git
   build, platform binaries and CLI parsing. For CLI reproduction only, run
   `shifty validate --data data.nt --shapes shapes.nt --graph-mode data --no-infer --format json`;
   parse JSON `conforms` and violations, never infer conformity from exit status.
 - Run [pySHACL 0.40.2](https://github.com/RDFLib/pySHACL/tree/v0.40.2)
   from hash-locked wheels on pinned Python:
-  `pyshacl -i none -a -s shapes.nt -f turtle data.nt` (no `-it` or `-im`).
+  `pyshacl -i none -a -s shapes.nt -f nt data.nt` (no `-it` or `-im`).
+  N-Triples avoids RDFLib's Turtle rewriting of `xsd:double` lexical forms.
   [Advanced mode](https://github.com/RDFLib/pySHACL/blob/v0.40.2/pyshacl/validator.py#L298-L337)
   enables [SPARQL targets](https://github.com/RDFLib/pySHACL/blob/v0.40.2/pyshacl/shape.py#L362-L383)
   but also gathers and applies rules. [Rule discovery](https://github.com/RDFLib/pySHACL/blob/v0.40.2/pyshacl/rules/__init__.py#L61-L75)
@@ -166,7 +171,7 @@ required features and mismatches block promotion; pySHACL remains authoritative
 if qualification fails. After parity, run Shifty every PR and both in `full`;
 reopen qualification on tool, shape or upstream changes or any disagreement.
 
-**Qualification status (GitHub #8): not promoted.** Both gate modes run
+**Qualification status (GitHub #15): not promoted.** Both gate modes run
 `pins --qualify` with an isolated Python environment. Refresh the wheel
 lock from `tools/` with the command in `requirements.txt`. Dependency
 installation needs a wheel cache or package index; validation does not
@@ -177,15 +182,22 @@ OWL classes. A separate metadata probe
 exercises a complete bilingual class and a class missing an English label
 and definition. `sh:languageIn` checks English language ranges; the Rust
 declaration check additionally requires exact `@en`. The instance probes
-use a temperature sensor with a QUDT-declared unit and an unknown unit.
+include a temperature sensor with a QUDT-declared unit and an unknown unit.
+Boundary probes target the pinned azimuth and resolution shapes directly
+and attach the existing BACnet object-name property from inside `sh:or`
+to a targeted probe. This makes the bounds and length failures top-level.
+Missing component failures or missing positive classes fail qualification.
 Both reports must match `tests/expected/` on conformance and sorted
 results, including multiplicity, focus, optional canonical path, component,
 source shape, severity and optional value. Resolve Shifty blank IDs in its
 loaded shapes graph. For pySHACL match the copied description back to that
 graph. Key anonymous shapes by named `sh:property`/`sh:node` owners, path
 and sorted constraint signature, including nested shapes. For identical direct
-implicit class constraints, require a unique owner in the named focus node's type ancestry. Ambiguous
-matches fail closed. Never compare blank labels across validators.
+properties without explicit targets, require a unique implicit class owner
+in the named focus node's type ancestry. A shape used only through `sh:node`
+cannot independently produce a top-level property failure. A named owner
+reached through `sh:property` can (SHACL §4.7.2), so it blocks narrowing.
+Ambiguous matches fail closed. Never compare blank labels across validators.
 
 Only after every class has a positive fixture and all the above comparisons
 pass may a follow-up PR move Python setup and the oracle to `full`. Keep
@@ -193,6 +205,16 @@ Shifty and the expected results on every PR, update the workflow checker
 and its tests together, and restore both validators on PRs on any trigger
 above. Until then, a disagreement fails the gate and pySHACL decides the
 expected semantics.
+
+**Known disagreement affecting promotion (GitHub #15).** Against
+`sh:maxInclusive 360`, pySHACL 0.40.2 incorrectly accepts `"NaN"^^xsd:double`
+and `xsd:boolean` values. In `pyshacl/rdfutil/compare.py`, `compare_literal`
+falls through to `-1` when neither equality nor greater-than succeeds,
+misclassifying unordered or incomparable values as smaller. NaN also
+satisfies Brick's `bsh:NumericValue`. Shifty 0.7.0 correctly reports both
+violations under SHACL §4.2. A Shifty-only regression test pins these
+cases outside the parity corpus. Resolve this disagreement explicitly
+before deciding on promotion; full component coverage does not settle it.
 
 ## 4. What crosses repository boundaries?
 

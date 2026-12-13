@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Complete SHACL parity coverage for all 19 components, qualify invalid
+  readings and check Shifty focus multiplicity (GitHub #15).
 - Complete the library class plan with 11 fitted and modelled signals and
   seven derivation functions, slice 5 of 5 (GitHub #11).
 - Add 11 population aggregates and two refrigerant saturation classes,

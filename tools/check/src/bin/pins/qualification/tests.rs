@@ -581,6 +581,97 @@ fn complex_paths_preserve_sequence_and_canonicalize_alternatives() {
 }
 
 #[test]
+fn focus_counts_reject_missing_empty_short_and_unexplained_reasons() {
+    let a = oxrdf::Term::from(oxrdf::Literal::new_simple_literal("a"));
+    let b = oxrdf::Term::from(oxrdf::Literal::new_simple_literal("b"));
+    let node = "http://www.w3.org/ns/shacl#NodeConstraintComponent";
+    let other = "http://www.w3.org/ns/shacl#NodeKindConstraintComponent";
+    let results = [(&a, node), (&b, other)];
+    assert!(consistent_foci([(&b, 1), (&a, 2)], results));
+    assert!(consistent_foci([(&b, 1), (&b, 1)], [(&b, other); 2]));
+    assert!(!consistent_foci([(&a, 2)], results));
+    assert!(!consistent_foci([(&a, 1), (&b, 1)], [(&a, node)]));
+    assert!(!consistent_foci([(&a, 1), (&a, 0)], [(&a, node)]));
+    assert!(!consistent_foci([(&a, 1)], [(&a, node); 2]));
+    assert!(!consistent_foci([(&a, 1), (&b, 2)], results));
+}
+
+#[test]
+fn long_in_lists_preserve_order_and_reject_cycles() {
+    let items = (0..87).map(|n| n.to_string()).collect::<Vec<_>>().join(" ");
+    let source = format!("[ sh:path <urn:p> ; sh:in ({items}) ]");
+    let shapes = ttl(&format!("<urn:s> sh:property {source} ."));
+    let check = |copy: &str| {
+        normalize(
+            &ttl(&RESULT.replace("<urn:s>", copy)),
+            &shapes,
+            &Graph::new(),
+            Origin::Python,
+        )
+    };
+    assert!(check(&source).is_ok());
+    assert!(check(&source.replace("85 86", "86 85")).is_err());
+    let cyclic = format!(
+        "{} _:list <{}> 1 ; <{}> _:list .",
+        RESULT.replace("<urn:s>", "[ sh:path <urn:p> ; sh:in _:list ]"),
+        RDF_FIRST.as_str(),
+        RDF_REST.as_str()
+    );
+    assert!(
+        matches!(report(&cyclic), Err(Error::Report(msg)) if msg.contains("recursive or large"))
+    );
+}
+
+#[test]
+fn only_exact_component_iris_count() {
+    let mut coverage = Coverage::default();
+    coverage.inventory(&ttl("<urn:s> sh:class <urn:c> ."));
+    for iri in [
+        format!("{SH}{SH}ClassConstraintComponent"),
+        format!("{SH}ClassConstraintComponentConstraintComponent"),
+        "urn:ClassConstraintComponent".into(),
+        format!("{SH}Class"),
+    ] {
+        let mut bad = report(RESULT).unwrap();
+        bad.results[0].component = iri;
+        coverage.record(&bad, None);
+        assert!(matches!(coverage.finish(), Err(Error::Components(_))));
+    }
+    coverage.record(&report(RESULT).unwrap(), None);
+    coverage.finish().unwrap();
+}
+
+#[test]
+fn nested_only_owner_cannot_compete_but_explicit_target_blocks_narrowing() {
+    let python = ttl(&RESULT.replace("<urn:s>", "[ sh:path <urn:p> ]"));
+    let data = ttl("<urn:f> a <urn:A> .");
+    let check = |extra: &str| {
+        let shapes = ttl(&format!(
+            "<urn:A> a <http://www.w3.org/2002/07/owl#Class> ; sh:property [ sh:path <urn:p> ] .
+             <urn:parent> sh:node <urn:B> .
+             <urn:B> a sh:NodeShape ; sh:property [ sh:path <urn:p> ] . {extra}"
+        ));
+        normalize(&python, &shapes, &data, Origin::Python)
+    };
+    assert!(check("").unwrap().results[0].shape.starts_with("<urn:A> "));
+    assert!(check("<urn:B> sh:targetNode <urn:f> .").is_err());
+}
+
+#[test]
+fn named_property_owner_blocks_implicit_narrowing() {
+    let python = ttl(&RESULT.replace("<urn:s>", "[ sh:path <urn:p> ]"));
+    let data = ttl("<urn:f> a <urn:A> .");
+    let shapes = ttl(
+        "<urn:A> a <http://www.w3.org/2002/07/owl#Class> ; sh:property [ sh:path <urn:p> ] .
+         <urn:parent> sh:property <urn:B> .
+         <urn:B> a sh:PropertyShape ; sh:path <urn:q> ; sh:property [ sh:path <urn:p> ] .",
+    );
+    assert!(
+        matches!(normalize(&python, &shapes, &data, Origin::Python), Err(Error::Report(msg)) if msg.contains("2 owners"))
+    );
+}
+
+#[test]
 fn identical_constraints_require_a_unique_implicit_class_target() {
     let owners = "<urn:A>, <urn:B>";
     let shapes = ttl(
@@ -685,7 +776,58 @@ fn only_local_classes_are_targeted_and_positive_coverage_needs_conformance() {
         Some(&instance),
     );
     assert_eq!(coverage.positive, Names::from([format!("<{OCO}A>")]));
+    assert!(matches!(coverage.finish(), Err(Error::Components(_))));
+    coverage.record(
+        &report(&RESULT.replace("ClassConstraintComponent", "MinCountConstraintComponent"))
+            .unwrap(),
+        None,
+    );
     coverage.finish().unwrap();
+}
+
+#[test]
+fn two_typed_reasons_can_share_one_node_result() {
+    let data = load(b"<urn:x> <urn:p> <urn:y> .\n").unwrap();
+    let mut shapes = Inputs::default();
+    shapes
+        .add(
+            format!(
+                "@prefix sh: <{SH}> .
+         <urn:S> a sh:NodeShape ; sh:targetNode <urn:x> ;
+             sh:property [ sh:path <urn:p> ; sh:node <urn:N> ] .
+         <urn:N> a sh:NodeShape ;
+             sh:property [ sh:path <urn:a> ; sh:minCount 1 ],
+                         [ sh:path <urn:b> ; sh:minCount 1 ] ."
+            )
+            .as_bytes(),
+        )
+        .unwrap();
+    let report = shifty(&data, &load(&shapes.shapes()).unwrap()).unwrap();
+    assert_eq!(report.results.len(), 1);
+    assert_eq!(
+        report.results[0].component,
+        format!("{SH}NodeConstraintComponent")
+    );
+}
+
+#[test]
+fn shifty_rejects_nan_and_boolean_at_max_inclusive() {
+    let mut shapes = Inputs::default();
+    shapes.add(format!("@prefix sh: <{SH}> .
+        <urn:limit> a sh:PropertyShape ; sh:targetNode <urn:x> ; sh:path <urn:p> ; sh:maxInclusive 360 .").as_bytes()).unwrap();
+    let shapes = load(&shapes.shapes()).unwrap();
+    for (lexical, datatype) in [("NaN", "double"), ("true", "boolean")] {
+        let value = format!("\"{lexical}\"^^<http://www.w3.org/2001/XMLSchema#{datatype}>");
+        let data = load(format!("<urn:x> <urn:p> {value} .\n").as_bytes()).unwrap();
+        let report = shifty(&data, &shapes).unwrap();
+        assert!(!report.conforms);
+        assert_eq!(report.results.len(), 1);
+        assert_eq!(
+            report.results[0].component,
+            format!("{SH}MaxInclusiveConstraintComponent")
+        );
+        assert_eq!(report.results[0].value.as_ref(), Some(&value));
+    }
 }
 
 #[test]

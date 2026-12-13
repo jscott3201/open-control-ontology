@@ -1,0 +1,12 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix bsh: <https://brickschema.org/schema/BrickShape#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:test:fan> a brick:Exhaust_Fan .
+<urn:test:demand> a oco:Demand_Override_Status ;
+    brick:isPointOf <urn:test:fan> ;
+    brick:lastKnownValue <urn:test:reading> .
+<urn:test:reading> a bsh:LastKnownBooleanShape ;
+    brick:value "yes" ;
+    brick:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime .

@@ -52,6 +52,8 @@ pub(super) enum Error {
     Comparison(String, String),
     #[error("positive fixture coverage differs from declared classes: {0:?}")]
     Coverage(Names),
+    #[error("missing top-level component failures: {0:?}")]
+    Components(Names),
     #[error("expected report: {0}")]
     Expected(#[from] serde_json::Error),
 }
@@ -66,6 +68,30 @@ fn load(bytes: &[u8]) -> Result<Loaded, Error> {
     shifty_parse::load_ntriples(bytes).map_err(|e| Error::Shifty(e.to_string()))
 }
 
+fn consistent_foci<'a>(
+    typed: impl IntoIterator<Item = (&'a oxrdf::Term, usize)>,
+    reported: impl IntoIterator<Item = (&'a oxrdf::Term, &'a str)>,
+) -> bool {
+    let mut counts = std::collections::HashMap::new();
+    for (focus, reasons) in typed {
+        if reasons == 0 {
+            return false;
+        }
+        counts.entry(focus).or_insert((0, 0, false)).0 += reasons;
+    }
+    for (focus, component) in reported {
+        let Some((_, results, node)) = counts.get_mut(focus) else {
+            return false;
+        };
+        *results += 1;
+        *node |= component == "http://www.w3.org/ns/shacl#NodeConstraintComponent";
+    }
+    // sh:node folds multiple failing conjuncts into one result per value.
+    counts.values().all(|&(reasons, results, node)| {
+        results > 0 && reasons >= results && (node || reasons == results)
+    })
+}
+
 fn shifty(data: &Loaded, shapes: &Loaded) -> Result<Report, Error> {
     let parsed = shifty_parse::parse_loaded(shapes);
     if let Some(diagnostic) = parsed.diagnostics.first() {
@@ -78,10 +104,29 @@ fn shifty(data: &Loaded, shapes: &Loaded) -> Result<Report, Error> {
     // the RDF report supplies the keys compared with the oracle.
     let rdf = shifty_engine::validate_report_graphs_with_mode(shapes, &data.graph, Data)
         .map_err(|e| Error::Shifty(e.to_string()))?;
-    if outcome.conforms != rdf.conforms || outcome.violations.is_empty() != rdf.results.is_empty() {
-        return Err(Error::Shifty(
-            "typed outcome and RDF conformance differ".into(),
-        ));
+    if outcome.conforms != rdf.conforms
+        || !consistent_foci(
+            outcome
+                .violations
+                .iter()
+                .map(|v| (&v.focus, v.reasons.len())),
+            rdf.results.iter().map(|r| (&r.focus, r.component.as_str())),
+        )
+    {
+        return Err(Error::Shifty(format!(
+            "typed outcome and RDF report disagree: typed {} {:?}, RDF {} {:?}",
+            outcome.conforms,
+            outcome
+                .violations
+                .iter()
+                .map(|v| (v.focus.to_string(), v.reasons.len()))
+                .collect::<Vec<_>>(),
+            rdf.conforms,
+            rdf.results
+                .iter()
+                .map(|r| (r.focus.to_string(), r.component.as_str()))
+                .collect::<Vec<_>>()
+        )));
     }
     normalize(
         &shifty_engine::report_to_graph(&rdf),
@@ -154,12 +199,13 @@ impl Coverage {
 
     fn record(&mut self, r: &Report, fixture: Option<&Graph>) {
         for k in &r.results {
-            self.failures.insert(
-                k.component
-                    .trim_start_matches(SH)
-                    .trim_end_matches("ConstraintComponent")
-                    .to_owned(),
-            );
+            if let Some(name) = k
+                .component
+                .strip_prefix(SH)
+                .and_then(|s| s.strip_suffix("ConstraintComponent"))
+            {
+                self.failures.insert(name.to_owned());
+            }
         }
         if r.conforms
             && let Some(g) = fixture
@@ -204,6 +250,11 @@ impl Coverage {
                     .collect(),
             ));
         }
+        if covered.len() != self.inventory.len() {
+            return Err(Error::Components(
+                self.inventory.difference(&self.failures).cloned().collect(),
+            ));
+        }
         Ok(())
     }
 }
@@ -220,7 +271,7 @@ fn compare(dir: &Path, case: &str, inputs: &Inputs, shapes: &[u8]) -> Result<Rep
         Command::new("pyshacl")
             .args(["-i", "none", "-a", "-s"])
             .arg(shapes_path)
-            .args(["-f", "turtle"])
+            .args(["-f", "nt"])
             .arg(data_path),
         Duration::from_secs(60),
         4 * 1024 * 1024,
@@ -272,6 +323,26 @@ fn targets(checks: &[u8], classes: &Names, invalid: bool) -> Result<Vec<u8>, Err
     Ok(shapes.shapes())
 }
 
+// Target the pinned constraints directly: a failure inside sh:node or
+// sh:or alone cannot qualify the component that caused it.
+fn boundary_targets(shapes: &[u8]) -> Result<Vec<u8>, Error> {
+    let g = graph(shapes)?;
+    let mut properties = g.triples_for_predicate(SH_MIN_LENGTH);
+    let (Some(property), None) = (properties.next(), properties.next()) else {
+        return Err(Error::Report(
+            "expected one Brick minLength property".into(),
+        ));
+    };
+    let mut targeted = shapes.to_vec();
+    targeted.extend_from_slice(format!(
+        "<https://brickschema.org/schema/BrickShape#AzimuthShape> {SH_TARGET_OBJECTS_OF} <https://brickschema.org/schema/Brick#azimuth> .\n\
+         <https://brickschema.org/schema/BrickShape#ResolutionShape> {SH_TARGET_OBJECTS_OF} <https://brickschema.org/schema/Brick#resolution> .\n\
+         <urn:oco:check:ObjectName> {SH_TARGET_SUBJECTS_OF} <http://data.ashrae.org/bacnet/object-name> .\n\
+         <urn:oco:check:ObjectName> {SH_PROPERTY} {} .\n", property.subject
+    ).as_bytes());
+    Ok(targeted)
+}
+
 pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Result<(), Error> {
     std::fs::create_dir(dir)?;
     let mut base = Inputs::default();
@@ -308,7 +379,12 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
         )?;
         coverage.record(&report, None);
     }
+    let targeted = boundary_targets(&shapes)?;
     for case in [
+        "reading-value",
+        "reading-time",
+        "bounds",
+        "out-of-bounds",
         "valid",
         "signals",
         "measured",
@@ -326,7 +402,12 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
         let fixture = read(&format!("tests/instances/{case}.ttl"))?;
         let mut data = base.clone();
         data.add(&fixture)?;
-        let report = compare(dir, case, &data, &shapes)?;
+        let active = if matches!(case, "bounds" | "out-of-bounds") {
+            &targeted
+        } else {
+            &shapes
+        };
+        let report = compare(dir, case, &data, active)?;
         coverage.record(&report, Some(&graph(&fixture)?));
     }
     coverage.finish()

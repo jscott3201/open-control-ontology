@@ -94,20 +94,55 @@ fn path(g: &Graph, term: Term<'_>, depth: usize) -> Result<String, Error> {
 
 // Preserve RDF list order through first/rest. Ignore presentation metadata
 // only for shape keys; values retain their entire rooted description.
-fn signature(
+fn signature<'a>(
+    g: &'a Graph,
+    mut term: Term<'a>,
+    shape: bool,
+    budget: &mut usize,
+    depth: usize,
+) -> Result<String, Error> {
+    // Stream ordinary two-triple list cells in sorted predicate order. List
+    // length consumes the shared budget, not the nested-description depth.
+    let mut prefix = String::new();
+    let mut cells = 0;
+    while term.is_blank_node() {
+        if depth > 64 || *budget == 0 {
+            return Err(Error::Report("recursive or large blank node".into()));
+        }
+        *budget -= 1;
+        let id = node(term)?;
+        if g.triples_for_subject(id).take(3).count() != 2 {
+            break;
+        }
+        let (Some(first), Some(rest)) = (optional(g, id, RDF_FIRST)?, optional(g, id, RDF_REST)?)
+        else {
+            break;
+        };
+        let item = signature(g, first, shape, budget, depth + 1)?;
+        prefix.push_str(&format!("[{RDF_FIRST} {item}; {RDF_REST} "));
+        cells += 1;
+        term = rest;
+    }
+    let tail = if term.is_blank_node() {
+        properties_signature(g, term, shape, budget, depth)?
+    } else {
+        term.to_string()
+    };
+    if cells == 0 {
+        return Ok(tail);
+    }
+    prefix.push_str(&tail);
+    prefix.push_str(&"]".repeat(cells));
+    Ok(prefix)
+}
+
+fn properties_signature(
     g: &Graph,
     term: Term<'_>,
     shape: bool,
     budget: &mut usize,
     depth: usize,
 ) -> Result<String, Error> {
-    if !term.is_blank_node() {
-        return Ok(term.to_string());
-    }
-    if depth > 64 || *budget == 0 {
-        return Err(Error::Report("recursive or large blank node".into()));
-    }
-    *budget -= 1;
     let mut properties = Vec::new();
     for t in g.triples_for_subject(node(term)?) {
         let p = t.predicate;
@@ -197,7 +232,12 @@ fn source(
     // whole description, never by the reported path alone.
     let description = signature(report, term, true, &mut 4096, 0)?;
     let mut matches = BTreeSet::new();
-    let mut implicit_classes = BTreeSet::new();
+    let mut all_direct = true;
+    let mut applicable = BTreeSet::new();
+    let types = match focus {
+        Term::NamedNode(point) => super::instance_types(data, point.into()),
+        _ => BTreeSet::new(),
+    };
     let reported_path = optional(report, node(term)?, SH_PATH)?
         .map(|t| path(report, t, 0))
         .transpose()?;
@@ -209,7 +249,13 @@ fn source(
             let candidate = optional(shapes, node(t.object)?, SH_PATH)?
                 .map(|v| path(shapes, v, 0))
                 .transpose()?;
+            // Reject incompatible datatypes before descending into unrelated
+            // long sh:in lists on the same path (notably brick:value).
             if candidate == reported_path
+                && optional(shapes, node(t.object)?, SH_DATATYPE)?
+                    == optional(report, node(term)?, SH_DATATYPE)?
+                && optional(shapes, node(t.object)?, SH_IN)?.is_some()
+                    == optional(report, node(term)?, SH_IN)?.is_some()
                 && signature(shapes, t.object, true, &mut 4096, 0)? == description
             {
                 let key = owned(shapes, t.object, &description)?;
@@ -217,32 +263,41 @@ fn source(
                     && let Node::NamedNode(owner) = t.subject
                     && key == format!("{owner} {description}")
                     && shapes
-                        .objects_for_subject_predicate(owner, RDF_TYPE)
-                        .any(|ty| ty == Term::NamedNode(OWL_CLASS))
-                    && !shapes.triples_for_subject(owner).any(|triple| {
-                        triple
-                            .predicate
-                            .as_str()
-                            .starts_with("http://www.w3.org/ns/shacl#target")
+                        .subjects_for_predicate_object(SH_PROPERTY, owner)
+                        .next()
+                        .is_none()
+                    && ![owner.into(), node(t.object)?].into_iter().any(|subject| {
+                        shapes.triples_for_subject(subject).any(|triple| {
+                            triple
+                                .predicate
+                                .as_str()
+                                .starts_with("http://www.w3.org/ns/shacl#target")
+                        })
                     })
                 {
-                    implicit_classes.insert(owner.as_str());
+                    if types.contains(owner.as_str())
+                        && shapes
+                            .objects_for_subject_predicate(owner, RDF_TYPE)
+                            .any(|ty| {
+                                ty == Term::NamedNode(OWL_CLASS)
+                                    || ty == Term::NamedNode(RDFS_CLASS)
+                            })
+                    {
+                        applicable.insert(key.clone());
+                    }
+                } else {
+                    all_direct = false;
                 }
                 matches.insert(key);
             }
         }
     }
-    // Brick's Temperature_Sensor and Dewpoint_Sensor copy the same constraint.
-    // Narrow only direct implicit class targets, never report-local blank IDs.
-    if matches.len() > 1
-        && implicit_classes.len() == matches.len()
-        && let Term::NamedNode(point) = focus
-    {
-        let types = super::instance_types(data, point.into());
-        matches = implicit_classes
-            .intersection(&types)
-            .map(|owner| format!("<{owner}> {description}"))
-            .collect();
+    // A node shape used only through sh:node (e.g. VirtualMeterShape)
+    // cannot produce a top-level property result. A named owner reached via
+    // sh:property can, so it blocks narrowing. With no explicit targets
+    // require a unique implicit class target in the focus's type ancestry.
+    if matches.len() > 1 && all_direct {
+        matches = applicable;
     }
     if matches.len() != 1 {
         return Err(Error::Report(format!(

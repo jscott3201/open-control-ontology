@@ -1,0 +1,27 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix ref: <https://brickschema.org/schema/Brick/ref#> .
+@prefix bacnet: <http://data.ashrae.org/bacnet/> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:test:east-array> a brick:PV_Array ; rec:includes <urn:test:east-panel> ; brick:azimuth <urn:test:start> .
+<urn:test:west-array> a brick:PV_Array ; rec:includes <urn:test:west-panel> ; brick:azimuth <urn:test:end> .
+<urn:test:east-panel> a brick:PV_Panel ; brick:azimuth <urn:test:start> .
+<urn:test:west-panel> a brick:PV_Panel ; brick:azimuth <urn:test:end> .
+<urn:test:start> brick:value 0 ; brick:hasUnit unit:DEG .
+<urn:test:end> brick:value 360 ; brick:hasUnit unit:DEG .
+<urn:test:probe> a brick:Point ; brick:isPointOf <urn:test:east-panel> ;
+    brick:resolution <urn:test:resolution> ;
+    ref:hasExternalReference <urn:test:reference> .
+<urn:test:resolution> brick:value 0.1 .
+<urn:test:reference> a ref:BACnetReference ;
+    bacnet:object-identifier "analog-input,1" ; bacnet:object-name "T" .
+
+<urn:test:decimal-east> a brick:PV_Panel ; brick:azimuth <urn:test:decimal-low> .
+<urn:test:decimal-low> brick:value 0.0 ; brick:hasUnit unit:DEG .
+<urn:test:double-panel> a brick:PV_Panel ; brick:azimuth <urn:test:double-high> .
+<urn:test:double-high> brick:value "360.0"^^xsd:double ; brick:hasUnit unit:DEG .
+<urn:test:double-probe> a brick:Point ; brick:isPointOf <urn:test:double-panel> ;
+    brick:resolution <urn:test:double-resolution> .
+<urn:test:double-resolution> brick:value "0.000001"^^xsd:double .
