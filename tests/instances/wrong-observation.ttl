@@ -1,0 +1,11 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix bsh: <https://brickschema.org/schema/BrickShape#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# A valid on/off reading cannot stand in for a volume flow rate.
+<urn:test:hx> a brick:Heat_Exchanger .
+<urn:test:meter> a oco:Secondary_Water_Flow_Sensor ;
+    brick:isPointOf <urn:test:hx> ; brick:lastKnownValue <urn:test:switch> .
+<urn:test:switch> a bsh:LastKnownBooleanShape ;
+    brick:value true ; brick:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime .

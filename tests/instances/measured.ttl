@@ -1,0 +1,30 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+
+<urn:test:drive> a brick:Variable_Frequency_Drive .
+<urn:test:chiller> a brick:Chiller .
+<urn:test:pump> a brick:Packaged_Air_Source_Heat_Pump .
+<urn:test:boiler> a brick:Boiler .
+<urn:test:wheel> a brick:Heat_Wheel .
+<urn:test:coil> a brick:Heating_Coil .
+<urn:test:rooftop> a brick:Rooftop_Unit .
+<urn:test:hx> a brick:Heat_Exchanger .
+
+<urn:test:vfd_bypass_status> a oco:Bypass_Status ; brick:isPointOf <urn:test:drive> .
+<urn:test:chiller_load> a oco:Chiller_Load_Sensor ; brick:isPointOf <urn:test:chiller> .
+<urn:test:comp_discharge_temp> a oco:Compressor_Discharge_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
+<urn:test:defrost_status> a oco:Defrost_Status ; brick:isPointOf <urn:test:pump> .
+<urn:test:boiler_firing_rate> a oco:Firing_Rate_Sensor ; brick:isPointOf <urn:test:boiler> .
+<urn:test:erv_frost_prot> a oco:Frost_Protection_Status ; brick:isPointOf <urn:test:wheel> .
+<urn:test:liquid_temp> a oco:Liquid_Line_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
+<urn:test:suction_temp> a oco:Suction_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
+<urn:test:rht_coil_entering_temp> a oco:Reheat_Coil_Entering_Air_Temperature_Sensor ; brick:isPointOf <urn:test:coil> .
+<urn:test:rht_coil_leaving_temp> a oco:Reheat_Coil_Leaving_Air_Temperature_Sensor ; brick:isPointOf <urn:test:coil> .
+<urn:test:erv_oa_leaving_temp> a oco:Recovery_Leaving_Outside_Air_Temperature_Sensor ; brick:isPointOf <urn:test:wheel> .
+<urn:test:cond_leaving_temp> a oco:Condenser_Leaving_Air_Temperature_Sensor ; brick:isPointOf <urn:test:rooftop> .
+<urn:test:primary_entering_temp> a oco:Primary_Entering_Water_Temperature_Sensor ; brick:isPointOf <urn:test:hx> .
+<urn:test:primary_leaving_temp> a oco:Primary_Leaving_Water_Temperature_Sensor ; brick:isPointOf <urn:test:hx> .
+<urn:test:primary_flow> a oco:Primary_Water_Flow_Sensor ; brick:isPointOf <urn:test:hx> .
+<urn:test:secondary_entering_temp> a oco:Secondary_Entering_Water_Temperature_Sensor ; brick:isPointOf <urn:test:hx> .
+<urn:test:secondary_leaving_temp> a oco:Secondary_Leaving_Water_Temperature_Sensor ; brick:isPointOf <urn:test:hx> .
+<urn:test:secondary_flow> a oco:Secondary_Water_Flow_Sensor ; brick:isPointOf <urn:test:hx> .

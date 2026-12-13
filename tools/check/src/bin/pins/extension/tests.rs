@@ -642,8 +642,15 @@ fn registry_members_require_both_metadata_fields() {
 #[test]
 fn only_registry_classes_can_omit_tags() {
     let untagged =
-        |parent| class("Example", parent).replace("brick:hasAssociatedTag tag:Point ;", "");
+        |parent: &str| class("Example", parent).replace("brick:hasAssociatedTag tag:Point ;", "");
     check(&untagged("brick:Class")).unwrap();
+    for parent in ["brick:Point", "brick:Equipment", "brick:Sensor"] {
+        reject(&untagged(&format!("brick:Class, {parent}")), Lint::Tag);
+    }
+    reject(
+        &(class("SoftwareSignal", "brick:Point") + &untagged("brick:Class, oco:SoftwareSignal")),
+        Lint::Tag,
+    );
     reject(&untagged("brick:Equipment"), Lint::Tag);
     reject(&untagged("brick:Measurable"), Lint::Tag);
     reject(&untagged("brick:Collection"), Lint::Tag);

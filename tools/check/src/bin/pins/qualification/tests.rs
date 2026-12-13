@@ -18,7 +18,7 @@ fn instance_types<'a>(g: &'a Graph, instance: &str) -> HashSet<&'a str> {
     types
 }
 
-fn demand_graph() -> Loaded {
+fn instance_graph(case: &str, extra: &str) -> Loaded {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let verified = super::super::verify(&root).unwrap();
     let extension = extension::run(&root, &verified.brick, extension::Mode::Check).unwrap();
@@ -26,14 +26,15 @@ fn demand_graph() -> Loaded {
     input.add(&verified.sources[0]).unwrap();
     input.add(&extension).unwrap();
     input
-        .add(&std::fs::read(root.join("tests/instances/demand-override.ttl")).unwrap())
+        .add(&std::fs::read(root.join(format!("tests/instances/{case}.ttl"))).unwrap())
         .unwrap();
+    input.add(extra.as_bytes()).unwrap();
     load(&input.data()).unwrap()
 }
 
 #[test]
 fn demand_override_matches_ancestors_but_not_the_reverse() {
-    let data = demand_graph();
+    let data = instance_graph("demand-override", "");
     let demand = instance_types(&data.graph, "urn:test:demand");
     let generic = instance_types(&data.graph, "urn:test:generic");
     let child = "https://w3id.org/open-control/brick#Demand_Override_Status";
@@ -43,6 +44,129 @@ fn demand_override_matches_ancestors_but_not_the_reverse() {
         let iri = format!("https://brickschema.org/schema/Brick#{ancestor}");
         assert!(demand.contains(iri.as_str()), "{ancestor}");
         assert!(generic.contains(iri.as_str()), "{ancestor}");
+    }
+}
+
+#[test]
+fn measured_points_match_their_brick_parents_but_not_the_reverse() {
+    const BRICK: &str = "https://brickschema.org/schema/Brick#";
+    let cases = [
+        ("vfd_bypass_status", "Bypass_Status", "Status", "Status"),
+        ("chiller_load", "Chiller_Load_Sensor", "Sensor", "Sensor"),
+        (
+            "comp_discharge_temp",
+            "Compressor_Discharge_Refrigerant_Temperature_Sensor",
+            "Temperature_Sensor",
+            "Sensor",
+        ),
+        ("defrost_status", "Defrost_Status", "Status", "Status"),
+        (
+            "boiler_firing_rate",
+            "Firing_Rate_Sensor",
+            "Sensor",
+            "Sensor",
+        ),
+        (
+            "erv_frost_prot",
+            "Frost_Protection_Status",
+            "Status",
+            "Status",
+        ),
+        (
+            "liquid_temp",
+            "Liquid_Line_Refrigerant_Temperature_Sensor",
+            "Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "suction_temp",
+            "Suction_Refrigerant_Temperature_Sensor",
+            "Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "rht_coil_entering_temp",
+            "Reheat_Coil_Entering_Air_Temperature_Sensor",
+            "Air_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "rht_coil_leaving_temp",
+            "Reheat_Coil_Leaving_Air_Temperature_Sensor",
+            "Air_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "erv_oa_leaving_temp",
+            "Recovery_Leaving_Outside_Air_Temperature_Sensor",
+            "Air_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "cond_leaving_temp",
+            "Condenser_Leaving_Air_Temperature_Sensor",
+            "Air_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "primary_entering_temp",
+            "Primary_Entering_Water_Temperature_Sensor",
+            "Entering_Water_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "primary_leaving_temp",
+            "Primary_Leaving_Water_Temperature_Sensor",
+            "Leaving_Water_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "primary_flow",
+            "Primary_Water_Flow_Sensor",
+            "Entering_Water_Flow_Sensor",
+            "Sensor",
+        ),
+        (
+            "secondary_entering_temp",
+            "Secondary_Entering_Water_Temperature_Sensor",
+            "Entering_Water_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "secondary_leaving_temp",
+            "Secondary_Leaving_Water_Temperature_Sensor",
+            "Leaving_Water_Temperature_Sensor",
+            "Sensor",
+        ),
+        (
+            "secondary_flow",
+            "Secondary_Water_Flow_Sensor",
+            "Entering_Water_Flow_Sensor",
+            "Sensor",
+        ),
+    ];
+    let mut generic = String::new();
+    for (_, _, parent, _) in cases {
+        generic.push_str(&format!("<urn:generic:{parent}> a <{BRICK}{parent}> .\n"));
+    }
+    let data = instance_graph("measured", &generic);
+    for (point, child, parent, kind) in cases {
+        let types = instance_types(&data.graph, &format!("urn:test:{point}"));
+        let generic = instance_types(&data.graph, &format!("urn:generic:{parent}"));
+        let class = format!("{OCO}{child}");
+        assert!(types.contains(class.as_str()), "{point}");
+        assert!(
+            !generic.contains(class.as_str()),
+            "{parent} matches {child}"
+        );
+        for ancestor in [parent, kind, "Point"] {
+            let iri = format!("{BRICK}{ancestor}");
+            assert!(types.contains(iri.as_str()), "{child} missing {ancestor}");
+            assert!(
+                generic.contains(iri.as_str()),
+                "{parent} missing {ancestor}"
+            );
+        }
     }
 }
 
@@ -75,7 +199,7 @@ fn downstream_tag_rule_infers_demand_only_for_the_specialization() {
 
     // Isolate Brick's SPARQL rule from inherited triple rules. This session
     // and its inferred graph never feed either qualification pass.
-    let mut shapes = demand_graph();
+    let mut shapes = instance_graph("demand-override", "");
     let data = shapes.graph.clone();
     let owner =
         NamedNodeRef::new("https://brickschema.org/schema/BrickShape#TagInferenceRule").unwrap();

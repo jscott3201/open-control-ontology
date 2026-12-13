@@ -284,6 +284,8 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
     for case in [
         "valid",
         "signals",
+        "measured",
+        "wrong-observation",
         "demand-override",
         "demand-override-multiple-values",
         "wrong-unit",
