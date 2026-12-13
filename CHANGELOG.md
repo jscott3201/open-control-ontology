@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Rename `oco:Suction_Refrigerant_Temperature_Sensor` to
+  `oco:Suction_Line_Refrigerant_Temperature_Sensor` before `v0.1.0`;
+  nothing pins the extension yet (GitHub #11).
+- Distinguish the energy recovery ventilation unit, its active device and
+  both heater roles, and reject retired quantity kinds and substances in
+  class declarations, slice 3 of 5 (GitHub #11).
 - Add eight measured and ten flow-position classes, validate class quantities
   and substances against pinned terms, and require positive fixtures for
   every class, slice 2 of 5 (GitHub #11).

@@ -2,6 +2,14 @@
 <https://w3id.org/open-control/brick#ActiveMemberCount> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#ActiveMemberCount> <http://www.w3.org/2000/01/rdf-schema#label> "Active Member Count"@en .
 <https://w3id.org/open-control/brick#ActiveMemberCount> <http://www.w3.org/2004/02/skos/core#definition> "Counts eligible members whose value is true or that meet the active criterion supplied by the manifest."@en .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <http://www.w3.org/2000/01/rdf-schema#label> "Auxiliary Heater"@en .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#HVAC_Equipment> .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <http://www.w3.org/2004/02/skos/core#definition> "A heater that supplements or replaces the primary source of space heat. It may use an electric strip, a gas burner or furnace, or a hot-water or steam coil. Heat used only for defrost or equipment protection is excluded."@en .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Equipment> .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#HVAC> .
+<https://w3id.org/open-control/brick#Auxiliary_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heater> .
 <https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Bottom Half Average"@en .
@@ -85,6 +93,27 @@
 <https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#SoftwareSignal> .
 <https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2004/02/skos/core#definition> "A software signal calculated by applying a specified function to one or more input values."@en .
 <https://w3id.org/open-control/brick#DerivedSignal> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <http://www.w3.org/2000/01/rdf-schema#label> "Energy Recovery Device"@en .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#HVAC_Equipment> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <http://www.w3.org/2004/02/skos/core#definition> "The active component that controls energy transfer in a recovery system, such as a wheel drive, a runaround pump or a bypass damper for a plate exchanger."@en .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Device> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Energy> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Equipment> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#HVAC> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Device> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Recovery> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <http://www.w3.org/2000/01/rdf-schema#label> "Energy Recovery Ventilation Unit"@en .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#HVAC_Equipment> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <http://www.w3.org/2004/02/skos/core#definition> "A ventilation unit that transfers energy between exhaust air and incoming outside air to reduce the heating or cooling needed for ventilation."@en .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Energy> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Equipment> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#HVAC> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Recovery> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Unit> .
+<https://w3id.org/open-control/brick#Energy_Recovery_Ventilation_Unit> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ventilation> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Firing Rate Sensor"@en .
@@ -198,6 +227,16 @@
 <https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Reheat> .
 <https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <http://www.w3.org/2000/01/rdf-schema#label> "Rooftop Unit Heater"@en .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#HVAC_Equipment> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <http://www.w3.org/2004/02/skos/core#definition> "The component or group of stages that heats the air delivered by a rooftop unit, such as an electric strip, a gas burner or furnace, or a hot-water or steam coil."@en .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Equipment> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#HVAC> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heater> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Rooftop> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Unit> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/2000/01/rdf-schema#label> "Satisfied Fraction"@en .
@@ -247,17 +286,17 @@
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Point> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2004/02/skos/core#definition> "A point whose value is supplied by software rather than directly measured by a physical sensor or field I/O point."@en .
 <https://w3id.org/open-control/brick#SoftwareSignal> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Suction Refrigerant Temperature Sensor"@en .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Temperature_Sensor> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports refrigerant temperature in the suction line at the compressor inlet."@en .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Suction> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
-<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Suction Line Refrigerant Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports refrigerant temperature in the suction line at the compressor inlet."@en .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Suction> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Suction_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Top Half Average"@en .

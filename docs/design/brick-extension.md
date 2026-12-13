@@ -57,6 +57,7 @@ Parse the extension separately without a base; reject `@base`,
 edges, allow only class, property and individual declarations and named shapes.
 [PR #18 ruling 5](https://github.com/jscott3201/open-control-ontology/pull/18#issuecomment-7663376205) allows class-only
 `brick:hasQuantity` and `brick:hasSubstance` IRIs typed in the pins as `qudt:QuantityKind` and `brick:Substance`, respectively.
+Exclude quantity kinds marked `qudt:deprecated true` and substances retired by `brick:deprecation` or `owl:deprecated true`.
 No list constraints (`sh:or`, `sh:in`, `sh:languageIn`, list paths) or per-class
 `sh:rule`. Label and language meta-shapes live in `checks/classes.ttl`;
 that file, fixtures and upstream graphs are outside the ban and the digest.

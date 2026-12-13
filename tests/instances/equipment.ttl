@@ -1,0 +1,17 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix site: <urn:test:> .
+
+site:erv a oco:Energy_Recovery_Ventilation_Unit ; brick:hasPart site:drive .
+site:intake a brick:Outside_Air_Temperature_Sensor ; brick:isPointOf site:erv .
+site:drive a oco:Energy_Recovery_Device ; brick:isPartOf site:erv .
+site:run a brick:Start_Stop_Command ; brick:isPointOf site:drive .
+site:rotation a brick:On_Off_Status ; brick:isPointOf site:drive .
+
+site:pump a brick:Packaged_Air_Source_Heat_Pump ; brick:hasPart site:auxiliary .
+site:auxiliary a oco:Auxiliary_Heater ; brick:isPartOf site:pump .
+site:auxiliary-proof a brick:Heating_Start_Stop_Status ; brick:isPointOf site:auxiliary .
+
+site:rtu a brick:Rooftop_Unit ; brick:hasPart site:heater .
+site:heater a oco:Rooftop_Unit_Heater ; brick:isPartOf site:rtu .
+site:heating a brick:Heating_Start_Stop_Status ; brick:isPointOf site:heater .

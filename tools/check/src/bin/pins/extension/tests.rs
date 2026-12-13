@@ -538,15 +538,33 @@ const SHIPPED: &str = include_str!("../../../../../../extensions/brick_extension
 const DERIVED: &str = include_str!("../../../../../../tests/declarations/derived.ttl");
 
 #[test]
+fn retirement_before_type_cannot_reintroduce_a_measurement() {
+    let mut b = fixture_brick(
+        "brick:Old brick:deprecation [] ; a brick:Substance .
+         brick:Live owl:deprecated false ; a brick:Substance .",
+    );
+    assert_eq!(b.substances, BTreeSet::from([iri!(brick, "Live").into()]));
+    let quantities = br#"@prefix qudt: <http://qudt.org/schema/qudt/> .
+        <urn:old> qudt:deprecated "1"^^<http://www.w3.org/2001/XMLSchema#boolean> ; a qudt:QuantityKind .
+        <urn:live> qudt:deprecated false ; a qudt:QuantityKind ."#;
+    for t in TurtleParser::new().for_slice(quantities) {
+        b.index_quantity(t.unwrap());
+    }
+    assert_eq!(b.quantities, BTreeSet::from(["urn:live".into()]));
+}
+
+#[test]
 fn class_measurements_require_typed_objects_from_the_correct_pin() {
     let sensor = class("Sample_Sensor", "brick:Sensor");
     let ratio = "<http://qudt.org/vocab/quantitykind/DimensionlessRatio>";
     check(&format!("{sensor} oco:Sample_Sensor brick:hasQuantity {ratio} ; brick:hasSubstance brick:Refrigerant .")).unwrap();
     for link in [
         "brick:hasQuantity <http://qudt.org/vocab/quantitykind/UnlistedTestQuantity>",
+        "brick:hasQuantity <http://qudt.org/vocab/quantitykind/ComplexPower>",
         "brick:hasQuantity <http://qudt.org/vocab/unit/PERCENT>",
         "brick:hasQuantity \"DimensionlessRatio\"",
         "brick:hasSubstance brick:Water, brick:Sensor",
+        "brick:hasSubstance brick:Discharge_Water",
         "brick:hasSubstance \"Refrigerant\"",
     ] {
         let predicate = if link.starts_with("brick:hasQuantity") {
