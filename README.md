@@ -12,9 +12,13 @@ and the [open-control-library](https://github.com/jscott3201/open-control-librar
 
 ## Status
 
-Bootstrapping. Owner decision of 2026-12-12: the ontology pieces live in their own repository,
+`0.1.0` is the first release. Consumers [pin the tagged commit](docs/design/brick-extension.md#4-what-crosses-repository-boundaries),
+`dist/brick-extension.nt` and its SHA-256. The `w3id.org` namespace won't
+resolve until [#10](https://github.com/jscott3201/open-control-ontology/issues/10).
+
+Owner decision of 2026-12-12: the ontology pieces live in their own repository,
 so the engine stays pure Rust and the ontology gets its own release cadence. The engine and the
-library each pin this repository at a fixed commit. Nothing here is released yet.
+library each pin this repository at a fixed commit.
 
 The [revision 1 pins](pins/upstream.json) name each upstream by key.
 The gate verifies the [vendored Turtle files](third_party/README.md) offline:
