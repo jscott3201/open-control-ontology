@@ -1,24 +1,68 @@
-# open-control-ontology
+# Open Control Ontology
 
-The ontology pieces that the [Open Control Engine](https://github.com/jscott3201/open-control-engine)
-and the [open-control-library](https://github.com/jscott3201/open-control-library) share:
+Mapping building points to an [Open Control Library](https://github.com/jscott3201/open-control-library)
+rule? Start with its point dictionary. Use this Brick extension when a class
+is marked `oco` — for example, when the rule needs the **highest damper
+position across all served zones** rather than one sensor reading.
+If you're just replaying a bundle, the values are already in its test file.
 
-- **A Brick extension.** It covers the point and equipment classes that Brick does not define,
-  the derived-value classes and their derivation functions, and axioms for known gaps in Brick's
-  class hierarchy. It is written in Brick's documented extension form: a standalone graph in its
-  own namespace that imports Brick and is never merged into `Brick.ttl`.
-- **The RealEstateCore pieces Brick uses** (planned).
-- **ASHRAE 223P alignments** (planned).
+## From zone sensors to one fault input
 
-## Status
+1. Open [AHU-0031 in library v0.3.0](https://github.com/jscott3201/open-control-library/blob/v0.3.0/faults/ahu/AHU-0031/card.md).
+   The rule looks for high supply pressure with little demand. Review the
+   [AHU dictionary entry](https://github.com/jscott3201/open-control-library/blob/v0.3.0/points/ahu.points.json#L390-L417)
+   for `Max_Zone_Damper_Position`. It expects a real number in percent.
+2. Look up `oco:Max_Zone_Damper_Position` in the
+   [extension source](extensions/brick_extension_oco.ttl). It is a
+   `DerivedAggregate` with input class `brick:Damper_Position_Sensor`
+   and function `oco:MaximumValue`. Use **measured feedback**, not damper commands.
+3. The host identifies all zones served by this air handler. Suppose their
+   valid readings are 12%, 35% and 28%. Send **35.0** as
+   `Max_Zone_Damper_Position`. Missing or stale feedback means `NO_EVAL`;
+   dropping a zone could hide the most open damper.
+4. Compare the [shipped `high_pressure_low_demand` scenario](https://github.com/jscott3201/open-control-library/blob/v0.3.0/faults/ahu/AHU-0031/vectors.json#L32-L38).
+   It starts at the aggregate, 35%, with the fan running and 390 Pa against
+   a 400 Pa setpoint. The test expects no alarm at 1,740 seconds and an
+   alarm at 1,860 seconds. It tests the rule, not the example sensor list
+   or the host's occupancy check.
 
-`0.1.0` is the first release. Consumers [pin the tagged commit](docs/design/brick-extension.md#4-what-crosses-repository-boundaries),
-`dist/brick-extension.nt` and its SHA-256. The `w3id.org` namespace won't
-resolve until [#10](https://github.com/jscott3201/open-control-ontology/issues/10).
+The extension describes the calculation. The host performs it and supplies
+the result to the [Open Control Engine](https://github.com/jscott3201/open-control-engine).
+Running the graph requires no ontology download.
 
-Owner decision of 2026-12-12: the ontology pieces live in their own repository,
-so the engine stays pure Rust and the ontology gets its own release cadence. The engine and the
-library each pin this repository at a fixed commit.
+## Use the released extension
+
+| Task | Use |
+| --- | --- |
+| Identify a class | Expand `oco:` to `https://w3id.org/open-control/brick#`. The namespace identifies terms even while [redirect registration is pending](https://github.com/jscott3201/open-control-ontology/issues/10). |
+| Read the vocabulary | [Published Turtle](https://jscott3201.github.io/open-control-ontology/brick.ttl) is the human-readable source served by GitHub Pages. |
+| Reproduce a binding | Pin the [v0.1.0 commit](https://github.com/jscott3201/open-control-ontology/tree/v0.1.0), its `dist/brick-extension.nt` and the SHA-256 below. The sorted N-Triples and Turtle have different bytes. |
+
+The [library's v0.3.0 pin record](https://github.com/jscott3201/open-control-library/blob/v0.3.0/routines/ontology/ontology-pins.json#L46-L56)
+names the same artifact. Library users already have a copy at
+`routines/ontology/brick-extension.nt`. To check independently, from a
+clone of **this ontology repository** with tags fetched, run:
+
+```sh
+git rev-parse 'v0.1.0^{commit}'
+git show v0.1.0:dist/brick-extension.nt | shasum -a 256
+```
+
+Compare the commit and digest in that order:
+
+```text
+3fcde558b71e05a68a8fc29bbb829bd22198f3da
+7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7  -
+```
+
+Check the file your application will actually read against that same digest.
+Load it as N-Triples alongside Brick 1.5.0. Keep it a separate graph; it
+imports Brick and does not replace `Brick.ttl`.
+
+## Scope and upstream data
+
+The first release covers the Brick extension. Separate RealEstateCore work
+and ASHRAE 223P alignments are planned.
 
 The [revision 1 pins](pins/upstream.json) name each upstream by key.
 The gate verifies the [vendored Turtle files](third_party/README.md) offline:
@@ -29,7 +73,7 @@ Licensed standard text (ASHRAE) is never committed.
 
 See [AGENTS.md](AGENTS.md) for the contribution process and local gate.
 
-## Brick extension
+## Contribute a class
 
 Edit [the Turtle source](extensions/brick_extension_oco.ttl). From the
 repository root, regenerate both consumer files:
