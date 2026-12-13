@@ -35,9 +35,10 @@ doesn't resolve yet; publishing it and the w3id.org redirect follow in #10.
 - **Checked against Brick, offline.** Every class has a parent, a label
   and a definition, every point and equipment class carries Brick tags, and
   all of it validates against the pinned Brick 1.5.0 (with REC 4.0) and
-  QUDT 3.3.0. Shifty 0.7.0 and pySHACL 0.40.2 agree on every
-  constraint component the shapes use, down to the results per focus
-  node; the one known pySHACL divergence is documented (#2, #7, #8, #15).
+  QUDT 3.3.0. Shifty 0.7.0 and pySHACL 0.40.2 agree on qualification
+  fixtures covering all 19 constraint components the shapes use, down to
+  the results per focus node. One known disagreement, a pySHACL bug with
+  `NaN` and boolean bounds, is documented (#2, #7, #8, #15).
 
 ### Added
 
@@ -45,7 +46,7 @@ doesn't resolve yet; publishing it and the w3id.org redirect follow in #10.
   Verify the three Turtle files by size and SHA-256, and document their
   licences and the s223 reference (#2). ([dbdedd0](https://github.com/jscott3201/open-control-ontology/commit/dbdedd0076b909a50a424fe4f5521b00c5cc91d8))
 
-- The [Brick extension design](docs/design/brick-extension.md) defines the
+- The [Brick extension design](https://github.com/jscott3201/open-control-ontology/blob/v0.1.0/docs/design/brick-extension.md) defines the
   `oco:` namespace (`https://w3id.org/open-control/brick#`) and explains
   how to validate the extension and pin it in downstream projects (#3). ([d7a15be](https://github.com/jscott3201/open-control-ontology/commit/d7a15be2799879c090991216fc9dadb26e322036))
 
