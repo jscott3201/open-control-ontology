@@ -39,7 +39,7 @@ oco:Rooftop_Unit_Heater a owl:Class, sh:NodeShape ;
     rdfs:subClassOf brick:HVAC_Equipment ;
     rdfs:label "Rooftop Unit Heater"@en ;
     skos:definition "The component or group of stages that heats the air delivered by a rooftop unit, such as an electric strip, a gas burner or furnace, or a hot-water or steam coil."@en ;
-    brick:hasAssociatedTag tag:Equipment, tag:HVAC, tag:Heater, tag:Rooftop, tag:Unit .
+    brick:hasAssociatedTag tag:Equipment, tag:HVAC, tag:Heater, tag:RTU, tag:Rooftop .
 
 oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
     rdfs:subClassOf brick:Overridden_Status ;

@@ -199,7 +199,7 @@ fn shipped_classes_have_exact_direct_semantics() {
         ("Energy_Recovery_Ventilation_Unit", "HVAC_Equipment", "Energy Equipment HVAC Recovery Unit Ventilation", "", ""),
         ("Energy_Recovery_Device", "HVAC_Equipment", "Device Energy Equipment HVAC Recovery", "", ""),
         ("Auxiliary_Heater", "HVAC_Equipment", "Equipment HVAC Heater", "", ""),
-        ("Rooftop_Unit_Heater", "HVAC_Equipment", "Equipment HVAC Heater Rooftop Unit", "", ""),
+        ("Rooftop_Unit_Heater", "HVAC_Equipment", "Equipment HVAC Heater RTU Rooftop", "", ""),
         ("Bypass_Status", "Status", "Bypass Motor Point Status VFD", "", ""),
         ("Chiller_Load_Sensor", "Sensor", "Capacity Chiller Load Point Sensor", RATIO, ""),
         ("Firing_Rate_Sensor", "Sensor", "Boiler Point Ratio Sensor", RATIO, ""),

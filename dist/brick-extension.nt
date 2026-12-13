@@ -235,8 +235,8 @@
 <https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Equipment> .
 <https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#HVAC> .
 <https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heater> .
+<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#RTU> .
 <https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Rooftop> .
-<https://w3id.org/open-control/brick#Rooftop_Unit_Heater> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Unit> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/2000/01/rdf-schema#label> "Satisfied Fraction"@en .

@@ -13,5 +13,5 @@ site:auxiliary a oco:Auxiliary_Heater ; brick:isPartOf site:pump .
 site:auxiliary-proof a brick:Heating_Start_Stop_Status ; brick:isPointOf site:auxiliary .
 
 site:rtu a brick:Rooftop_Unit ; brick:hasPart site:heater .
-site:heater a oco:Rooftop_Unit_Heater ; brick:isPartOf site:rtu .
+site:heater a oco:Rooftop_Unit_Heater ; brick:isPartOf site:rtu ; brick:hasPoint site:heating .
 site:heating a brick:Heating_Start_Stop_Status ; brick:isPointOf site:heater .
