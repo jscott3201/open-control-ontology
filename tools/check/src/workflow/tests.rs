@@ -74,6 +74,88 @@ fn pages_requires_the_verified_tag_and_exact_artifact() {
 }
 
 #[test]
+fn pages_publishes_only_the_two_site_files() {
+    reject(
+        PAGES,
+        "touch _site/.nojekyll",
+        "touch _site/.nojekyll _site/index.html",
+        "Verify release",
+    );
+    reject(
+        PAGES,
+        "      - uses: actions/upload-pages-artifact@",
+        "      - run: touch _site/index.html\n      - uses: actions/upload-pages-artifact@",
+        "upload-pages-artifact",
+    );
+}
+
+#[test]
+fn pages_restricts_triggers_and_jobs() {
+    reject(PAGES, "  push:", "  pull_request:\n  push:", "Pages on");
+    reject(PAGES, "['v*']", "['*']", "Pages on");
+    reject(
+        PAGES,
+        "jobs:",
+        "jobs:\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo extra",
+        "settings",
+    );
+    reject(
+        PAGES,
+        "permissions:\n  contents: read",
+        "permissions: write-all",
+        "permissions",
+    );
+}
+
+#[test]
+fn pages_fixes_execution_and_deployment_settings() {
+    reject(
+        PAGES,
+        "runs-on: ubuntu-latest",
+        "runs-on: self-hosted",
+        "settings",
+    );
+    reject(
+        PAGES,
+        "timeout-minutes: 15",
+        "timeout-minutes: 60",
+        "settings",
+    );
+    reject(PAGES, "shell: bash", "shell: sh", "defaults");
+    reject(PAGES, "name: github-pages", "name: staging", "settings");
+    reject(
+        PAGES,
+        "needs: build",
+        "needs: build\n    if: always()",
+        "settings",
+    );
+    reject(
+        PAGES,
+        "name: Verify release and stage Turtle",
+        "name: Verify release and stage Turtle\n        continue-on-error: true",
+        "Verify release",
+    );
+}
+
+#[test]
+fn pages_requires_semver_and_the_pushed_commit() {
+    reject(
+        PAGES,
+        "persist-credentials: false",
+        "persist-credentials: true",
+        "checkout",
+    );
+    let semver = &SITE[SITE.find("      - name: Require a SemVer tag").unwrap()
+        ..SITE.find("      - uses: actions/checkout@").unwrap()];
+    reject(PAGES, semver, "", "Require a SemVer tag");
+    let moved = &SITE[SITE
+        .find("          if [[ $GITHUB_EVENT_NAME == push")
+        .unwrap()..SITE.find("          git merge-base").unwrap()];
+    assert!(moved.contains("$GITHUB_SHA^{commit}"));
+    reject(PAGES, moved, "", "Verify release");
+}
+
+#[test]
 fn both_gates_use_the_pinned_python() {
     for path in [PR, RELEASE] {
         reject(

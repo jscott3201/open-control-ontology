@@ -117,7 +117,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages
       - uses: actions/deploy-pages
         id: deployment
 "#;
