@@ -117,6 +117,10 @@ pub(super) enum Lint {
     RedundantEdge,
     #[error("expected a single declared domain class matching the subject")]
     Domain,
+    #[error("class links require the types of brick:hasAssociatedTag and no RDFS domain or range")]
+    LinkDeclaration,
+    #[error("class links require a subclass of oco:DerivedSignal")]
+    LinkSubject,
     #[error(
         "expected a declared range matching the property kind; object ranges must be brick:Class or a local class for oco: individuals, not Brick individuals"
     )]

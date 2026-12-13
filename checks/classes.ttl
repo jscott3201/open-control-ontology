@@ -9,6 +9,7 @@
 
 check:Class a sh:NodeShape ;
     sh:nodeKind sh:IRI ;
+    sh:or ( check:Tagged check:Registry ) ;
     sh:property check:Types, check:Label, check:Definition, check:Tags, check:Parents .
 
 check:Types a sh:PropertyShape ; sh:path rdf:type ;
@@ -23,7 +24,16 @@ check:Label a sh:PropertyShape ; sh:path rdfs:label ;
 check:Definition a sh:PropertyShape ; sh:path skos:definition ;
     sh:nodeKind sh:Literal ; sh:pattern "\\S" ;
     sh:qualifiedValueShape check:English ; sh:qualifiedMinCount 1 .
+# Only presence is conditional. Validate any supplied tags on registries too.
+check:Tagged a sh:NodeShape ;
+    sh:property [ sh:path brick:hasAssociatedTag ; sh:minCount 1 ] .
+check:Registry a sh:NodeShape ;
+    sh:property [
+        sh:path [ sh:oneOrMorePath rdfs:subClassOf ] ;
+        sh:hasValue brick:Class ;
+        sh:not [ sh:in ( brick:Point brick:Equipment brick:Location brick:Measurable brick:Collection ) ]
+    ] .
 check:Tags a sh:PropertyShape ; sh:path brick:hasAssociatedTag ;
-    sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class brick:Tag .
+    sh:nodeKind sh:IRI ; sh:class brick:Tag .
 check:Parents a sh:PropertyShape ; sh:path rdfs:subClassOf ;
     sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class owl:Class .

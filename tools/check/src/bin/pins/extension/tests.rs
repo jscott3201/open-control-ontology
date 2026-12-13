@@ -534,10 +534,48 @@ fn typed_property_values_and_dangling_links() {
     );
 }
 
+const SHIPPED: &str = include_str!("../../../../../../extensions/brick_extension_oco.ttl");
+const DERIVED: &str = include_str!("../../../../../../tests/declarations/derived.ttl");
+
+#[test]
+fn class_predicates_have_no_domain_or_range() {
+    // Include the concrete fixture so both links are used even before slice 4.
+    let (graph, _) = parse(format!("{SHIPPED}\n{DERIVED}").as_bytes()).unwrap();
+    let predicates: BTreeSet<_> = graph
+        .values()
+        .filter(|n| n.is(iri!(owl, "Class")))
+        .flat_map(|n| n.0.keys().map(String::as_str))
+        .collect();
+    for p in [iri!(oco, "inputClass"), iri!(oco, "derivationFunction")] {
+        assert!(predicates.contains(p));
+    }
+    for p in &predicates {
+        if let Some(n) = graph.get(*p) {
+            assert!(!n.0.contains_key(iri!(rdfs, "domain")), "{p}");
+            assert!(!n.0.contains_key(iri!(rdfs, "range")), "{p}");
+        }
+    }
+    let pinned = include_bytes!("../../../../../../third_party/Brick.ttl");
+    for triple in TurtleParser::new().for_slice(pinned) {
+        let t = triple.unwrap();
+        if let NamedOrBlankNode::NamedNode(s) = &t.subject
+            && predicates.contains(s.as_str())
+        {
+            assert!(
+                !matches!(
+                    t.predicate.as_str(),
+                    iri!(rdfs, "domain") | iri!(rdfs, "range")
+                ),
+                "{t}"
+            );
+        }
+    }
+}
+
 #[test]
 fn check_four_against_shipped_registry() {
-    let source = include_str!("../../../../../../extensions/brick_extension_oco.ttl");
-    let fixture = include_str!("../../../../../../tests/declarations/derived.ttl");
+    let source = SHIPPED;
+    let fixture = DERIVED;
     let valid = format!("{source}\n{fixture}");
     build(valid.as_bytes(), brick()).unwrap();
 
@@ -549,18 +587,23 @@ fn check_four_against_shipped_registry() {
         ),
         (
             "oco:derivationFunction oco:MaximumValue",
-            "oco:derivationFunction oco:MaximumValue, oco:PopulationCount",
+            "oco:derivationFunction oco:MaximumValue, oco:ActiveMemberCount",
             Lint::Function,
         ),
         (
             "brick:Temperature_Sensor",
-            "oco:PopulationCount",
+            "oco:ActiveMemberCount",
             Lint::Inputs,
         ),
         (
             "oco:MaximumValue",
             "oco:UntypedFunction . oco:UntypedFunction a owl:NamedIndividual",
             Lint::FunctionType,
+        ),
+        (
+            "oco:Fixture_Maximum",
+            "oco:Fixture_Maximum_Sensor",
+            Lint::Suffix,
         ),
     ] {
         let invalid = format!("{source}\n{}", fixture.replace(from, to));
@@ -571,6 +614,66 @@ fn check_four_against_shipped_registry() {
     }
 }
 
+#[test]
+fn class_links_require_strict_derived_descendants() {
+    for (subject, link) in [
+        ("SoftwareSignal", "oco:inputClass brick:Temperature_Sensor"),
+        ("DerivedSignal", "oco:derivationFunction oco:MaximumValue"),
+    ] {
+        let source = format!("{SHIPPED}\noco:{subject} {link} .");
+        assert!(
+            matches!(build(source.as_bytes(), brick()), Err(Error::Lint(s, Lint::LinkSubject)) if s == format!("{}{subject}", iri!(oco, "")))
+        );
+    }
+}
+
+#[test]
+fn registry_members_require_both_metadata_fields() {
+    for (field, expected) in [(LABEL, Lint::Label), (DEFINITION, Lint::Definition)] {
+        let (mut graph, _) = parse(SHIPPED.as_bytes()).unwrap();
+        let member = iri!(oco, "MaximumValue");
+        graph.get_mut(member).unwrap().0.remove(field);
+        assert!(
+            matches!(terms::validate(&graph, brick()), Err(Error::Lint(s, actual)) if s == member && actual == expected)
+        );
+    }
+}
+
+#[test]
+fn only_registry_classes_can_omit_tags() {
+    let untagged =
+        |parent| class("Example", parent).replace("brick:hasAssociatedTag tag:Point ;", "");
+    check(&untagged("brick:Class")).unwrap();
+    reject(&untagged("brick:Equipment"), Lint::Tag);
+    reject(&untagged("brick:Measurable"), Lint::Tag);
+    reject(&untagged("brick:Collection"), Lint::Tag);
+    reject(&untagged("brick:Entity"), Lint::Tag);
+    reject(
+        &(class("SoftwareSignal", "brick:Point") + &untagged("oco:SoftwareSignal")),
+        Lint::Tag,
+    );
+    reject(
+        &class("Example", "brick:Class").replace("tag:Point", "tag:Unknown"),
+        Lint::Tag,
+    );
+}
+
+#[test]
+fn class_links_reject_instance_axioms_and_missing_types() {
+    for link in ["oco:inputClass", "oco:derivationFunction"] {
+        for axiom in ["rdfs:domain oco:DerivedSignal", "rdfs:range brick:Class"] {
+            reject(
+                &(derived() + &format!("{link} {axiom} .")),
+                Lint::LinkDeclaration,
+            );
+        }
+    }
+    reject(
+        &derived().replace("owl:AsymmetricProperty, ", ""),
+        Lint::LinkDeclaration,
+    );
+}
+
 fn derived() -> String {
     class("SoftwareSignal", "brick:Point")
         + &class("DerivedSignal", "oco:SoftwareSignal")
@@ -578,9 +681,9 @@ fn derived() -> String {
         + &class("Expected_Pump_Power", "oco:DerivedAggregate")
         + &class("DerivationFunction", "brick:Class")
         + r#"
-    oco:inputClass a owl:ObjectProperty ; rdfs:domain oco:DerivedSignal ; rdfs:range brick:Class ;
+    oco:inputClass a owl:AsymmetricProperty, owl:IrreflexiveProperty, owl:ObjectProperty, brick:Relationship ;
         rdfs:label "Input"@en ; skos:definition "Source class"@en .
-    oco:derivationFunction a owl:ObjectProperty ; rdfs:domain oco:DerivedSignal ; rdfs:range oco:DerivationFunction ;
+    oco:derivationFunction a owl:AsymmetricProperty, owl:IrreflexiveProperty, owl:ObjectProperty, brick:Relationship ;
         rdfs:label "Function"@en ; skos:definition "Calculation"@en .
     oco:mean a owl:NamedIndividual, oco:DerivationFunction ;
         rdfs:label "Mean"@en ; skos:definition "Average"@en .
@@ -774,7 +877,7 @@ fn quantities_substances_and_properties_reserve_names() {
 fn domain_applies_to_individuals_and_their_type_ancestors() {
     reject(
         &(derived() + "oco:mean oco:inputClass brick:Sensor ."),
-        Lint::Domain,
+        Lint::LinkSubject,
     );
     for domain in ["oco:DerivationFunction", "brick:Class"] {
         check(&(derived() + &PROPERTY.replace("brick:Status", domain) + "oco:mean oco:limit 3 ."))

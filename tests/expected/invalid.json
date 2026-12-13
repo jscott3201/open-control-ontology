@@ -19,6 +19,14 @@
     },
     {
       "focus": "\"literal target\"",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#OrConstraintComponent",
+      "shape": "<urn:oco:check:Class>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"literal target\""
+    },
+    {
+      "focus": "\"literal target\"",
       "path": "<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>",
       "component": "http://www.w3.org/ns/shacl#HasValueConstraintComponent",
       "shape": "<urn:oco:check:Types>",
@@ -58,12 +66,12 @@
       "value": null
     },
     {
-      "focus": "\"literal target\"",
-      "path": "<https://brickschema.org/schema/Brick#hasAssociatedTag>",
-      "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<urn:oco:check:Tags>",
+      "focus": "<https://w3id.org/open-control/brick#Missing>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#OrConstraintComponent",
+      "shape": "<urn:oco:check:Class>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
-      "value": null
+      "value": "<https://w3id.org/open-control/brick#Missing>"
     },
     {
       "focus": "<https://w3id.org/open-control/brick#Missing>",
@@ -94,14 +102,6 @@
       "path": "<http://www.w3.org/2004/02/skos/core#definition>",
       "component": "http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent",
       "shape": "<urn:oco:check:Definition>",
-      "severity": "http://www.w3.org/ns/shacl#Violation",
-      "value": null
-    },
-    {
-      "focus": "<https://w3id.org/open-control/brick#Missing>",
-      "path": "<https://brickschema.org/schema/Brick#hasAssociatedTag>",
-      "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<urn:oco:check:Tags>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
     },

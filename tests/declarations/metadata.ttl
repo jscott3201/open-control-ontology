@@ -14,5 +14,4 @@ oco:Example_Sensor a owl:Class, sh:NodeShape ;
 
 oco:Incomplete_Sensor a owl:Class, sh:NodeShape ;
     rdfs:label "Exemple"@fr ;
-    brick:hasAssociatedTag tag:Point ;
     rdfs:subClassOf brick:Sensor .

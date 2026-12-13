@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 - Add software signal classes, derivation links and eight generic functions
-  with Check 4 fixtures and positive instance coverage, slice 1 of 5 (GitHub #11).
+  with Rust-checked class links, a registry tag exemption and positive
+  instance coverage, slice 1 of 5 (GitHub #11).
 - Add `oco:Demand_Override_Status` under `brick:Overridden_Status` for
   demand-driven overrides and interlocks (GitHub #9).
 - Cross-check Shifty 0.7.0 against hash-locked pySHACL 0.40.2 on verified
