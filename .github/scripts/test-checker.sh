@@ -19,6 +19,9 @@ cp "$root"/.github/workflows/{pr,release}-gate.yml .github/workflows/
 git add .github/workflows/pr-gate.yml
 reject 'missing required workflows: .github/workflows/release-gate.yml'
 git add .github/workflows/release-gate.yml
+reject 'missing required workflows: .github/workflows/pages.yml'
+cp "$root"/.github/workflows/pages.yml .github/workflows/
+git add .github/workflows/pages.yml
 git rm -q --cached .github/workflows/pr-gate.yml
 reject 'missing required workflows: .github/workflows/pr-gate.yml'
 git add .github/workflows/pr-gate.yml

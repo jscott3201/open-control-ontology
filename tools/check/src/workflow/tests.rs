@@ -4,9 +4,15 @@ use super::*;
 
 const DEV: &str = include_str!("../../../../.github/workflows/pr-gate.yml");
 const PROD: &str = include_str!("../../../../.github/workflows/release-gate.yml");
+const SITE: &str = include_str!("../../../../.github/workflows/pages.yml");
 
 fn reject(path: &str, old: &str, new: &str, reason: &str) {
-    let source = if path == PR { DEV } else { PROD };
+    let source = match path {
+        PR => DEV,
+        RELEASE => PROD,
+        PAGES => SITE,
+        _ => panic!("unknown workflow"),
+    };
     let edited = source.replacen(old, new, 1);
     assert_ne!(edited, source, "missing mutation target: {old}");
     let error = validate(path, &edited).unwrap_err();
@@ -14,9 +20,57 @@ fn reject(path: &str, old: &str, new: &str, reason: &str) {
 }
 
 #[test]
-fn both_workflows_pass() {
+fn all_workflows_pass() {
     validate(PR, DEV).unwrap();
     validate(RELEASE, PROD).unwrap();
+    validate(PAGES, SITE).unwrap();
+}
+
+#[test]
+fn pages_limits_authority_to_deployment() {
+    reject(PAGES, "deploy-pages@", "deploy-pages@v5 # ", "commit SHA");
+    reject(PAGES, "contents: read", "contents: write", "permissions");
+    reject(
+        PAGES,
+        "pages: write",
+        "pages: write\n      contents: write",
+        "deploy permissions",
+    );
+    reject(
+        PAGES,
+        "  build:",
+        "  build:\n    permissions: write-all",
+        "build permissions",
+    );
+    reject(PAGES, "needs: build", "needs: []", "settings");
+    reject(PAGES, "required: true", "required: false", "Pages on");
+    reject(
+        PAGES,
+        "cancel-in-progress: false",
+        "cancel-in-progress: true",
+        "concurrency",
+    );
+}
+
+#[test]
+fn pages_requires_the_verified_tag_and_exact_artifact() {
+    reject(PAGES, "refs/tags/${{ env.TAG }}", "main", "checkout");
+    reject(PAGES, "fetch-depth: 0", "fetch-depth: 1", "checkout");
+    for command in [
+        "git merge-base --is-ancestor",
+        "git cat-file -t",
+        "sha256sum -c",
+        "grep 'owl:versionInfo'",
+        "cmp \"$source\"",
+    ] {
+        reject(PAGES, command, &format!("# {command}"), "Verify release");
+    }
+    reject(
+        PAGES,
+        "include-hidden-files: true",
+        "include-hidden-files: false",
+        "upload-pages-artifact",
+    );
 }
 
 #[test]

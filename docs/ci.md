@@ -47,3 +47,18 @@ python3 -m unittest discover -s scripts/release
    python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
      --full-url "https://github.com/jscott3201/open-control-ontology/blob/v$version/CHANGELOG.md"
    ```
+5. Pushing the annotated release tag triggers [Pages](../.github/workflows/pages.yml).
+   The workflow checks the tag's commit against `origin/main`, the N-Triples
+   checksum and the Turtle version before publishing the authored Turtle.
+   After deployment, verify HTTP 200 and `Content-Type: text/turtle`:
+
+   ```bash
+   curl -sI -H 'Accept: text/turtle' https://jscott3201.github.io/open-control-ontology/brick.ttl
+   ```
+
+   **One time for `v0.1.0`:** the tag predates the workflow. Once the owner
+   has selected GitHub Actions as the Pages source and allowed `development`
+   and release tags in the `github-pages` environment, run **Publish extension
+   Turtle** from `development` in Actions with `tag` set to `v0.1.0`.
+   Only the workflow comes from `development`; checkout uses the release
+   tag. Verify the same URL and headers before registering the redirect.
