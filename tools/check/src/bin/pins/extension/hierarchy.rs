@@ -12,6 +12,7 @@ pub(crate) struct Brick {
     classes: Names,
     aliases: Names,
     retired: Names,
+    retired_quantities: Names,
     pub(super) tags: Names,
     pub(super) substances: Names,
     pub(super) quantities: Names,
@@ -23,13 +24,27 @@ pub(crate) struct Brick {
     rest: BTreeMap<String, String>,
 }
 
+fn is_true(value: &Term) -> bool {
+    matches!(value, Term::Literal(l)
+        if l.datatype().as_str() == "http://www.w3.org/2001/XMLSchema#boolean"
+            && matches!(l.value(), "true" | "1"))
+}
+
 impl Brick {
     pub(crate) fn index_quantity(&mut self, t: Triple) {
-        if t.predicate.as_str() == TYPE
+        let NamedOrBlankNode::NamedNode(subject) = t.subject else {
+            return;
+        };
+        let s = subject.as_str();
+        // Either graph can declare retirement before or after the type.
+        if t.predicate.as_str() == "http://qudt.org/schema/qudt/deprecated" && is_true(&t.object) {
+            self.retired_quantities.insert(s.into());
+            self.quantities.remove(s);
+        } else if t.predicate.as_str() == TYPE
             && named(&t.object) == Some("http://qudt.org/schema/qudt/QuantityKind")
-            && let NamedOrBlankNode::NamedNode(subject) = t.subject
+            && !self.retired_quantities.contains(s)
         {
-            self.quantities.insert(subject.as_str().into());
+            self.quantities.insert(s.into());
         }
     }
 
@@ -59,17 +74,17 @@ impl Brick {
                 self.classes.insert(s.into());
             } else if o == Some(iri!(brick, "Tag")) {
                 self.tags.insert(s.into());
-            } else if o == Some(iri!(brick, "Substance")) {
+            } else if o == Some(iri!(brick, "Substance")) && !self.retired.contains(s) {
                 self.substances.insert(s.into());
             }
         } else if p == iri!(brick, "aliasOf") {
             self.aliases.insert(s.into());
         } else if p == iri!(brick, "deprecation")
-            || (p == iri!(owl, "deprecated")
-                && matches!(&t.object,Term::Literal(l) if l.datatype().as_str()=="http://www.w3.org/2001/XMLSchema#boolean" && matches!(l.value(),"true"|"1")))
+            || (p == iri!(owl, "deprecated") && is_true(&t.object))
         {
             // Brick.ttl 5699–5705 explicitly derives the latter from the former.
             self.retired.insert(s.into());
+            self.substances.remove(s);
         } else if [PARENT, iri!(owl, "equivalentClass")].contains(&p) {
             if let Some(o) = o {
                 self.parents.entry(s.into()).or_default().insert(o.into());

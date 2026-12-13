@@ -35,6 +35,28 @@ fn demand_override_matches_ancestors_but_not_the_reverse() {
 }
 
 #[test]
+fn equipment_roles_match_hvac_but_not_air_handlers_or_exchangers() {
+    let data = instance_graph("equipment", "");
+    for (id, class) in [
+        ("erv", "Energy_Recovery_Ventilation_Unit"),
+        ("drive", "Energy_Recovery_Device"),
+        ("auxiliary", "Auxiliary_Heater"),
+        ("heater", "Rooftop_Unit_Heater"),
+    ] {
+        let types = types_for(&data.graph, &format!("urn:test:{id}"));
+        assert!(types.contains(format!("{OCO}{class}").as_str()), "{id}");
+        for ancestor in ["HVAC_Equipment", "Equipment"] {
+            let iri = format!("https://brickschema.org/schema/Brick#{ancestor}");
+            assert!(types.contains(iri.as_str()), "{class} missing {ancestor}");
+        }
+        for excluded in ["Air_Handling_Unit", "Heat_Exchanger", "Point"] {
+            let iri = format!("https://brickschema.org/schema/Brick#{excluded}");
+            assert!(!types.contains(iri.as_str()), "{class} matches {excluded}");
+        }
+    }
+}
+
+#[test]
 fn measured_points_match_their_brick_parents_but_not_the_reverse() {
     const BRICK: &str = "https://brickschema.org/schema/Brick#";
     let cases = [
@@ -67,7 +89,7 @@ fn measured_points_match_their_brick_parents_but_not_the_reverse() {
         ),
         (
             "suction_temp",
-            "Suction_Refrigerant_Temperature_Sensor",
+            "Suction_Line_Refrigerant_Temperature_Sensor",
             "Temperature_Sensor",
             "Sensor",
         ),
@@ -174,6 +196,10 @@ fn shipped_classes_have_exact_direct_semantics() {
         ("DerivedSignal", "oco:SoftwareSignal", "Point", "", ""),
         ("DerivedAggregate", "oco:DerivedSignal", "Point", "", ""),
         ("DerivationFunction", "Class", "", "", ""),
+        ("Energy_Recovery_Ventilation_Unit", "HVAC_Equipment", "Energy Equipment HVAC Recovery Unit Ventilation", "", ""),
+        ("Energy_Recovery_Device", "HVAC_Equipment", "Device Energy Equipment HVAC Recovery", "", ""),
+        ("Auxiliary_Heater", "HVAC_Equipment", "Equipment HVAC Heater", "", ""),
+        ("Rooftop_Unit_Heater", "HVAC_Equipment", "Equipment HVAC Heater RTU Rooftop", "", ""),
         ("Bypass_Status", "Status", "Bypass Motor Point Status VFD", "", ""),
         ("Chiller_Load_Sensor", "Sensor", "Capacity Chiller Load Point Sensor", RATIO, ""),
         ("Firing_Rate_Sensor", "Sensor", "Boiler Point Ratio Sensor", RATIO, ""),
@@ -183,7 +209,7 @@ fn shipped_classes_have_exact_direct_semantics() {
             "Compressor Discharge Point Refrigerant Sensor Temperature", "", REFRIGERANT),
         ("Liquid_Line_Refrigerant_Temperature_Sensor", "Temperature_Sensor",
             "Liquid Point Refrigerant Sensor Temperature", "", REFRIGERANT),
-        ("Suction_Refrigerant_Temperature_Sensor", "Temperature_Sensor",
+        ("Suction_Line_Refrigerant_Temperature_Sensor", "Temperature_Sensor",
             "Point Refrigerant Sensor Suction Temperature", "", REFRIGERANT),
         ("Reheat_Coil_Entering_Air_Temperature_Sensor", "Air_Temperature_Sensor",
             "Air Coil Entering Point Reheat Sensor Temperature", "", ""),

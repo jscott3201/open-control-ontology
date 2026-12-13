@@ -32,7 +32,7 @@
 <urn:test:boiler_firing_rate> a oco:Firing_Rate_Sensor ; brick:isPointOf <urn:test:boiler> .
 <urn:test:erv_frost_prot> a oco:Frost_Protection_Status ; brick:isPointOf <urn:test:wheel> .
 <urn:test:liquid_temp> a oco:Liquid_Line_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
-<urn:test:suction_temp> a oco:Suction_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
+<urn:test:suction_temp> a oco:Suction_Line_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
 <urn:test:rht_coil_entering_temp> a oco:Reheat_Coil_Entering_Air_Temperature_Sensor ; brick:isPointOf <urn:test:coil> .
 <urn:test:rht_coil_leaving_temp> a oco:Reheat_Coil_Leaving_Air_Temperature_Sensor ; brick:isPointOf <urn:test:coil> .
 <urn:test:erv_oa_leaving_temp> a oco:Recovery_Leaving_Outside_Air_Temperature_Sensor ; brick:isPointOf <urn:test:wheel> .

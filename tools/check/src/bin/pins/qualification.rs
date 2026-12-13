@@ -312,6 +312,7 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
         "valid",
         "signals",
         "measured",
+        "equipment",
         "wrong-observation",
         "demand-override",
         "demand-override-multiple-values",

@@ -17,6 +17,30 @@
     dcterms:license <https://spdx.org/licenses/MIT.html>,
         <https://spdx.org/licenses/Apache-2.0.html> .
 
+oco:Energy_Recovery_Ventilation_Unit a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Energy Recovery Ventilation Unit"@en ;
+    skos:definition "A ventilation unit that transfers energy between exhaust air and incoming outside air to reduce the heating or cooling needed for ventilation."@en ;
+    brick:hasAssociatedTag tag:Energy, tag:Equipment, tag:HVAC, tag:Recovery, tag:Unit, tag:Ventilation .
+
+oco:Energy_Recovery_Device a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Energy Recovery Device"@en ;
+    skos:definition "The active component that controls energy transfer in a recovery system, such as a wheel drive, a runaround pump or a bypass damper for a plate exchanger."@en ;
+    brick:hasAssociatedTag tag:Device, tag:Energy, tag:Equipment, tag:HVAC, tag:Recovery .
+
+oco:Auxiliary_Heater a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Auxiliary Heater"@en ;
+    skos:definition "A heater that supplements or replaces the primary source of space heat. It may use an electric strip, a gas burner or furnace, or a hot-water or steam coil. Heat used only for defrost or equipment protection is excluded."@en ;
+    brick:hasAssociatedTag tag:Equipment, tag:HVAC, tag:Heater .
+
+oco:Rooftop_Unit_Heater a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Rooftop Unit Heater"@en ;
+    skos:definition "The component or group of stages that heats the air delivered by a rooftop unit, such as an electric strip, a gas burner or furnace, or a hot-water or steam coil."@en ;
+    brick:hasAssociatedTag tag:Equipment, tag:HVAC, tag:Heater, tag:RTU, tag:Rooftop .
+
 oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
     rdfs:subClassOf brick:Overridden_Status ;
     rdfs:label "Demand Override Status"@en ;
@@ -71,10 +95,10 @@ oco:Liquid_Line_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
     skos:definition "Reports refrigerant temperature in the liquid line between the condenser and the expansion device."@en ;
     brick:hasAssociatedTag tag:Liquid, tag:Point, tag:Refrigerant, tag:Sensor, tag:Temperature .
 
-oco:Suction_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+oco:Suction_Line_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
     brick:hasSubstance brick:Refrigerant ;
     rdfs:subClassOf brick:Temperature_Sensor ;
-    rdfs:label "Suction Refrigerant Temperature Sensor"@en ;
+    rdfs:label "Suction Line Refrigerant Temperature Sensor"@en ;
     skos:definition "Reports refrigerant temperature in the suction line at the compressor inlet."@en ;
     brick:hasAssociatedTag tag:Point, tag:Refrigerant, tag:Sensor, tag:Suction, tag:Temperature .
 
