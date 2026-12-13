@@ -1,0 +1,498 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://w3id.org/open-control/brick> a owl:Ontology ;
+    owl:imports <https://brickschema.org/schema/1.5/Brick> ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:label "Open Control Brick extension"@en ;
+    dcterms:creator "Open Control contributors" ;
+    dcterms:description "Shared building controls vocabulary for Open Control."@en ;
+    dcterms:license <https://spdx.org/licenses/MIT.html>,
+        <https://spdx.org/licenses/Apache-2.0.html> .
+
+oco:Energy_Recovery_Ventilation_Unit a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Energy Recovery Ventilation Unit"@en ;
+    skos:definition "A ventilation unit that transfers energy between exhaust air and incoming outside air to reduce the heating or cooling needed for ventilation."@en ;
+    brick:hasAssociatedTag tag:Energy, tag:Equipment, tag:HVAC, tag:Recovery, tag:Unit, tag:Ventilation .
+
+oco:Energy_Recovery_Device a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Energy Recovery Device"@en ;
+    skos:definition "The active component that controls energy transfer in a recovery system, such as a wheel drive, a runaround pump or a bypass damper for a plate exchanger."@en ;
+    brick:hasAssociatedTag tag:Device, tag:Energy, tag:Equipment, tag:HVAC, tag:Recovery .
+
+oco:Auxiliary_Heater a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Auxiliary Heater"@en ;
+    skos:definition "A heater that supplements or replaces the primary source of space heat. It may use an electric strip, a gas burner or furnace, or a hot-water or steam coil. Heat used only for defrost or equipment protection is excluded."@en ;
+    brick:hasAssociatedTag tag:Equipment, tag:HVAC, tag:Heater .
+
+oco:Rooftop_Unit_Heater a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Rooftop Unit Heater"@en ;
+    skos:definition "The component or group of stages that heats the air delivered by a rooftop unit, such as an electric strip, a gas burner or furnace, or a hot-water or steam coil."@en ;
+    brick:hasAssociatedTag tag:Equipment, tag:HVAC, tag:Heater, tag:RTU, tag:Rooftop .
+
+oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Overridden_Status ;
+    rdfs:label "Demand Override Status"@en ;
+    skos:definition "Indicates whether a demand-driven override or interlock is keeping equipment or a control loop in an overridden operating state."@en ;
+    brick:hasAssociatedTag tag:Demand, tag:Overridden, tag:Point, tag:Status .
+
+oco:Bypass_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Status ;
+    rdfs:label "Bypass Status"@en ;
+    skos:definition "Indicates whether the motor is running on the bypass circuit instead of the variable frequency drive output."@en ;
+    brick:hasAssociatedTag tag:Bypass, tag:Motor, tag:Point, tag:Status, tag:VFD .
+
+# Both percent sensors declare the ratio explicitly: Sensor supplies no quantity,
+# and Brick 1.5.0's quantity check misses these points (BrickSchema/Brick#836).
+oco:Chiller_Load_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    rdfs:subClassOf brick:Sensor ;
+    rdfs:label "Chiller Load Sensor"@en ;
+    skos:definition "Reports the chiller controller's current load as a percentage of chiller capacity."@en ;
+    brick:hasAssociatedTag tag:Capacity, tag:Chiller, tag:Load, tag:Point, tag:Sensor .
+
+oco:Compressor_Discharge_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasSubstance brick:Refrigerant ;
+    rdfs:subClassOf brick:Temperature_Sensor ;
+    rdfs:label "Compressor Discharge Refrigerant Temperature Sensor"@en ;
+    skos:definition "Reports refrigerant temperature in the discharge line at the compressor outlet."@en ;
+    brick:hasAssociatedTag tag:Compressor, tag:Discharge, tag:Point, tag:Refrigerant, tag:Sensor, tag:Temperature .
+
+oco:Defrost_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Status ;
+    rdfs:label "Defrost Status"@en ;
+    skos:definition "Indicates whether the unit is running a defrost cycle to remove frost from a coil."@en ;
+    brick:hasAssociatedTag tag:Cycle, tag:Frost, tag:Point, tag:Status .
+
+oco:Firing_Rate_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    rdfs:subClassOf brick:Sensor ;
+    rdfs:label "Firing Rate Sensor"@en ;
+    skos:definition "Reports the boiler's current firing rate as a percentage of its maximum firing rate."@en ;
+    brick:hasAssociatedTag tag:Boiler, tag:Point, tag:Ratio, tag:Sensor .
+
+oco:Frost_Protection_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Status ;
+    rdfs:label "Frost Protection Status"@en ;
+    skos:definition "Indicates whether the recovery device's frost protection sequence is active."@en ;
+    brick:hasAssociatedTag tag:Frost, tag:Point, tag:Protect, tag:Status .
+
+oco:Liquid_Line_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasSubstance brick:Refrigerant ;
+    rdfs:subClassOf brick:Temperature_Sensor ;
+    rdfs:label "Liquid Line Refrigerant Temperature Sensor"@en ;
+    skos:definition "Reports refrigerant temperature in the liquid line between the condenser and the expansion device."@en ;
+    brick:hasAssociatedTag tag:Liquid, tag:Point, tag:Refrigerant, tag:Sensor, tag:Temperature .
+
+oco:Suction_Line_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasSubstance brick:Refrigerant ;
+    rdfs:subClassOf brick:Temperature_Sensor ;
+    rdfs:label "Suction Line Refrigerant Temperature Sensor"@en ;
+    skos:definition "Reports refrigerant temperature in the suction line at the compressor inlet."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Refrigerant, tag:Sensor, tag:Suction, tag:Temperature .
+
+oco:Reheat_Coil_Entering_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Reheat Coil Entering Air Temperature Sensor"@en ;
+    skos:definition "Reports air temperature immediately upstream of the reheat coil."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Coil, tag:Entering, tag:Point, tag:Reheat, tag:Sensor, tag:Temperature .
+
+oco:Reheat_Coil_Leaving_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Reheat Coil Leaving Air Temperature Sensor"@en ;
+    skos:definition "Reports air temperature at the reheat coil outlet before any downstream mixing."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Coil, tag:Leaving, tag:Point, tag:Reheat, tag:Sensor, tag:Temperature .
+
+oco:Recovery_Leaving_Outside_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Recovery Leaving Outside Air Temperature Sensor"@en ;
+    skos:definition "Reports outside air temperature just after energy recovery and before any downstream conditioning coil."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Leaving, tag:Outside, tag:Point, tag:Recovery, tag:Sensor, tag:Temperature .
+
+oco:Condenser_Leaving_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Condenser Leaving Air Temperature Sensor"@en ;
+    skos:definition "Reports the temperature of air discharged from the condenser coil."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Condenser, tag:Leaving, tag:Point, tag:Sensor, tag:Temperature .
+
+oco:Primary_Entering_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entering_Water_Temperature_Sensor ;
+    rdfs:label "Primary Entering Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the primary-side inlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Entering, tag:Exchanger, tag:Heat, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+# Both outlets avoid Brick 1.5.0's Heat_Exchanger_Leaving_Water_Temperature_Sensor:
+# its Ice and Tank tags would propagate to ordinary heat exchangers (BrickSchema/Brick#835).
+oco:Primary_Leaving_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Leaving_Water_Temperature_Sensor ;
+    rdfs:label "Primary Leaving Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the primary-side outlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Leaving, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+oco:Primary_Water_Flow_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Water_Flow_Sensor ;
+    rdfs:label "Primary Water Flow Sensor"@en ;
+    skos:definition "Reports the nonnegative volume flow rate of water through the primary branch of one heat exchanger, excluding parallel branches."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Flow, tag:Heat, tag:Point, tag:Sensor, tag:Water .
+
+oco:Secondary_Entering_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entering_Water_Temperature_Sensor ;
+    rdfs:label "Secondary Entering Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the secondary-side inlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Entering, tag:Exchanger, tag:Heat, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+oco:Secondary_Leaving_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Leaving_Water_Temperature_Sensor ;
+    rdfs:label "Secondary Leaving Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the secondary-side outlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Leaving, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+oco:Secondary_Water_Flow_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Water_Flow_Sensor ;
+    rdfs:label "Secondary Water Flow Sensor"@en ;
+    skos:definition "Reports the nonnegative volume flow rate of water through the secondary branch of one heat exchanger, excluding parallel branches."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Flow, tag:Heat, tag:Point, tag:Sensor, tag:Water .
+
+oco:SoftwareSignal a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Point ;
+    rdfs:label "Software Signal"@en ;
+    skos:definition "A point whose value is supplied by software rather than directly measured by a physical sensor or field I/O point."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivedSignal a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:SoftwareSignal ;
+    rdfs:label "Derived Signal"@en ;
+    skos:definition "A software signal calculated by applying a specified function to one or more input values."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivedAggregate a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Derived Aggregate"@en ;
+    skos:definition "A derived signal that summarizes values across a defined population of members."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivationFunction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Class ;
+    rdfs:label "Derivation Function"@en ;
+    skos:definition "A named operation that specifies how input data yield a derived signal value, independently of the site bindings."@en .
+
+oco:inputClass a owl:AsymmetricProperty, owl:IrreflexiveProperty,
+        owl:ObjectProperty, brick:Relationship ;
+    rdfs:label "Input Class"@en ;
+    skos:definition "Identifies a class of possible inputs to a derived signal. For alternative input sets, the links cover their union."@en .
+
+oco:derivationFunction a owl:AsymmetricProperty, owl:IrreflexiveProperty,
+        owl:ObjectProperty, brick:Relationship ;
+    rdfs:label "Derivation Function"@en ;
+    skos:definition "Identifies the operation used to calculate values of a derived signal class."@en .
+
+oco:MaximumValue a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Maximum Value"@en ;
+    skos:definition "Returns the greatest eligible input value, or no value if none are eligible."@en .
+
+oco:FractionAboveThreshold a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Fraction Above Threshold"@en ;
+    skos:definition "Returns the fraction of eligible members whose values are strictly greater than the threshold specified by the manifest in the members' unit. The result is dimensionless, from 0 to 1. An empty eligible set yields no value."@en .
+
+oco:SatisfiedFraction a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Satisfied Fraction"@en ;
+    skos:definition "Returns the fraction of eligible members meeting the manifest's criterion, such as being within a configured deadband. The manifest defines the population and whether it includes the subject. The result is dimensionless, from 0 to 1. An empty eligible set yields no value."@en .
+
+oco:TopHalfAverage a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Top Half Average"@en ;
+    skos:definition "Averages the upper half of the numerically sorted eligible values. At least two eligible members are required. For odd counts the manifest specifies a single split policy shared with Bottom Half Average."@en .
+
+oco:BottomHalfAverage a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Bottom Half Average"@en ;
+    skos:definition "Averages the lower half of the numerically sorted eligible values. At least two eligible members are required. For odd counts the manifest specifies a single split policy shared with Top Half Average."@en .
+
+oco:MedianExcludingSubject a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Median Excluding Subject"@en ;
+    skos:definition "Excludes the subject by identity, retaining peers tied with it. Returns the middle eligible peer value in sorted order, the arithmetic mean of the two middle values for an even count, or no value if no eligible peers remain."@en .
+
+oco:ActiveMemberCount a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Active Member Count"@en ;
+    skos:definition "Counts eligible members whose value is true or that meet the active criterion supplied by the manifest. An empty eligible set yields no value. A nonempty eligible set with no active members yields zero."@en .
+
+oco:SaturationTemperatureFromPressure a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Saturation Temperature from Pressure"@en ;
+    skos:definition "Returns the saturation temperature at the input pressure. The manifest identifies the fluid and specifies absolute pressure or gauge pressure with a declared barometric pressure. For zeotropic blends it also selects the bubble point or dew point."@en .
+
+oco:EvaporatingSaturationTemperature a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Evaporating Saturation Temperature"@en ;
+    skos:definition "Uses the single method selected by the site manifest: a refrigerant-specific saturation lookup from suction pressure using the pressure basis and blend convention of Saturation Temperature from Pressure, or a commissioned evaporator-coil surface temperature proxy. Missing or invalid inputs for that method yield no value, with no implicit fallback or averaging of methods."@en .
+
+oco:SiteFittedBaseline a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Site Fitted Baseline"@en ;
+    skos:definition "Estimates normal performance at current conditions using a site model fitted on known-good operation outside the interval being evaluated. The manifest records the features, fit window, parameters, version and validated domain. An unready or stale model, invalid required inputs or conditions outside that domain yield no value."@en .
+
+oco:ExpectedOperatingMode a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Expected Operating Mode"@en ;
+    skos:definition "Determines the mode prescribed by the commissioned sequence from outdoor temperature, zone demand and occupancy schedule, independently of the actuator commands being checked. Zone demand may be supplied by software or derived from zone temperatures and setpoints. Missing evidence or a mode outside the manifest's encoding yields no value."@en .
+
+oco:IndependentAirFlowReference a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Independent Air Flow Reference"@en ;
+    skos:definition "Estimates flow at the same inlet from a certified redundant measurement, a calibrated damper and pressure model or a validated upstream branch balance. Neither the tested reading nor any transformation of it may contribute. Unverified stream identity, inadequate accuracy, stale or misaligned inputs or operation outside the validated domain yield no value."@en .
+
+oco:FuelInputPower a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Fuel Input Power"@en ;
+    skos:definition "Multiplies fuel flow by the declared higher or lower heating value on a matching mass or volume basis and at compatible reference conditions. Use the same convention as the efficiency baseline. Incompatible or missing inputs yield no value; valid zero flow yields zero power."@en .
+
+oco:PlantLoadFraction a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Plant Load Fraction"@en ;
+    skos:definition "Divides useful thermal power by the commissioned capacity of the eligible fleet. Missing or invalid load or a nonpositive or invalid capacity yields no value. Restart evaluation if membership or capacity changes during the window. Do not clamp a result outside zero to one."@en .
+
+oco:HeatExchangerEffectiveness a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Heat Exchanger Effectiveness"@en ;
+    skos:definition "Require aligned temperatures and flows from both sides, configured fluid properties, positive finite capacity rates and sufficient inlet separation. The two side heat rates must agree within commissioned uncertainty and the reconciled heat transfer must run from the side with the warmer inlet to the side with the cooler inlet. If any check fails, return no value. Otherwise divide the magnitude of the reconciled heat transfer rate by the smaller fluid heat capacity rate times the absolute inlet temperature difference."@en .
+
+oco:CleanHeatExchangerModel a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Clean Heat Exchanger Model"@en ;
+    skos:definition "Predicts clean effectiveness from the fluid heat capacity rates, inlet temperatures, direction and control state using a frozen site fit or a site-validated design curve. Exclude the interval being scored from fitting and never substitute actual effectiveness. An unready, stale or out-of-domain model or invalid required inputs yield no value."@en .
+
+oco:Max_Zone_Damper_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Zone Damper Position"@en ;
+    skos:definition "The largest measured damper opening across all zones served by an air handler."@en ;
+    brick:hasAssociatedTag tag:Damper, tag:Max, tag:Point, tag:Position, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Sensor ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Zone_Reheat_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Reheat Fraction"@en ;
+    skos:definition "The fraction of eligible zones served by an air handler whose reheat valve command exceeds the configured reheat threshold."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Ratio, tag:Reheat, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Command ;
+    oco:derivationFunction oco:FractionAboveThreshold .
+
+oco:Zone_Damper_Open_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Damper Open Fraction"@en ;
+    skos:definition "The fraction of eligible zones served by an air handler whose commanded damper opening exceeds the configured high-open threshold."@en ;
+    brick:hasAssociatedTag tag:Damper, tag:Open, tag:Point, tag:Ratio, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Command ;
+    oco:derivationFunction oco:FractionAboveThreshold .
+
+oco:Zone_Damper_Command_Top_Half_Average a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Damper Command Top Half Average"@en ;
+    skos:definition "The mean commanded opening of the upper half of an air handler's zone dampers ranked by command, using the same scan, population and split as the lower half."@en ;
+    brick:hasAssociatedTag tag:Average, tag:Damper, tag:High, tag:Point, tag:Position, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Command ;
+    oco:derivationFunction oco:TopHalfAverage .
+
+oco:Zone_Damper_Command_Bottom_Half_Average a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Damper Command Bottom Half Average"@en ;
+    skos:definition "The mean commanded opening of the lower half of an air handler's zone dampers ranked by command, using the same scan, population and split as the upper half."@en ;
+    brick:hasAssociatedTag tag:Average, tag:Damper, tag:Low, tag:Point, tag:Position, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Command ;
+    oco:derivationFunction oco:BottomHalfAverage .
+
+oco:Max_Chilled_Water_Coil_Valve_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Chilled Water Coil Valve Position"@en ;
+    skos:definition "The largest valve opening across all modulating coil valves served by a chilled water loop. The manifest prefers position feedback over the command where both exist."@en ;
+    brick:hasAssociatedTag tag:Chilled, tag:Coil, tag:Max, tag:Point, tag:Position, tag:Valve, tag:Water ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Sensor, brick:Valve_Position_Command ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Max_Cooling_Valve_Commanded_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Cooling Valve Commanded Position"@en ;
+    skos:definition "The largest commanded valve opening across all cooling loads served by a distribution loop, regardless of the actual valve positions."@en ;
+    brick:hasAssociatedTag tag:Cooling, tag:Max, tag:Point, tag:Position, tag:Valve ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Command ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Max_Heating_Valve_Commanded_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Heating Valve Commanded Position"@en ;
+    skos:definition "The largest commanded valve opening across all heating loads served by a distribution loop, including zone reheat where supplied by that loop."@en ;
+    brick:hasAssociatedTag tag:Heating, tag:Max, tag:Point, tag:Position, tag:Valve ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Command ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Active_Boiler_Stage_Count a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Active Boiler Stage Count"@en ;
+    skos:definition "The number of comparable staging units proven to be firing in a boiler fleet. Count either whole boilers or modular burner sections consistently, using firing proof rather than enable or availability."@en ;
+    brick:hasAssociatedTag tag:Active, tag:Boiler, tag:Count, tag:Point, tag:Stage ;
+    brick:hasQuantity quantitykind:Count ;
+    oco:inputClass brick:Run_Status ;
+    oco:derivationFunction oco:ActiveMemberCount .
+
+oco:Satisfied_Zone_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Satisfied Zone Fraction"@en ;
+    skos:definition "The fraction of eligible zones served by the same air handler whose air temperature falls within the zone's deadband. Each zone's deadband is defined by its heating and cooling setpoints or by a target setpoint and a configured deadband width."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Ratio, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Zone_Air_Temperature_Sensor, brick:Heating_Zone_Air_Temperature_Setpoint, brick:Cooling_Zone_Air_Temperature_Setpoint, brick:Target_Zone_Air_Temperature_Setpoint ;
+    oco:derivationFunction oco:SatisfiedFraction .
+
+oco:Median_Neighbor_Zone_Air_Temperature a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Median Neighbor Zone Air Temperature"@en ;
+    skos:definition "The median air temperature of eligible peer zones served by the same air handler as the subject zone, excluding the subject itself."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Point, tag:Temperature, tag:Zone ;
+    brick:hasQuantity quantitykind:Temperature ;
+    brick:hasSubstance brick:Zone_Air ;
+    oco:inputClass brick:Zone_Air_Temperature_Sensor ;
+    oco:derivationFunction oco:MedianExcludingSubject .
+
+oco:Evaporating_Refrigerant_Saturation_Temperature a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Evaporating Refrigerant Saturation Temperature"@en ;
+    skos:definition "The refrigerant saturation temperature on the low-pressure side of a circuit, derived from suction pressure or estimated with a commissioned evaporator-coil surface temperature proxy."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Refrigerant, tag:Suction, tag:Temperature ;
+    brick:hasQuantity quantitykind:Temperature ;
+    brick:hasSubstance brick:Refrigerant ;
+    oco:inputClass brick:Pressure_Sensor, brick:Temperature_Sensor ;
+    oco:derivationFunction oco:EvaporatingSaturationTemperature .
+
+oco:Condensing_Refrigerant_Saturation_Temperature a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Condensing Refrigerant Saturation Temperature"@en ;
+    skos:definition "The refrigerant saturation temperature on the high-pressure side of a circuit, determined from discharge or liquid-line pressure for the refrigerant in use."@en ;
+    brick:hasAssociatedTag tag:Condensing, tag:Point, tag:Refrigerant, tag:Temperature ;
+    brick:hasQuantity quantitykind:Temperature ;
+    brick:hasSubstance brick:Refrigerant ;
+    oco:inputClass brick:Pressure_Sensor ;
+    oco:derivationFunction oco:SaturationTemperatureFromPressure .
+
+oco:Cooling_Coil_Valve_Command_Baseline a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Cooling Coil Valve Command Baseline"@en ;
+    skos:definition "The valve opening command expected for this clean cooling coil at the load condition used to index the fit, such as the outdoor air temperature band and supply air temperature setpoint."@en ;
+    brick:hasAssociatedTag tag:Coil, tag:Cooling, tag:Point, tag:Position, tag:Valve ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Outside_Air_Temperature_Sensor, brick:Supply_Air_Temperature_Setpoint ;
+    oco:derivationFunction oco:SiteFittedBaseline .
+
+oco:Expected_Operating_Mode a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Expected Operating Mode"@en ;
+    skos:definition "The operating mode an air handler should adopt under present conditions according to its commissioned sequence, regardless of the mode the controller reports."@en ;
+    brick:hasAssociatedTag tag:Mode, tag:Operating, tag:Point ;
+    oco:inputClass brick:Outside_Air_Temperature_Sensor, brick:Occupancy_Command, brick:Zone_Air_Temperature_Sensor,
+        brick:Heating_Zone_Air_Temperature_Setpoint, brick:Cooling_Zone_Air_Temperature_Setpoint,
+        brick:Target_Zone_Air_Temperature_Setpoint, oco:SoftwareSignal ;
+    oco:derivationFunction oco:ExpectedOperatingMode .
+
+oco:Expected_Fan_Air_Flow a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Expected Fan Air Flow"@en ;
+    skos:definition "The volume flow rate a terminal fan in good condition would deliver through the measured fan path at the current fan setting, pressure, damper configuration and operating state."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Fan, tag:Flow, tag:Point ;
+    brick:hasQuantity quantitykind:VolumeFlowRate ;
+    brick:hasSubstance brick:Air ;
+    oco:inputClass brick:Start_Stop_Command, brick:Fan_Speed_Command, brick:Speed_Sensor,
+        brick:Air_Differential_Pressure_Sensor, brick:Air_Static_Pressure_Sensor,
+        brick:Damper_Position_Command, brick:Damper_Position_Sensor, brick:Fan_On_Off_Status ;
+    oco:derivationFunction oco:SiteFittedBaseline .
+
+oco:Primary_Air_Flow_Reference a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Primary Air Flow Reference"@en ;
+    skos:definition "An independent estimate of the volume flow rate entering a terminal through its primary air inlet, for comparison with the inlet measurement."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Flow, tag:Point, tag:Supply ;
+    brick:hasQuantity quantitykind:VolumeFlowRate ;
+    brick:hasSubstance brick:Supply_Air ;
+    oco:inputClass brick:Air_Flow_Sensor, brick:Damper_Position_Command, brick:Damper_Position_Sensor,
+        brick:Air_Differential_Pressure_Sensor, brick:Air_Static_Pressure_Sensor ;
+    oco:derivationFunction oco:IndependentAirFlowReference .
+
+oco:Expected_Reheat_Coil_Air_Temperature_Rise a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Expected Reheat Coil Air Temperature Rise"@en ;
+    skos:definition "The positive increase in air temperature expected across a hydronic reheat coil in good condition for the current fan state, coil airflow, entering air temperature, valve state and hot water supply conditions."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Coil, tag:Differential, tag:Point, tag:Reheat, tag:Temperature ;
+    brick:hasQuantity quantitykind:TemperatureDifference ;
+    brick:hasSubstance brick:Air ;
+    oco:inputClass brick:Fan_On_Off_Status, brick:Speed_Sensor, brick:Air_Flow_Sensor, oco:Reheat_Coil_Entering_Air_Temperature_Sensor,
+        brick:Valve_Position_Command, brick:Valve_Position_Sensor, brick:Supply_Hot_Water_Temperature_Sensor,
+        brick:Entering_Hot_Water_Temperature_Sensor, brick:Leaving_Hot_Water_Temperature_Sensor,
+        brick:Hot_Water_Flow_Sensor, brick:Hot_Water_Differential_Pressure_Sensor ;
+    oco:derivationFunction oco:SiteFittedBaseline .
+
+# Natural gas is the only fuel with a named flow sensor class in Brick 1.5.0.
+oco:Fuel_Input_Power a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Fuel Input Power"@en ;
+    skos:definition "The chemical input power of the fuel burned by a boiler, derived from fuel flow and a declared heating value. The manifest identifies the fuel and specifies higher (HHV) or lower (LHV) heating value."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Power ;
+    brick:hasQuantity quantitykind:Power ;
+    oco:inputClass brick:Natural_Gas_Flow_Sensor ;
+    oco:derivationFunction oco:FuelInputPower .
+
+oco:Hot_Water_Plant_Load_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Hot Water Plant Load Fraction"@en ;
+    skos:definition "The share of the eligible boiler fleet's commissioned heating capacity currently delivered as useful heat by the hot water plant, independent of how many stages are firing."@en ;
+    brick:hasAssociatedTag tag:Hot, tag:Load, tag:Plant, tag:Point, tag:Ratio, tag:Water ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Thermal_Power_Sensor ;
+    oco:derivationFunction oco:PlantLoadFraction .
+
+oco:Heat_Exchanger_Effectiveness a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Heat Exchanger Effectiveness"@en ;
+    skos:definition "The fraction of the maximum possible heat transfer rate achieved by a heat exchanger at the measured flow rates and inlet temperatures, whichever side has the warmer inlet."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Point, tag:Ratio ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass oco:Primary_Entering_Water_Temperature_Sensor, oco:Primary_Leaving_Water_Temperature_Sensor,
+        oco:Secondary_Entering_Water_Temperature_Sensor, oco:Secondary_Leaving_Water_Temperature_Sensor,
+        oco:Primary_Water_Flow_Sensor, oco:Secondary_Water_Flow_Sensor ;
+    oco:derivationFunction oco:HeatExchangerEffectiveness .
+
+oco:Expected_Heat_Exchanger_Effectiveness a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Expected Heat Exchanger Effectiveness"@en ;
+    skos:definition "The fraction of the maximum possible heat transfer rate that this exchanger would achieve in clean condition at the current inlet conditions, flows and control state."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Point, tag:Ratio ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass oco:Primary_Entering_Water_Temperature_Sensor, oco:Secondary_Entering_Water_Temperature_Sensor,
+        oco:Primary_Water_Flow_Sensor, oco:Secondary_Water_Flow_Sensor, brick:Operating_Mode_Status,
+        brick:Enable_Command, brick:Valve_Position_Command, brick:Valve_Position_Sensor ;
+    oco:derivationFunction oco:CleanHeatExchangerModel .
+
+oco:Expected_Pump_Power a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Expected Pump Power"@en ;
+    skos:definition "The active electrical input power expected for a pump in good condition at its current operating point, covering the same motor and drive assembly and averaging interval as the measured power."@en ;
+    brick:hasAssociatedTag tag:Electric, tag:Point, tag:Power, tag:Pump, tag:Real ;
+    brick:hasQuantity quantitykind:ActivePower ;
+    oco:inputClass brick:Speed_Sensor, brick:Speed_Setpoint, brick:Water_Flow_Sensor,
+        brick:Water_Differential_Pressure_Sensor, brick:Stages_Status, brick:Pump_On_Off_Status ;
+    oco:derivationFunction oco:SiteFittedBaseline .
+
+oco:Condenser_Air_Temperature_Split_Baseline a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Condenser Air Temperature Split Baseline"@en ;
+    skos:definition "The strictly positive difference expected between air leaving a clean condenser and outdoor air at the current compressor stage and outdoor temperature."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Condenser, tag:Differential, tag:Point, tag:Temperature ;
+    brick:hasQuantity quantitykind:TemperatureDifference ;
+    brick:hasSubstance brick:Air ;
+    oco:inputClass brick:Stages_Status, brick:On_Off_Status, brick:Outside_Air_Temperature_Sensor ;
+    oco:derivationFunction oco:SiteFittedBaseline .

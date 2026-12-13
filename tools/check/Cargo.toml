@@ -1,0 +1,17 @@
+[package]
+name = "check"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+shifty-engine.workspace = true
+shifty-parse.workspace = true
+oxrdf = "=0.3.4"
+oxttl = "=0.2.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+yaml_serde = "0.10.7"

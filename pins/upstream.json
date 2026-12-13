@@ -1,0 +1,48 @@
+{
+  "revision": 1,
+  "brick": {
+    "version": "1.5.0",
+    "url": "https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl",
+    "spdx": "BSD-3-Clause",
+    "storage": "vendored",
+    "path": "third_party/Brick.ttl",
+    "bytes": 2135391,
+    "sha256": "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9"
+  },
+  "qudt_unit": {
+    "version": "3.3.0",
+    "url": "https://qudt.org/3.3.0/vocab/unit.ttl",
+    "spdx": "CC-BY-4.0",
+    "storage": "vendored",
+    "path": "third_party/unit.ttl",
+    "bytes": 3788454,
+    "sha256": "d5a0d340fb73c2f465ced458f436b90e2fae91ce26ac07f5d4e249bf36dbb0e0"
+  },
+  "qudt_quantitykind": {
+    "version": "3.3.0",
+    "url": "https://qudt.org/3.3.0/vocab/quantitykind.ttl",
+    "spdx": "CC-BY-4.0",
+    "storage": "vendored",
+    "path": "third_party/quantitykind.ttl",
+    "bytes": 1839515,
+    "sha256": "a68c368aedfc7aa963ff8d9ec4f34070f770498a833de026411dc8d600ce3566"
+  },
+  "rec": {
+    "version": "4.0",
+    "url": "https://github.com/BrickSchema/Brick/releases/download/v1.5.0/Brick.ttl",
+    "source_commit": "c3984ed78232165226a8764567adc4223eddcb2f",
+    "spdx": "BSD-3-Clause",
+    "storage": "vendored",
+    "inlined_in": "brick",
+    "imports": "https://w3id.org/rec/recimports",
+    "sha256": "f665c93e5426a66257a8f34173ceb87a4674b9b15286e0390a5a61cfb905f8a9"
+  },
+  "s223": {
+    "version": "git:master@6fdc11c60b930ccb042d775b66a9115547fd22a7",
+    "url": "https://raw.githubusercontent.com/open223/open223.info/9e264b1280d6c1683671ef69187b736fca69c13b/223p.ttl",
+    "spdx": "Apache-2.0",
+    "storage": "reference",
+    "reference_only": true,
+    "sha256": "08f80bd6e15052f28cdfd354bdf46ff96e5e1afdba36a4dbed5186fc1ea51c41"
+  }
+}

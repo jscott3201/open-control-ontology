@@ -1,0 +1,21 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:conflict>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://brickschema.org/schema/Brick#Equipment>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:conflict>"
+    },
+    {
+      "focus": "<urn:test:conflict>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://brickschema.org/schema/Brick#Point>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:conflict>"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+<urn:test:collection> a brick:Automation_Collection ; rec:includes <urn:test:orphan> .
+<urn:test:orphan> a brick:Point .

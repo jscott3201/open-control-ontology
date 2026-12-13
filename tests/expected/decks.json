@@ -1,0 +1,61 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:double>",
+      "path": "<https://brickschema.org/schema/Brick#hasPart>",
+      "component": "http://www.w3.org/ns/shacl#QualifiedMaxCountConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#hasHotColdDeck> [<http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#hasPart>; <http://www.w3.org/ns/shacl#qualifiedMaxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#qualifiedMinCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#qualifiedValueShape> [<http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/Brick#Hot_Deck>]; <http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:empty>",
+      "path": "<https://brickschema.org/schema/Brick#hasPart>",
+      "component": "http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#hasHotColdDeck> [<http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#hasPart>; <http://www.w3.org/ns/shacl#qualifiedMaxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#qualifiedMinCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#qualifiedValueShape> [<http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/Brick#Cold_Deck>]; <http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:empty>",
+      "path": "<https://brickschema.org/schema/Brick#hasPart>",
+      "component": "http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#hasHotColdDeck> [<http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#hasPart>; <http://www.w3.org/ns/shacl#qualifiedMaxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#qualifiedMinCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#qualifiedValueShape> [<http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/Brick#Hot_Deck>]; <http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint> \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:plant>",
+      "path": "inverse(<https://brickschema.org/schema/Brick#isPartOf>)",
+      "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
+      "shape": "<https://brickschema.org/schema/Brick#Plant> [<http://www.w3.org/ns/shacl#maxCount> \"0\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> inverse(<https://brickschema.org/schema/Brick#isPartOf>)]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:point>",
+      "path": "<https://brickschema.org/schema/Brick#aggregate>",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#hasaggregateShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:aggregate>"
+    },
+    {
+      "focus": "<urn:test:service>",
+      "path": "<https://w3id.org/rec#status>",
+      "component": "http://www.w3.org/ns/shacl#InConstraintComponent",
+      "shape": "<https://w3id.org/rec#ServiceObject> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#string>; <http://www.w3.org/ns/shacl#in> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"Unacknowledged\"; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"Acknowledged\"; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"Closed\"; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>]]]; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#status>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"invalid\""
+    },
+    {
+      "focus": "<urn:test:service>",
+      "path": "<https://w3id.org/rec#status>",
+      "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
+      "shape": "<https://w3id.org/rec#ServiceObject> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#string>; <http://www.w3.org/ns/shacl#in> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"Unacknowledged\"; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"Acknowledged\"; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#first> \"Closed\"; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil>]]]; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#status>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    }
+  ]
+}

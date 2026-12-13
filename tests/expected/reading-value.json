@@ -1,0 +1,13 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:reading>",
+      "path": "<https://brickschema.org/schema/Brick#value>",
+      "component": "http://www.w3.org/ns/shacl#DatatypeConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#LastKnownBooleanShape> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#boolean>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#value>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"yes\""
+    }
+  ]
+}

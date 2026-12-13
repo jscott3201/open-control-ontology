@@ -1,0 +1,21 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:legacy>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#SPARQLConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#DeprecationRuleForInstances>",
+      "severity": "http://www.w3.org/ns/shacl#Warning",
+      "value": "<urn:test:legacy>"
+    },
+    {
+      "focus": "<urn:test:not-meter>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#SPARQLConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#VirtualMeterRule>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:not-meter>"
+    }
+  ]
+}

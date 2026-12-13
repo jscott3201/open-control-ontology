@@ -1,0 +1,15 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+oco:Fixture_Maximum a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Fixture Maximum"@en ;
+    skos:definition "The largest temperature from the selected sensors or software signals."@en ;
+    brick:hasAssociatedTag tag:Point ;
+    oco:inputClass brick:Temperature_Sensor, oco:SoftwareSignal ;
+    oco:derivationFunction oco:MaximumValue .
