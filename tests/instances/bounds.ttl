@@ -1,0 +1,14 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix ref: <https://brickschema.org/schema/Brick/ref#> .
+@prefix bacnet: <http://data.ashrae.org/bacnet/> .
+
+<urn:test:east-array> brick:azimuth <urn:test:start> .
+<urn:test:west-array> brick:azimuth <urn:test:end> .
+<urn:test:start> brick:value 0 ; brick:hasUnit unit:DEG .
+<urn:test:end> brick:value 360 ; brick:hasUnit unit:DEG .
+<urn:test:probe> brick:resolution <urn:test:resolution> ;
+    ref:hasExternalReference <urn:test:reference> .
+<urn:test:resolution> brick:value 0.1 .
+<urn:test:reference> a ref:BACnetReference ;
+    bacnet:object-identifier "analog-input,1" ; bacnet:object-name "T" .

@@ -1,0 +1,37 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:end>",
+      "path": "<https://brickschema.org/schema/Brick#value>",
+      "component": "http://www.w3.org/ns/shacl#MaxInclusiveConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#AzimuthShape> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#maxInclusive> \"360\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minInclusive> \"0\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#or> <https://brickschema.org/schema/BrickShape#NumericValue>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#value>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"361\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+    },
+    {
+      "focus": "<urn:test:reference>",
+      "path": "<http://data.ashrae.org/bacnet/object-name>",
+      "component": "http://www.w3.org/ns/shacl#MinLengthConstraintComponent",
+      "shape": "<urn:oco:check:ObjectName> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#string>; <http://www.w3.org/ns/shacl#minLength> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> <http://data.ashrae.org/bacnet/object-name>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"\""
+    },
+    {
+      "focus": "<urn:test:resolution>",
+      "path": "<https://brickschema.org/schema/Brick#value>",
+      "component": "http://www.w3.org/ns/shacl#MinExclusiveConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#ResolutionShape> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minExclusive> \"0\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#or> <https://brickschema.org/schema/BrickShape#NumericValue>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#value>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"0\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+    },
+    {
+      "focus": "<urn:test:start>",
+      "path": "<https://brickschema.org/schema/Brick#value>",
+      "component": "http://www.w3.org/ns/shacl#MinInclusiveConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#AzimuthShape> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#maxInclusive> \"360\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#minInclusive> \"0\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#or> <https://brickschema.org/schema/BrickShape#NumericValue>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#value>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"-1\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+    }
+  ]
+}

@@ -139,7 +139,8 @@ in a separate inference step, not duplicate extension rules.
   in `tools/Cargo.toml`. Pass the parser's schema and graphs to
   [typed data-only validation](https://github.com/gtfierro/shifty/blob/v0.7.0/crates/shifty-engine/tests/graph_modes.rs)
   (`validate_graphs_with_mode`, `ValidationGraphMode::Data`) without an inference
-  pass. Check typed conformance and presence of violations against
+  pass. Check typed conformance and the multiset of focus terms (one per
+  top-level reason in each grouped typed violation) against
   `validate_report_graphs_with_mode` in the same mode. Compare only the
   latter's RDF result keys, not internal algebra reasons. One lock avoids a separate git
   build, platform binaries and CLI parsing. For CLI reproduction only, run
@@ -166,7 +167,7 @@ required features and mismatches block promotion; pySHACL remains authoritative
 if qualification fails. After parity, run Shifty every PR and both in `full`;
 reopen qualification on tool, shape or upstream changes or any disagreement.
 
-**Qualification status (GitHub #8): not promoted.** Both gate modes run
+**Qualification status (GitHub #15): not promoted.** Both gate modes run
 `pins --qualify` with an isolated Python environment. Refresh the wheel
 lock from `tools/` with the command in `requirements.txt`. Dependency
 installation needs a wheel cache or package index; validation does not
@@ -177,14 +178,20 @@ OWL classes. A separate metadata probe
 exercises a complete bilingual class and a class missing an English label
 and definition. `sh:languageIn` checks English language ranges; the Rust
 declaration check additionally requires exact `@en`. The instance probes
-use a temperature sensor with a QUDT-declared unit and an unknown unit.
+include a temperature sensor with a QUDT-declared unit and an unknown unit.
+Boundary probes target the pinned azimuth and resolution shapes directly
+and attach the existing BACnet object-name property from inside `sh:or`
+to a targeted probe. This makes the bounds and length failures top-level.
+Missing component failures or missing positive classes fail qualification.
 Both reports must match `tests/expected/` on conformance and sorted
 results, including multiplicity, focus, optional canonical path, component,
 source shape, severity and optional value. Resolve Shifty blank IDs in its
 loaded shapes graph. For pySHACL match the copied description back to that
 graph. Key anonymous shapes by named `sh:property`/`sh:node` owners, path
 and sorted constraint signature, including nested shapes. For identical direct
-implicit class constraints, require a unique owner in the named focus node's type ancestry. Ambiguous
+properties without explicit targets, require a unique implicit class owner
+in the named focus node's type ancestry. A shape used only through `sh:node`
+cannot independently produce a top-level property failure. Ambiguous
 matches fail closed. Never compare blank labels across validators.
 
 Only after every class has a positive fixture and all the above comparisons

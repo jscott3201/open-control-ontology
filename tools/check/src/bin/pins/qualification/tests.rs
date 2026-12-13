@@ -581,6 +581,51 @@ fn complex_paths_preserve_sequence_and_canonicalize_alternatives() {
 }
 
 #[test]
+fn focus_counts_preserve_multiplicity_per_term() {
+    let a = oxrdf::Term::from(oxrdf::Literal::new_simple_literal("a"));
+    let b = oxrdf::Term::from(oxrdf::Literal::new_simple_literal("b"));
+    let counts = focus_multiset([&a, &b, &a].into_iter());
+    assert_eq!(counts, focus_multiset([&b, &a, &a].into_iter()));
+    assert_ne!(counts, focus_multiset([&a, &b, &b].into_iter()));
+    assert_ne!(counts, focus_multiset([&a, &b].into_iter()));
+}
+
+#[test]
+fn only_exact_component_iris_count() {
+    let mut coverage = Coverage::default();
+    coverage.inventory(&ttl("<urn:s> sh:class <urn:c> ."));
+    for iri in [
+        format!("{SH}{SH}ClassConstraintComponent"),
+        format!("{SH}ClassConstraintComponentConstraintComponent"),
+        "urn:ClassConstraintComponent".into(),
+        format!("{SH}Class"),
+    ] {
+        let mut bad = report(RESULT).unwrap();
+        bad.results[0].component = iri;
+        coverage.record(&bad, None);
+        assert!(matches!(coverage.finish(), Err(Error::Components(_))));
+    }
+    coverage.record(&report(RESULT).unwrap(), None);
+    coverage.finish().unwrap();
+}
+
+#[test]
+fn nested_only_owner_cannot_compete_but_explicit_target_blocks_narrowing() {
+    let python = ttl(&RESULT.replace("<urn:s>", "[ sh:path <urn:p> ]"));
+    let data = ttl("<urn:f> a <urn:A> .");
+    let check = |extra: &str| {
+        let shapes = ttl(&format!(
+            "<urn:A> a <http://www.w3.org/2002/07/owl#Class> ; sh:property [ sh:path <urn:p> ] .
+             <urn:parent> sh:node <urn:B> .
+             <urn:B> a sh:NodeShape ; sh:property [ sh:path <urn:p> ] . {extra}"
+        ));
+        normalize(&python, &shapes, &data, Origin::Python)
+    };
+    assert!(check("").unwrap().results[0].shape.starts_with("<urn:A> "));
+    assert!(check("<urn:B> sh:targetNode <urn:f> .").is_err());
+}
+
+#[test]
 fn identical_constraints_require_a_unique_implicit_class_target() {
     let owners = "<urn:A>, <urn:B>";
     let shapes = ttl(
@@ -685,7 +730,34 @@ fn only_local_classes_are_targeted_and_positive_coverage_needs_conformance() {
         Some(&instance),
     );
     assert_eq!(coverage.positive, Names::from([format!("<{OCO}A>")]));
+    assert!(matches!(coverage.finish(), Err(Error::Components(_))));
+    coverage.record(
+        &report(&RESULT.replace("ClassConstraintComponent", "MinCountConstraintComponent"))
+            .unwrap(),
+        None,
+    );
     coverage.finish().unwrap();
+}
+
+#[test]
+fn two_typed_reasons_for_one_node_result_fail_closed() {
+    let data = load(b"<urn:x> <urn:p> <urn:y> .\n").unwrap();
+    let mut shapes = Inputs::default();
+    shapes
+        .add(
+            format!(
+                "@prefix sh: <{SH}> .
+         <urn:S> a sh:NodeShape ; sh:targetNode <urn:x> ;
+             sh:property [ sh:path <urn:p> ; sh:node <urn:N> ] .
+         <urn:N> a sh:NodeShape ;
+             sh:property [ sh:path <urn:a> ; sh:minCount 1 ],
+                         [ sh:path <urn:b> ; sh:minCount 1 ] ."
+            )
+            .as_bytes(),
+        )
+        .unwrap();
+    assert!(matches!(shifty(&data, &load(&shapes.shapes()).unwrap()),
+        Err(Error::Shifty(msg)) if msg.contains("typed outcome and RDF report differ")));
 }
 
 #[test]

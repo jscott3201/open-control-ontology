@@ -34,6 +34,14 @@
       "value": null
     },
     {
+      "focus": "<urn:test:point-no-interval>",
+      "path": "<https://brickschema.org/schema/Brick#aggregate>",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
+      "shape": "<https://brickschema.org/schema/BrickShape#hasaggregateShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:no-interval>"
+    },
+    {
       "focus": "<urn:test:point>",
       "path": "<https://brickschema.org/schema/Brick#aggregate>",
       "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
