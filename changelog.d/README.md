@@ -19,9 +19,14 @@ Choose one section, in release order: `Migration notes`, `Security`,
 entries sort by issue number then slug, with issue-less entries last.
 
 Write one Markdown bullet starting with `- `, indent continuation lines
-two spaces and end with one newline. Cite the issue as `(#N)`. Keep the
+two spaces and end with one newline. If the filename starts with `N-`,
+cite that issue as `(#N)` in the bullet text. Keep the
 entry to 300 characters (500 for migration notes). A wrapped line break
 and its indentation count as one space; links count by visible text.
+
+Use inline links with absolute `https://` or `http://` targets. Relative
+paths and reference links break in GitHub Releases. The checker ignores
+links and citations inside inline code spans.
 
 ## Markers
 
