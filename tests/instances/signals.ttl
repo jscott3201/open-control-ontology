@@ -7,8 +7,11 @@
 <urn:test:mode> a oco:SoftwareSignal ; brick:isPointOf <urn:test:ahu> .
 <urn:test:difference> a oco:DerivedSignal ; brick:isPointOf <urn:test:ahu> .
 <urn:test:maximum> a oco:DerivedAggregate ; brick:isPointOf <urn:test:ahu> .
+<urn:test:valve-baseline> a oco:Cooling_Coil_Valve_Command_Baseline ; brick:isPointOf <urn:test:ahu> ; brick:hasUnit unit:PERCENT .
+<urn:test:expected-mode> a oco:Expected_Operating_Mode ; brick:isPointOf <urn:test:ahu> ; brick:hasUnit unit:UNITLESS .
 
-<urn:test:hot-water> a brick:Hot_Water_System ; rec:includes <urn:test:firing-count>, <urn:test:heating-max> .
+<urn:test:hot-water> a brick:Hot_Water_System ; rec:includes <urn:test:firing-count>, <urn:test:heating-max>, <urn:test:load> .
+<urn:test:load> a oco:Hot_Water_Plant_Load_Fraction ; brick:hasUnit unit:UNITLESS .
 <urn:test:firing-count> a oco:Active_Boiler_Stage_Count ; brick:hasUnit unit:NUM .
 <urn:test:heating-max> a oco:Max_Heating_Valve_Commanded_Position .
 
@@ -33,5 +36,23 @@
 <urn:test:chiller> a brick:Chiller ; brick:hasPoint <urn:test:evaporating>, <urn:test:condensing> .
 <urn:test:evaporating> a oco:Evaporating_Refrigerant_Saturation_Temperature ; brick:isPointOf <urn:test:chiller> ; brick:hasUnit unit:DEG_C .
 <urn:test:condensing> a oco:Condensing_Refrigerant_Saturation_Temperature ; brick:isPointOf <urn:test:chiller> .
+
+<urn:test:terminal> a brick:Variable_Air_Volume_Box .
+<urn:test:fan-flow> a oco:Expected_Fan_Air_Flow ; brick:isPointOf <urn:test:terminal> ; brick:hasUnit unit:L-PER-SEC .
+<urn:test:reference> a oco:Primary_Air_Flow_Reference ; brick:isPointOf <urn:test:terminal> ; brick:hasUnit unit:L-PER-SEC .
+<urn:test:rise> a oco:Expected_Reheat_Coil_Air_Temperature_Rise ; brick:isPointOf <urn:test:terminal> ; brick:hasUnit unit:K .
+
+<urn:test:boiler> a brick:Boiler .
+<urn:test:fuel> a oco:Fuel_Input_Power ; brick:isPointOf <urn:test:boiler> ; brick:hasUnit unit:KiloW .
+
+<urn:test:hx> a brick:Heat_Exchanger .
+<urn:test:actual-hx> a oco:Heat_Exchanger_Effectiveness ; brick:isPointOf <urn:test:hx> ; brick:hasUnit unit:UNITLESS .
+<urn:test:expected-hx> a oco:Expected_Heat_Exchanger_Effectiveness ; brick:isPointOf <urn:test:hx> ; brick:hasUnit unit:UNITLESS .
+
+<urn:test:pump> a brick:Pump .
+<urn:test:expected-power> a oco:Expected_Pump_Power ; brick:isPointOf <urn:test:pump> ; brick:hasUnit unit:KiloW .
+
+<urn:test:rtu> a brick:Rooftop_Unit .
+<urn:test:split> a oco:Condenser_Air_Temperature_Split_Baseline ; brick:isPointOf <urn:test:rtu> ; brick:hasUnit unit:K .
 
 <urn:test:function> a oco:DerivationFunction .

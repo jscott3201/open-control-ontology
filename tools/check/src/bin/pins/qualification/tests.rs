@@ -204,6 +204,25 @@ fn computed_points_match_their_software_hierarchy_without_sensor_ancestry() {
             "Condensing_Refrigerant_Saturation_Temperature",
             false,
         ),
+        (
+            "valve-baseline",
+            "Cooling_Coil_Valve_Command_Baseline",
+            false,
+        ),
+        ("expected-mode", "Expected_Operating_Mode", false),
+        ("fan-flow", "Expected_Fan_Air_Flow", false),
+        ("reference", "Primary_Air_Flow_Reference", false),
+        ("rise", "Expected_Reheat_Coil_Air_Temperature_Rise", false),
+        ("fuel", "Fuel_Input_Power", false),
+        ("load", "Hot_Water_Plant_Load_Fraction", false),
+        ("actual-hx", "Heat_Exchanger_Effectiveness", false),
+        (
+            "expected-hx",
+            "Expected_Heat_Exchanger_Effectiveness",
+            false,
+        ),
+        ("expected-power", "Expected_Pump_Power", false),
+        ("split", "Condenser_Air_Temperature_Split_Baseline", false),
     ] {
         let types = types_for(&data.graph, &format!("urn:test:{id}"));
         for local in [class, "DerivedSignal", "SoftwareSignal"] {
@@ -239,6 +258,13 @@ fn tag(name: &str) -> String {
 #[test]
 fn shipped_classes_have_exact_direct_semantics() {
     const BRICK: &str = "https://brickschema.org/schema/Brick#";
+    let class_iri = |name: &str| match name.strip_prefix("oco:") {
+        Some(local) => format!("<{OCO}{local}>"),
+        None => format!("<{BRICK}{name}>"),
+    };
+    const FLOW: &str = "<http://qudt.org/vocab/quantitykind/VolumeFlowRate>";
+    const DELTA_T: &str = "<http://qudt.org/vocab/quantitykind/TemperatureDifference>";
+    const AIR: &str = "<https://brickschema.org/schema/Brick#Air>";
     const RATIO: &str = "<http://qudt.org/vocab/quantitykind/DimensionlessRatio>";
     const TEMPERATURE: &str = "<http://qudt.org/vocab/quantitykind/Temperature>";
     const REFRIGERANT: &str = "<https://brickschema.org/schema/Brick#Refrigerant>";
@@ -284,7 +310,7 @@ fn shipped_classes_have_exact_direct_semantics() {
         ("Primary_Water_Flow_Sensor", "Water_Flow_Sensor", "Exchanger Flow Heat Point Sensor Water", "", ""),
         ("Secondary_Water_Flow_Sensor", "Water_Flow_Sensor", "Exchanger Flow Heat Point Sensor Water", "", ""),
     ];
-    // Concrete derived classes additionally declare their Brick inputs and one OCO function.
+    // Inputs use the same namespace convention as parents; functions are OCO individuals.
     #[rustfmt::skip]
     let computed = [
         ("Max_Zone_Damper_Position", "oco:DerivedAggregate", "Damper Max Point Position Zone", RATIO, "",
@@ -313,6 +339,42 @@ fn shipped_classes_have_exact_direct_semantics() {
             TEMPERATURE, REFRIGERANT, "Pressure_Sensor Temperature_Sensor", "EvaporatingSaturationTemperature"),
         ("Condensing_Refrigerant_Saturation_Temperature", "oco:DerivedSignal", "Condensing Point Refrigerant Temperature",
             TEMPERATURE, REFRIGERANT, "Pressure_Sensor", "SaturationTemperatureFromPressure"),
+        ("Cooling_Coil_Valve_Command_Baseline", "oco:DerivedSignal", "Coil Cooling Point Position Valve", RATIO, "",
+            "Outside_Air_Temperature_Sensor Supply_Air_Temperature_Setpoint", "SiteFittedBaseline"),
+        ("Expected_Operating_Mode", "oco:DerivedSignal", "Mode Operating Point", "", "",
+            "Outside_Air_Temperature_Sensor Occupancy_Command Zone_Air_Temperature_Sensor \
+             Heating_Zone_Air_Temperature_Setpoint Cooling_Zone_Air_Temperature_Setpoint \
+             Target_Zone_Air_Temperature_Setpoint oco:SoftwareSignal", "ExpectedOperatingMode"),
+        ("Expected_Fan_Air_Flow", "oco:DerivedSignal", "Air Fan Flow Point", FLOW, AIR,
+            "Start_Stop_Command Fan_Speed_Command Speed_Sensor Air_Differential_Pressure_Sensor \
+             Air_Static_Pressure_Sensor Damper_Position_Command Damper_Position_Sensor Fan_On_Off_Status", "SiteFittedBaseline"),
+        ("Primary_Air_Flow_Reference", "oco:DerivedSignal", "Air Flow Point Supply", FLOW,
+            "<https://brickschema.org/schema/Brick#Supply_Air>",
+            "Air_Flow_Sensor Damper_Position_Command Damper_Position_Sensor Air_Differential_Pressure_Sensor \
+             Air_Static_Pressure_Sensor", "IndependentAirFlowReference"),
+        ("Expected_Reheat_Coil_Air_Temperature_Rise", "oco:DerivedSignal", "Air Coil Differential Point Reheat Temperature",
+            DELTA_T, AIR, "Fan_On_Off_Status Speed_Sensor Air_Flow_Sensor oco:Reheat_Coil_Entering_Air_Temperature_Sensor \
+             Valve_Position_Command Valve_Position_Sensor Supply_Hot_Water_Temperature_Sensor \
+             Entering_Hot_Water_Temperature_Sensor Leaving_Hot_Water_Temperature_Sensor \
+             Hot_Water_Flow_Sensor Hot_Water_Differential_Pressure_Sensor", "SiteFittedBaseline"),
+        ("Fuel_Input_Power", "oco:DerivedSignal", "Point Power", "<http://qudt.org/vocab/quantitykind/Power>", "",
+            "Natural_Gas_Flow_Sensor", "FuelInputPower"),
+        ("Hot_Water_Plant_Load_Fraction", "oco:DerivedSignal", "Hot Load Plant Point Ratio Water", RATIO, "",
+            "Thermal_Power_Sensor", "PlantLoadFraction"),
+        ("Heat_Exchanger_Effectiveness", "oco:DerivedSignal", "Exchanger Heat Point Ratio", RATIO, "",
+            "oco:Primary_Entering_Water_Temperature_Sensor oco:Primary_Leaving_Water_Temperature_Sensor \
+             oco:Secondary_Entering_Water_Temperature_Sensor oco:Secondary_Leaving_Water_Temperature_Sensor \
+             oco:Primary_Water_Flow_Sensor oco:Secondary_Water_Flow_Sensor", "HeatExchangerEffectiveness"),
+        ("Expected_Heat_Exchanger_Effectiveness", "oco:DerivedSignal", "Exchanger Heat Point Ratio", RATIO, "",
+            "oco:Primary_Entering_Water_Temperature_Sensor oco:Secondary_Entering_Water_Temperature_Sensor \
+             oco:Primary_Water_Flow_Sensor oco:Secondary_Water_Flow_Sensor Operating_Mode_Status Enable_Command \
+             Valve_Position_Command Valve_Position_Sensor", "CleanHeatExchangerModel"),
+        ("Expected_Pump_Power", "oco:DerivedSignal", "Electric Point Power Pump Real",
+            "<http://qudt.org/vocab/quantitykind/ActivePower>", "",
+            "Speed_Sensor Speed_Setpoint Water_Flow_Sensor Water_Differential_Pressure_Sensor \
+             Stages_Status Pump_On_Off_Status", "SiteFittedBaseline"),
+        ("Condenser_Air_Temperature_Split_Baseline", "oco:DerivedSignal", "Air Condenser Differential Point Temperature",
+            DELTA_T, AIR, "Stages_Status On_Off_Status Outside_Air_Temperature_Sensor", "SiteFittedBaseline"),
     ];
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declarations =
@@ -330,10 +392,7 @@ fn shipped_classes_have_exact_direct_semantics() {
             remaining.remove(&class.to_string()),
             "missing or repeated {name}"
         );
-        let parent = match parent.strip_prefix("oco:") {
-            Some(local) => format!("<{OCO}{local}>"),
-            None => format!("<{BRICK}{parent}>"),
-        };
+        let parent = class_iri(parent);
         for (predicate, expected) in [
             (RDFS_SUBCLASSOF.as_str().to_owned(), Names::from([parent])),
             (
@@ -350,10 +409,7 @@ fn shipped_classes_have_exact_direct_semantics() {
             ),
             (
                 format!("{OCO}inputClass"),
-                inputs
-                    .split_whitespace()
-                    .map(|input| format!("<{BRICK}{input}>"))
-                    .collect(),
+                inputs.split_whitespace().map(class_iri).collect(),
             ),
             (
                 format!("{OCO}derivationFunction"),
