@@ -83,11 +83,6 @@ doesn't resolve yet; publishing it and the w3id.org redirect follow in #10.
   seven derivation functions (#11). ([0dfebb4](https://github.com/jscott3201/open-control-ontology/commit/0dfebb4e40c3b48b93f895702caf7838fa75f42b))
 
 - **Checks:** Compare Shifty and pySHACL across all 19 SHACL constraint
-  components used by the extension, including invalid readings. Check how
-  many results Shifty reports for each focus node (#15). ([eb603db](https://github.com/jscott3201/open-control-ontology/commit/eb603db632e5a565c4c8e20e6ffaf7d93428b979))
-
-### Changed
-
-- Read pending changes with `python3 scripts/changelog.py preview`.
-  GitHub release notes now come from the assembled changelog, with links
-  to the commits that introduced each change (#23). ([763af5d](https://github.com/jscott3201/open-control-ontology/commit/763af5dd440dfb8ad368a89b5b9ae839ce6de482))
+  components that the declaration and Brick instance shapes use, including
+  invalid readings. Check how many results Shifty reports for each focus
+  node (#15). ([eb603db](https://github.com/jscott3201/open-control-ontology/commit/eb603db632e5a565c4c8e20e6ffaf7d93428b979))
