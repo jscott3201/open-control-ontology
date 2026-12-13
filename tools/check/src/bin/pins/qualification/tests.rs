@@ -179,6 +179,59 @@ fn measured_points_match_their_brick_parents_but_not_the_reverse() {
     }
 }
 
+#[test]
+fn computed_points_match_their_software_hierarchy_without_sensor_ancestry() {
+    let data = instance_graph("signals", "");
+    for (id, class, aggregate) in [
+        ("damper-max", "Max_Zone_Damper_Position", true),
+        ("reheat", "Zone_Reheat_Fraction", true),
+        ("open", "Zone_Damper_Open_Fraction", true),
+        ("upper", "Zone_Damper_Command_Top_Half_Average", true),
+        ("lower", "Zone_Damper_Command_Bottom_Half_Average", true),
+        ("coil-max", "Max_Chilled_Water_Coil_Valve_Position", true),
+        ("cooling-max", "Max_Cooling_Valve_Commanded_Position", true),
+        ("heating-max", "Max_Heating_Valve_Commanded_Position", true),
+        ("firing-count", "Active_Boiler_Stage_Count", true),
+        ("satisfied", "Satisfied_Zone_Fraction", true),
+        ("peers", "Median_Neighbor_Zone_Air_Temperature", true),
+        (
+            "evaporating",
+            "Evaporating_Refrigerant_Saturation_Temperature",
+            false,
+        ),
+        (
+            "condensing",
+            "Condensing_Refrigerant_Saturation_Temperature",
+            false,
+        ),
+    ] {
+        let types = types_for(&data.graph, &format!("urn:test:{id}"));
+        for local in [class, "DerivedSignal", "SoftwareSignal"] {
+            assert!(
+                types.contains(format!("{OCO}{local}").as_str()),
+                "{id} missing {local}"
+            );
+        }
+        assert_eq!(
+            types.contains(format!("{OCO}DerivedAggregate").as_str()),
+            aggregate,
+            "{id}"
+        );
+        assert!(
+            types.contains("https://brickschema.org/schema/Brick#Point"),
+            "{id}"
+        );
+        assert!(
+            !types.contains("https://brickschema.org/schema/Brick#Sensor"),
+            "{id}"
+        );
+        assert!(
+            !types.contains("https://brickschema.org/schema/Brick#Temperature_Sensor"),
+            "{id}"
+        );
+    }
+}
+
 fn tag(name: &str) -> String {
     format!("<https://brickschema.org/schema/BrickTag#{name}>")
 }
@@ -187,6 +240,7 @@ fn tag(name: &str) -> String {
 fn shipped_classes_have_exact_direct_semantics() {
     const BRICK: &str = "https://brickschema.org/schema/Brick#";
     const RATIO: &str = "<http://qudt.org/vocab/quantitykind/DimensionlessRatio>";
+    const TEMPERATURE: &str = "<http://qudt.org/vocab/quantitykind/Temperature>";
     const REFRIGERANT: &str = "<https://brickschema.org/schema/Brick#Refrigerant>";
     // Class, direct parent (Brick unless prefixed), tags, quantity and substance.
     #[rustfmt::skip]
@@ -230,11 +284,46 @@ fn shipped_classes_have_exact_direct_semantics() {
         ("Primary_Water_Flow_Sensor", "Water_Flow_Sensor", "Exchanger Flow Heat Point Sensor Water", "", ""),
         ("Secondary_Water_Flow_Sensor", "Water_Flow_Sensor", "Exchanger Flow Heat Point Sensor Water", "", ""),
     ];
+    // Concrete derived classes additionally declare their Brick inputs and one OCO function.
+    #[rustfmt::skip]
+    let computed = [
+        ("Max_Zone_Damper_Position", "oco:DerivedAggregate", "Damper Max Point Position Zone", RATIO, "",
+            "Damper_Position_Sensor", "MaximumValue"),
+        ("Zone_Reheat_Fraction", "oco:DerivedAggregate", "Point Ratio Reheat Zone", RATIO, "",
+            "Valve_Position_Command", "FractionAboveThreshold"),
+        ("Zone_Damper_Open_Fraction", "oco:DerivedAggregate", "Damper Open Point Ratio Zone", RATIO, "",
+            "Damper_Position_Command", "FractionAboveThreshold"),
+        ("Zone_Damper_Command_Top_Half_Average", "oco:DerivedAggregate", "Average Damper High Point Position Zone", RATIO, "",
+            "Damper_Position_Command", "TopHalfAverage"),
+        ("Zone_Damper_Command_Bottom_Half_Average", "oco:DerivedAggregate", "Average Damper Low Point Position Zone", RATIO, "",
+            "Damper_Position_Command", "BottomHalfAverage"),
+        ("Max_Chilled_Water_Coil_Valve_Position", "oco:DerivedAggregate", "Chilled Coil Max Point Position Valve Water", RATIO, "",
+            "Valve_Position_Sensor Valve_Position_Command", "MaximumValue"),
+        ("Max_Cooling_Valve_Commanded_Position", "oco:DerivedAggregate", "Cooling Max Point Position Valve", RATIO, "",
+            "Valve_Position_Command", "MaximumValue"),
+        ("Max_Heating_Valve_Commanded_Position", "oco:DerivedAggregate", "Heating Max Point Position Valve", RATIO, "",
+            "Valve_Position_Command", "MaximumValue"),
+        ("Active_Boiler_Stage_Count", "oco:DerivedAggregate", "Active Boiler Count Point Stage",
+            "<http://qudt.org/vocab/quantitykind/Count>", "", "Run_Status", "ActiveMemberCount"),
+        ("Satisfied_Zone_Fraction", "oco:DerivedAggregate", "Point Ratio Zone", RATIO, "",
+            "Zone_Air_Temperature_Sensor Heating_Zone_Air_Temperature_Setpoint Cooling_Zone_Air_Temperature_Setpoint", "SatisfiedFraction"),
+        ("Median_Neighbor_Zone_Air_Temperature", "oco:DerivedAggregate", "Air Point Temperature Zone", TEMPERATURE,
+            "<https://brickschema.org/schema/Brick#Zone_Air>", "Zone_Air_Temperature_Sensor", "MedianExcludingSubject"),
+        ("Evaporating_Refrigerant_Saturation_Temperature", "oco:DerivedSignal", "Point Refrigerant Suction Temperature",
+            TEMPERATURE, REFRIGERANT, "Pressure_Sensor Temperature_Sensor", "EvaporatingSaturationTemperature"),
+        ("Condensing_Refrigerant_Saturation_Temperature", "oco:DerivedSignal", "Condensing Point Refrigerant Temperature",
+            TEMPERATURE, REFRIGERANT, "Pressure_Sensor", "SaturationTemperatureFromPressure"),
+    ];
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declarations =
         graph(&std::fs::read(root.join("extensions/brick_extension_oco.ttl")).unwrap()).unwrap();
     let mut remaining = local_classes(&declarations);
-    for (name, parent, tags, quantity, substance) in cases {
+    let plain = cases
+        .into_iter()
+        .map(|(name, parent, tags, quantity, substance)| {
+            (name, parent, tags, quantity, substance, "", "")
+        });
+    for (name, parent, tags, quantity, substance, inputs, function) in plain.chain(computed) {
         let iri = format!("{OCO}{name}");
         let class = NamedNodeRef::new(&iri).unwrap();
         assert!(
@@ -258,6 +347,20 @@ fn shipped_classes_have_exact_direct_semantics() {
             (
                 format!("{BRICK}hasSubstance"),
                 substance.split_whitespace().map(String::from).collect(),
+            ),
+            (
+                format!("{OCO}inputClass"),
+                inputs
+                    .split_whitespace()
+                    .map(|input| format!("<{BRICK}{input}>"))
+                    .collect(),
+            ),
+            (
+                format!("{OCO}derivationFunction"),
+                function
+                    .split_whitespace()
+                    .map(|f| format!("<{OCO}{f}>"))
+                    .collect(),
             ),
         ] {
             let actual = declarations

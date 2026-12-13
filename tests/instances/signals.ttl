@@ -8,7 +8,26 @@
 <urn:test:difference> a oco:DerivedSignal ; brick:isPointOf <urn:test:ahu> .
 <urn:test:maximum> a oco:DerivedAggregate ; brick:isPointOf <urn:test:ahu> .
 
-<urn:test:hot-water> a brick:Hot_Water_System ; rec:includes <urn:test:firing-count> .
-<urn:test:firing-count> a oco:DerivedAggregate .
+<urn:test:hot-water> a brick:Hot_Water_System ; rec:includes <urn:test:firing-count>, <urn:test:heating-max> .
+<urn:test:firing-count> a oco:Active_Boiler_Stage_Count .
+<urn:test:heating-max> a oco:Max_Heating_Valve_Commanded_Position .
+
+<urn:test:chilled-water> a brick:Chilled_Water_System ; rec:includes <urn:test:coil-max>, <urn:test:cooling-max> .
+<urn:test:coil-max> a oco:Max_Chilled_Water_Coil_Valve_Position .
+<urn:test:cooling-max> a oco:Max_Cooling_Valve_Commanded_Position .
+
+<urn:test:damper-max> a oco:Max_Zone_Damper_Position ; brick:isPointOf <urn:test:ahu> .
+<urn:test:reheat> a oco:Zone_Reheat_Fraction ; brick:isPointOf <urn:test:ahu> .
+<urn:test:open> a oco:Zone_Damper_Open_Fraction ; brick:isPointOf <urn:test:ahu> .
+<urn:test:upper> a oco:Zone_Damper_Command_Top_Half_Average ; brick:isPointOf <urn:test:ahu> .
+<urn:test:lower> a oco:Zone_Damper_Command_Bottom_Half_Average ; brick:isPointOf <urn:test:ahu> .
+
+<urn:test:box> a brick:Variable_Air_Volume_Box ; brick:hasPoint <urn:test:satisfied>, <urn:test:peers> .
+<urn:test:satisfied> a oco:Satisfied_Zone_Fraction ; brick:isPointOf <urn:test:box> .
+<urn:test:peers> a oco:Median_Neighbor_Zone_Air_Temperature ; brick:isPointOf <urn:test:box> .
+
+<urn:test:chiller> a brick:Chiller ; brick:hasPoint <urn:test:evaporating>, <urn:test:condensing> .
+<urn:test:evaporating> a oco:Evaporating_Refrigerant_Saturation_Temperature ; brick:isPointOf <urn:test:chiller> .
+<urn:test:condensing> a oco:Condensing_Refrigerant_Saturation_Temperature ; brick:isPointOf <urn:test:chiller> .
 
 <urn:test:function> a oco:DerivationFunction .
