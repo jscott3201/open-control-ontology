@@ -11,6 +11,6 @@ Closes #N
 
 ## Changelog
 
-<!-- Quote the Unreleased entry with its (GitHub #N) citation. -->
+- [ ] A user-visible change adds a `changelog.d/` fragment ([format](https://github.com/jscott3201/open-control-ontology/blob/development/changelog.d/README.md)), and `python3 scripts/changelog.py check` passes; or the change isn't user-visible.
 
 - [ ] Branch is up to date and `CI OK` reported success on this head.

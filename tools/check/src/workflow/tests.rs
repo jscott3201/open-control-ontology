@@ -82,6 +82,9 @@ fn only_the_expected_gate_command_runs() {
 
 #[test]
 fn read_only_checkout_and_shell_are_fixed() {
+    for path in [PR, RELEASE] {
+        reject(path, "fetch-depth: 0", "fetch-depth: 1", "checkout");
+    }
     reject(PR, "contents: read", "contents: write", "permissions");
     reject(
         PR,

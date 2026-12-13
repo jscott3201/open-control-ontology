@@ -1,4 +1,14 @@
-# Upstream ontology notices
+# Upstream notices
+
+## Changelog tooling — MIT
+
+The changelog scripts and tests in `scripts/` and the fragment conventions
+are adapted from [rusty-bacnet on dev](https://github.com/jscott3201/rusty-bacnet/tree/dev)
+under its [MIT licence](https://github.com/jscott3201/rusty-bacnet/blob/dev/LICENSE).
+Copyright (c) 2026 Justin Scott <jscott3201@gmail.com>.
+See [LICENSE-MIT](LICENSE-MIT) for the permission notice and disclaimer.
+
+## Ontology sources
 
 The [revision 1 pins](pins/upstream.json) identify the original files by
 SHA-256. Their licences below apply independently of this project's MIT or
