@@ -37,8 +37,9 @@ doesn't resolve yet; publishing it and the w3id.org redirect follow in #10.
   all of it validates against the pinned Brick 1.5.0 (with REC 4.0) and
   QUDT 3.3.0. Shifty 0.7.0 and pySHACL 0.40.2 agree on qualification
   fixtures covering all 19 constraint components the shapes use, down to
-  the results per focus node. One known disagreement, a pySHACL bug with
-  `NaN` and boolean bounds, is documented (#2, #7, #8, #15).
+  the results per focus node. One known disagreement, a pySHACL bug
+  checking `NaN` and boolean values against numeric bounds, is documented
+  (#2, #7, #8, #15).
 
 ### Added
 
