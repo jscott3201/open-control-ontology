@@ -236,7 +236,7 @@ oco:EvaporatingSaturationTemperature a owl:NamedIndividual, oco:DerivationFuncti
 oco:Max_Zone_Damper_Position a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedAggregate ;
     rdfs:label "Maximum Zone Damper Position"@en ;
-    skos:definition "The largest measured damper opening among the zones served by an air handler, expressed as a percentage of full travel."@en ;
+    skos:definition "The largest measured damper opening across all zones served by an air handler."@en ;
     brick:hasAssociatedTag tag:Damper, tag:Max, tag:Point, tag:Position, tag:Zone ;
     brick:hasQuantity quantitykind:DimensionlessRatio ;
     oco:inputClass brick:Damper_Position_Sensor ;
@@ -317,10 +317,10 @@ oco:Active_Boiler_Stage_Count a owl:Class, sh:NodeShape ;
 oco:Satisfied_Zone_Fraction a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedAggregate ;
     rdfs:label "Satisfied Zone Fraction"@en ;
-    skos:definition "The fraction of eligible zones served by the same air handler whose air temperatures are within their respective heating and cooling setpoint bands."@en ;
+    skos:definition "The fraction of eligible zones served by the same air handler whose air temperature falls within the zone's deadband. Each zone's deadband is defined by its heating and cooling setpoints or by a target setpoint and a configured deadband width."@en ;
     brick:hasAssociatedTag tag:Point, tag:Ratio, tag:Zone ;
     brick:hasQuantity quantitykind:DimensionlessRatio ;
-    oco:inputClass brick:Zone_Air_Temperature_Sensor, brick:Heating_Zone_Air_Temperature_Setpoint, brick:Cooling_Zone_Air_Temperature_Setpoint ;
+    oco:inputClass brick:Zone_Air_Temperature_Sensor, brick:Heating_Zone_Air_Temperature_Setpoint, brick:Cooling_Zone_Air_Temperature_Setpoint, brick:Target_Zone_Air_Temperature_Setpoint ;
     oco:derivationFunction oco:SatisfiedFraction .
 
 oco:Median_Neighbor_Zone_Air_Temperature a owl:Class, sh:NodeShape ;

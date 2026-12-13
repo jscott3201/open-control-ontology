@@ -238,7 +238,7 @@
 <https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <http://www.w3.org/2000/01/rdf-schema#label> "Maximum Zone Damper Position"@en .
 <https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedAggregate> .
-<https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <http://www.w3.org/2004/02/skos/core#definition> "The largest measured damper opening among the zones served by an air handler, expressed as a percentage of full travel."@en .
+<https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <http://www.w3.org/2004/02/skos/core#definition> "The largest measured damper opening across all zones served by an air handler."@en .
 <https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Damper> .
 <https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Max> .
 <https://w3id.org/open-control/brick#Max_Zone_Damper_Position> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
@@ -357,7 +357,7 @@
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <http://www.w3.org/2000/01/rdf-schema#label> "Satisfied Zone Fraction"@en .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedAggregate> .
-<https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <http://www.w3.org/2004/02/skos/core#definition> "The fraction of eligible zones served by the same air handler whose air temperatures are within their respective heating and cooling setpoint bands."@en .
+<https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <http://www.w3.org/2004/02/skos/core#definition> "The fraction of eligible zones served by the same air handler whose air temperature falls within the zone's deadband. Each zone's deadband is defined by its heating and cooling setpoints or by a target setpoint and a configured deadband width."@en .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ratio> .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Zone> .
@@ -365,6 +365,7 @@
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SatisfiedFraction> .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint> .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint> .
+<https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Target_Zone_Air_Temperature_Setpoint> .
 <https://w3id.org/open-control/brick#Satisfied_Zone_Fraction> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor> .
 <https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .

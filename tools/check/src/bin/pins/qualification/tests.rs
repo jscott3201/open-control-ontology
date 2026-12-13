@@ -306,7 +306,7 @@ fn shipped_classes_have_exact_direct_semantics() {
         ("Active_Boiler_Stage_Count", "oco:DerivedAggregate", "Active Boiler Count Point Stage",
             "<http://qudt.org/vocab/quantitykind/Count>", "", "Run_Status", "ActiveMemberCount"),
         ("Satisfied_Zone_Fraction", "oco:DerivedAggregate", "Point Ratio Zone", RATIO, "",
-            "Zone_Air_Temperature_Sensor Heating_Zone_Air_Temperature_Setpoint Cooling_Zone_Air_Temperature_Setpoint", "SatisfiedFraction"),
+            "Zone_Air_Temperature_Sensor Heating_Zone_Air_Temperature_Setpoint Cooling_Zone_Air_Temperature_Setpoint Target_Zone_Air_Temperature_Setpoint", "SatisfiedFraction"),
         ("Median_Neighbor_Zone_Air_Temperature", "oco:DerivedAggregate", "Air Point Temperature Zone", TEMPERATURE,
             "<https://brickschema.org/schema/Brick#Zone_Air>", "Zone_Air_Temperature_Sensor", "MedianExcludingSubject"),
         ("Evaporating_Refrigerant_Saturation_Temperature", "oco:DerivedSignal", "Point Refrigerant Suction Temperature",
