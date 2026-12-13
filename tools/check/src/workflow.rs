@@ -119,10 +119,10 @@ pub fn validate(path: &str, text: &str) -> Result<(), String> {
     }
     let options = if path == RELEASE {
         yaml(
-            "persist-credentials: false\nref: ${{ github.event_name == 'schedule' && 'development' || github.sha }}",
+            "persist-credentials: false\nfetch-depth: 0\nref: ${{ github.event_name == 'schedule' && 'development' || github.sha }}",
         )?
     } else {
-        yaml("persist-credentials: false")?
+        yaml("persist-credentials: false\nfetch-depth: 0")?
     };
     if !checkout["uses"]
         .as_str()

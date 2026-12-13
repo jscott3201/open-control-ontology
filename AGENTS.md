@@ -14,8 +14,10 @@ Oxigraph's RDF crates for ontology tooling.
 ## Issue → branch → PR → merge
 
 1. Branch from `development` as `<area>/<what-it-does>`.
-2. Update [CHANGELOG.md](CHANGELOG.md) under Unreleased in the same PR,
-   citing `(GitHub #N)` for each change. Stage new files before checking them.
+2. Add a [fragment](changelog.d/README.md) per user-visible change in
+   `changelog.d/<issue>-<slug>.md`, citing `(#N)`. Label breaking changes
+   and add a migration fragment. Never list entries directly in `[Unreleased]`.
+   Stage new files before checking them with `python3 scripts/changelog.py check`.
 3. With Git, Bash, rustup and the Python in `tools/.python-version` installed
    (on PATH or discoverable by `uv`), run `bash .agents/gate.sh full`.
    Paste the actual tail in the PR. Full mode cleans `tools/target` first.
@@ -24,6 +26,10 @@ Oxigraph's RDF crates for ontology tooling.
    and `pr-gate.yml` has reported `CI OK` on the current head.
 
 ## Release
+
+Follow the [release steps](docs/ci.md#release): assemble the fragments on
+a branch from `development`, write `### Release highlights` by hand and
+generate the GitHub title and notes from the assembled section.
 
 Before opening a release PR, fetch `origin` and check
 `git merge-base --is-ancestor origin/main origin/development`. If it fails,

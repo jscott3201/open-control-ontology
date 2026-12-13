@@ -12,6 +12,12 @@ if [[ $mode == full ]]; then
 fi
 bash .github/scripts/check-no-secrets.sh
 bash .github/scripts/test-scan.sh
+git ls-files --error-unmatch CHANGELOG.md changelog.d/README.md \
+  scripts/{changelog,changelog_pin_commits,test_changelog}.py \
+  scripts/release/{changelog_notes,test_changelog_notes}.py >/dev/null
+python3 scripts/changelog.py check
+python3 -m unittest discover -s scripts -p 'test_changelog.py'
+python3 -m unittest discover -s scripts/release
 (
   cd tools
   cargo fmt --all -- --check
@@ -67,4 +73,4 @@ git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements
 (
   source .github/scripts/test-pins.sh
 )
-echo "Gate OK ($mode): tracked-file scan, fmt, clippy, tests, workflows, Turtle, upstream pins, extension and SHACL parity."
+echo "Gate OK ($mode): tracked-file scan, changelog, fmt, clippy, tests, workflows, Turtle, upstream pins, extension and SHACL parity."
