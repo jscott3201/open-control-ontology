@@ -235,7 +235,7 @@ oco:EvaporatingSaturationTemperature a owl:NamedIndividual, oco:DerivationFuncti
 
 oco:SiteFittedBaseline a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Site Fitted Baseline"@en ;
-    skos:definition "Estimates normal performance at current conditions using a site model fitted on known-good operation outside the interval being evaluated. The manifest records the features, fit window, coefficients, version and validated domain. An unready or stale model, invalid required inputs or conditions outside that domain yield no value."@en .
+    skos:definition "Estimates normal performance at current conditions using a site model fitted on known-good operation outside the interval being evaluated. The manifest records the features, fit window, parameters, version and validated domain. An unready or stale model, invalid required inputs or conditions outside that domain yield no value."@en .
 
 oco:ExpectedOperatingMode a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Expected Operating Mode"@en ;
@@ -251,15 +251,15 @@ oco:FuelInputPower a owl:NamedIndividual, oco:DerivationFunction ;
 
 oco:PlantLoadFraction a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Plant Load Fraction"@en ;
-    skos:definition "Divides useful heating power by the commissioned capacity of the eligible fleet. Missing load or a nonpositive or invalid capacity yields no value. Restart evaluation if membership or capacity changes during the window. Do not clamp a result outside zero to one."@en .
+    skos:definition "Divides useful thermal power by the commissioned capacity of the eligible fleet. Missing or invalid load or a nonpositive or invalid capacity yields no value. Restart evaluation if membership or capacity changes during the window. Do not clamp a result outside zero to one."@en .
 
 oco:HeatExchangerEffectiveness a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Heat Exchanger Effectiveness"@en ;
-    skos:definition "Divides the magnitude of reconciled heat transfer rate by the smaller fluid heat capacity rate times the absolute inlet temperature difference. Require aligned temperatures and flows from both sides, configured fluid properties, positive finite capacity rates and sufficient inlet separation. Failed checks or side heat rates that disagree beyond commissioned uncertainty yield no value."@en .
+    skos:definition "Require aligned temperatures and flows from both sides, configured fluid properties, positive finite capacity rates and sufficient inlet separation. The two side heat rates must agree within commissioned uncertainty and the reconciled heat transfer must run from the side with the warmer inlet to the side with the cooler inlet. If any check fails, return no value. Otherwise divide the magnitude of the reconciled heat transfer rate by the smaller fluid heat capacity rate times the absolute inlet temperature difference."@en .
 
 oco:CleanHeatExchangerModel a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Clean Heat Exchanger Model"@en ;
-    skos:definition "Predicts clean effectiveness from the flow capacity ratio, inlet temperatures, direction and control state using a frozen site fit or a site-validated design curve. Exclude the interval being scored from fitting and never substitute actual effectiveness. An unready, stale or out-of-domain model or invalid required inputs yield no value."@en .
+    skos:definition "Predicts clean effectiveness from the fluid heat capacity rates, inlet temperatures, direction and control state using a frozen site fit or a site-validated design curve. Exclude the interval being scored from fitting and never substitute actual effectiveness. An unready, stale or out-of-domain model or invalid required inputs yield no value."@en .
 
 oco:Max_Zone_Damper_Position a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedAggregate ;
@@ -384,7 +384,7 @@ oco:Condensing_Refrigerant_Saturation_Temperature a owl:Class, sh:NodeShape ;
 oco:Cooling_Coil_Valve_Command_Baseline a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedSignal ;
     rdfs:label "Cooling Coil Valve Command Baseline"@en ;
-    skos:definition "The valve opening command expected for this cooling coil in clean condition at the current outdoor air temperature and supply air temperature setpoint."@en ;
+    skos:definition "The valve opening command expected for this clean cooling coil at the load condition used to index the fit, such as the outdoor air temperature band and supply air temperature setpoint."@en ;
     brick:hasAssociatedTag tag:Coil, tag:Cooling, tag:Point, tag:Position, tag:Valve ;
     brick:hasQuantity quantitykind:DimensionlessRatio ;
     oco:inputClass brick:Outside_Air_Temperature_Sensor, brick:Supply_Air_Temperature_Setpoint ;
@@ -419,26 +419,28 @@ oco:Primary_Air_Flow_Reference a owl:Class, sh:NodeShape ;
     brick:hasAssociatedTag tag:Air, tag:Flow, tag:Point, tag:Supply ;
     brick:hasQuantity quantitykind:VolumeFlowRate ;
     brick:hasSubstance brick:Supply_Air ;
-    oco:inputClass brick:Supply_Air_Flow_Sensor, brick:Air_Flow_Sensor, brick:Damper_Position_Command,
-        brick:Damper_Position_Sensor, brick:Air_Differential_Pressure_Sensor ;
+    oco:inputClass brick:Air_Flow_Sensor, brick:Damper_Position_Command, brick:Damper_Position_Sensor,
+        brick:Air_Differential_Pressure_Sensor, brick:Air_Static_Pressure_Sensor ;
     oco:derivationFunction oco:IndependentAirFlowReference .
 
 oco:Expected_Reheat_Coil_Air_Temperature_Rise a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedSignal ;
     rdfs:label "Expected Reheat Coil Air Temperature Rise"@en ;
-    skos:definition "The positive increase in air temperature expected across a hydronic reheat coil in good condition for the current coil airflow, entering air temperature, valve state and hot water supply conditions."@en ;
+    skos:definition "The positive increase in air temperature expected across a hydronic reheat coil in good condition for the current fan state, coil airflow, entering air temperature, valve state and hot water supply conditions."@en ;
     brick:hasAssociatedTag tag:Air, tag:Coil, tag:Differential, tag:Point, tag:Reheat, tag:Temperature ;
     brick:hasQuantity quantitykind:TemperatureDifference ;
     brick:hasSubstance brick:Air ;
-    oco:inputClass brick:Air_Flow_Sensor, oco:Reheat_Coil_Entering_Air_Temperature_Sensor,
+    oco:inputClass brick:Fan_On_Off_Status, brick:Speed_Sensor, brick:Air_Flow_Sensor, oco:Reheat_Coil_Entering_Air_Temperature_Sensor,
         brick:Valve_Position_Command, brick:Valve_Position_Sensor, brick:Supply_Hot_Water_Temperature_Sensor,
-        brick:Leaving_Hot_Water_Temperature_Sensor, brick:Hot_Water_Flow_Sensor, brick:Hot_Water_Differential_Pressure_Sensor ;
+        brick:Entering_Hot_Water_Temperature_Sensor, brick:Leaving_Hot_Water_Temperature_Sensor,
+        brick:Hot_Water_Flow_Sensor, brick:Hot_Water_Differential_Pressure_Sensor ;
     oco:derivationFunction oco:SiteFittedBaseline .
 
+# Natural gas is the only fuel with a named flow sensor class in Brick 1.5.0.
 oco:Fuel_Input_Power a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedSignal ;
     rdfs:label "Fuel Input Power"@en ;
-    skos:definition "The chemical input power of the fuel burned by a boiler, derived from fuel flow and a declared heating value. The manifest identifies the fuel and specifies higher (HHV) or lower (LHV) heating value. Natural gas is the only fuel with a named flow sensor class in Brick 1.5.0."@en ;
+    skos:definition "The chemical input power of the fuel burned by a boiler, derived from fuel flow and a declared heating value. The manifest identifies the fuel and specifies higher (HHV) or lower (LHV) heating value."@en ;
     brick:hasAssociatedTag tag:Point, tag:Power ;
     brick:hasQuantity quantitykind:Power ;
     oco:inputClass brick:Natural_Gas_Flow_Sensor ;
@@ -456,7 +458,7 @@ oco:Hot_Water_Plant_Load_Fraction a owl:Class, sh:NodeShape ;
 oco:Heat_Exchanger_Effectiveness a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedSignal ;
     rdfs:label "Heat Exchanger Effectiveness"@en ;
-    skos:definition "The fraction of the maximum possible heat transfer achieved by a heat exchanger at the measured flow rates and inlet temperatures, independent of transfer direction."@en ;
+    skos:definition "The fraction of the maximum possible heat transfer rate achieved by a heat exchanger at the measured flow rates and inlet temperatures, whichever side has the warmer inlet."@en ;
     brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Point, tag:Ratio ;
     brick:hasQuantity quantitykind:DimensionlessRatio ;
     oco:inputClass oco:Primary_Entering_Water_Temperature_Sensor, oco:Primary_Leaving_Water_Temperature_Sensor,
@@ -467,7 +469,7 @@ oco:Heat_Exchanger_Effectiveness a owl:Class, sh:NodeShape ;
 oco:Expected_Heat_Exchanger_Effectiveness a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedSignal ;
     rdfs:label "Expected Heat Exchanger Effectiveness"@en ;
-    skos:definition "The fraction of maximum possible heat transfer that this exchanger would achieve in clean condition at the current inlet conditions, flows and control state."@en ;
+    skos:definition "The fraction of the maximum possible heat transfer rate that this exchanger would achieve in clean condition at the current inlet conditions, flows and control state."@en ;
     brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Point, tag:Ratio ;
     brick:hasQuantity quantitykind:DimensionlessRatio ;
     oco:inputClass oco:Primary_Entering_Water_Temperature_Sensor, oco:Secondary_Entering_Water_Temperature_Sensor,
@@ -479,9 +481,10 @@ oco:Expected_Pump_Power a owl:Class, sh:NodeShape ;
     rdfs:subClassOf oco:DerivedSignal ;
     rdfs:label "Expected Pump Power"@en ;
     skos:definition "The active electrical input power expected for a pump in good condition at its current operating point, covering the same motor and drive assembly and averaging interval as the measured power."@en ;
-    brick:hasAssociatedTag tag:Active, tag:Point, tag:Power, tag:Pump ;
+    brick:hasAssociatedTag tag:Electric, tag:Point, tag:Power, tag:Pump, tag:Real ;
     brick:hasQuantity quantitykind:ActivePower ;
-    oco:inputClass brick:Motor_Speed_Sensor, brick:Water_Flow_Sensor, brick:Water_Differential_Pressure_Sensor, brick:Stages_Status ;
+    oco:inputClass brick:Speed_Sensor, brick:Speed_Setpoint, brick:Water_Flow_Sensor,
+        brick:Water_Differential_Pressure_Sensor, brick:Stages_Status, brick:Pump_On_Off_Status ;
     oco:derivationFunction oco:SiteFittedBaseline .
 
 oco:Condenser_Air_Temperature_Split_Baseline a owl:Class, sh:NodeShape ;
@@ -491,5 +494,5 @@ oco:Condenser_Air_Temperature_Split_Baseline a owl:Class, sh:NodeShape ;
     brick:hasAssociatedTag tag:Air, tag:Condenser, tag:Differential, tag:Point, tag:Temperature ;
     brick:hasQuantity quantitykind:TemperatureDifference ;
     brick:hasSubstance brick:Air ;
-    oco:inputClass brick:Stages_Status, brick:Outside_Air_Temperature_Sensor ;
+    oco:inputClass brick:Stages_Status, brick:On_Off_Status, brick:Outside_Air_Temperature_Sensor ;
     oco:derivationFunction oco:SiteFittedBaseline .

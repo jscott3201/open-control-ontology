@@ -350,11 +350,12 @@ fn shipped_classes_have_exact_direct_semantics() {
              Air_Static_Pressure_Sensor Damper_Position_Command Damper_Position_Sensor Fan_On_Off_Status", "SiteFittedBaseline"),
         ("Primary_Air_Flow_Reference", "oco:DerivedSignal", "Air Flow Point Supply", FLOW,
             "<https://brickschema.org/schema/Brick#Supply_Air>",
-            "Supply_Air_Flow_Sensor Air_Flow_Sensor Damper_Position_Command Damper_Position_Sensor \
-             Air_Differential_Pressure_Sensor", "IndependentAirFlowReference"),
+            "Air_Flow_Sensor Damper_Position_Command Damper_Position_Sensor Air_Differential_Pressure_Sensor \
+             Air_Static_Pressure_Sensor", "IndependentAirFlowReference"),
         ("Expected_Reheat_Coil_Air_Temperature_Rise", "oco:DerivedSignal", "Air Coil Differential Point Reheat Temperature",
-            DELTA_T, AIR, "Air_Flow_Sensor oco:Reheat_Coil_Entering_Air_Temperature_Sensor Valve_Position_Command \
-             Valve_Position_Sensor Supply_Hot_Water_Temperature_Sensor Leaving_Hot_Water_Temperature_Sensor \
+            DELTA_T, AIR, "Fan_On_Off_Status Speed_Sensor Air_Flow_Sensor oco:Reheat_Coil_Entering_Air_Temperature_Sensor \
+             Valve_Position_Command Valve_Position_Sensor Supply_Hot_Water_Temperature_Sensor \
+             Entering_Hot_Water_Temperature_Sensor Leaving_Hot_Water_Temperature_Sensor \
              Hot_Water_Flow_Sensor Hot_Water_Differential_Pressure_Sensor", "SiteFittedBaseline"),
         ("Fuel_Input_Power", "oco:DerivedSignal", "Point Power", "<http://qudt.org/vocab/quantitykind/Power>", "",
             "Natural_Gas_Flow_Sensor", "FuelInputPower"),
@@ -368,11 +369,12 @@ fn shipped_classes_have_exact_direct_semantics() {
             "oco:Primary_Entering_Water_Temperature_Sensor oco:Secondary_Entering_Water_Temperature_Sensor \
              oco:Primary_Water_Flow_Sensor oco:Secondary_Water_Flow_Sensor Operating_Mode_Status Enable_Command \
              Valve_Position_Command Valve_Position_Sensor", "CleanHeatExchangerModel"),
-        ("Expected_Pump_Power", "oco:DerivedSignal", "Active Point Power Pump",
+        ("Expected_Pump_Power", "oco:DerivedSignal", "Electric Point Power Pump Real",
             "<http://qudt.org/vocab/quantitykind/ActivePower>", "",
-            "Motor_Speed_Sensor Water_Flow_Sensor Water_Differential_Pressure_Sensor Stages_Status", "SiteFittedBaseline"),
+            "Speed_Sensor Speed_Setpoint Water_Flow_Sensor Water_Differential_Pressure_Sensor \
+             Stages_Status Pump_On_Off_Status", "SiteFittedBaseline"),
         ("Condenser_Air_Temperature_Split_Baseline", "oco:DerivedSignal", "Air Condenser Differential Point Temperature",
-            DELTA_T, AIR, "Stages_Status Outside_Air_Temperature_Sensor", "SiteFittedBaseline"),
+            DELTA_T, AIR, "Stages_Status On_Off_Status Outside_Air_Temperature_Sensor", "SiteFittedBaseline"),
     ];
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declarations =
