@@ -94,20 +94,55 @@ fn path(g: &Graph, term: Term<'_>, depth: usize) -> Result<String, Error> {
 
 // Preserve RDF list order through first/rest. Ignore presentation metadata
 // only for shape keys; values retain their entire rooted description.
-fn signature(
+fn signature<'a>(
+    g: &'a Graph,
+    mut term: Term<'a>,
+    shape: bool,
+    budget: &mut usize,
+    depth: usize,
+) -> Result<String, Error> {
+    // Stream ordinary two-triple list cells in sorted predicate order. List
+    // length consumes the shared budget, not the nested-description depth.
+    let mut prefix = String::new();
+    let mut cells = 0;
+    while term.is_blank_node() {
+        if depth > 64 || *budget == 0 {
+            return Err(Error::Report("recursive or large blank node".into()));
+        }
+        *budget -= 1;
+        let id = node(term)?;
+        if g.triples_for_subject(id).take(3).count() != 2 {
+            break;
+        }
+        let (Some(first), Some(rest)) = (optional(g, id, RDF_FIRST)?, optional(g, id, RDF_REST)?)
+        else {
+            break;
+        };
+        let item = signature(g, first, shape, budget, depth + 1)?;
+        prefix.push_str(&format!("[{RDF_FIRST} {item}; {RDF_REST} "));
+        cells += 1;
+        term = rest;
+    }
+    let tail = if term.is_blank_node() {
+        properties_signature(g, term, shape, budget, depth)?
+    } else {
+        term.to_string()
+    };
+    if cells == 0 {
+        return Ok(tail);
+    }
+    prefix.push_str(&tail);
+    prefix.push_str(&"]".repeat(cells));
+    Ok(prefix)
+}
+
+fn properties_signature(
     g: &Graph,
     term: Term<'_>,
     shape: bool,
     budget: &mut usize,
     depth: usize,
 ) -> Result<String, Error> {
-    if !term.is_blank_node() {
-        return Ok(term.to_string());
-    }
-    if depth > 64 || *budget == 0 {
-        return Err(Error::Report("recursive or large blank node".into()));
-    }
-    *budget -= 1;
     let mut properties = Vec::new();
     for t in g.triples_for_subject(node(term)?) {
         let p = t.predicate;
@@ -227,6 +262,10 @@ fn source(
                 if p == SH_PROPERTY
                     && let Node::NamedNode(owner) = t.subject
                     && key == format!("{owner} {description}")
+                    && shapes
+                        .subjects_for_predicate_object(SH_PROPERTY, owner)
+                        .next()
+                        .is_none()
                     && ![owner.into(), node(t.object)?].into_iter().any(|subject| {
                         shapes.triples_for_subject(subject).any(|triple| {
                             triple
@@ -254,7 +293,8 @@ fn source(
         }
     }
     // A node shape used only through sh:node (e.g. VirtualMeterShape)
-    // cannot produce a top-level property result. With no explicit targets
+    // cannot produce a top-level property result. A named owner reached via
+    // sh:property can, so it blocks narrowing. With no explicit targets
     // require a unique implicit class target in the focus's type ancestry.
     if matches.len() > 1 && all_direct {
         matches = applicable;

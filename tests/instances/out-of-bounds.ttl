@@ -2,13 +2,40 @@
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix ref: <https://brickschema.org/schema/Brick/ref#> .
 @prefix bacnet: <http://data.ashrae.org/bacnet/> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<urn:test:east-array> brick:azimuth <urn:test:start> .
-<urn:test:west-array> brick:azimuth <urn:test:end> .
+<urn:test:east-array> a brick:PV_Array ; rec:includes <urn:test:east-panel> ; brick:azimuth <urn:test:start> .
+<urn:test:west-array> a brick:PV_Array ; rec:includes <urn:test:west-panel> ; brick:azimuth <urn:test:end> .
+<urn:test:east-panel> a brick:PV_Panel ; brick:azimuth <urn:test:start> .
+<urn:test:west-panel> a brick:PV_Panel ; brick:azimuth <urn:test:end> .
 <urn:test:start> brick:value -1 ; brick:hasUnit unit:DEG .
 <urn:test:end> brick:value 361 ; brick:hasUnit unit:DEG .
-<urn:test:probe> brick:resolution <urn:test:resolution> ;
+<urn:test:probe> a brick:Point ; brick:isPointOf <urn:test:east-panel> ;
+    brick:resolution <urn:test:resolution> ;
     ref:hasExternalReference <urn:test:reference> .
 <urn:test:resolution> brick:value 0 .
 <urn:test:reference> a ref:BACnetReference ;
     bacnet:object-identifier "analog-input,1" ; bacnet:object-name "" .
+
+<urn:test:decimal-east> a brick:PV_Panel ; brick:azimuth <urn:test:decimal-low> .
+<urn:test:decimal-west> a brick:PV_Panel ; brick:azimuth <urn:test:decimal-high> .
+<urn:test:double-panel> a brick:PV_Panel ; brick:azimuth <urn:test:double-high> .
+<urn:test:decimal-low> brick:value -0.1 ; brick:hasUnit unit:DEG .
+<urn:test:decimal-high> brick:value 360.1 ; brick:hasUnit unit:DEG .
+<urn:test:double-high> brick:value "360.5"^^xsd:double ; brick:hasUnit unit:DEG .
+<urn:test:compass-probe> a brick:Point ; brick:isPointOf <urn:test:east-panel> ;
+    brick:resolution <urn:test:compass> .
+<urn:test:compass> brick:value "north" .
+<urn:test:decimal-probe> a brick:Point ; brick:isPointOf <urn:test:decimal-east> ;
+    brick:resolution <urn:test:decimal-zero> .
+<urn:test:double-probe> a brick:Point ; brick:isPointOf <urn:test:double-panel> ;
+    brick:resolution <urn:test:double-zero> .
+<urn:test:decimal-zero> brick:value 0.0 .
+<urn:test:double-zero> brick:value "0.0"^^xsd:double .
+
+# Distinguish length violations from the independent string datatype check.
+<urn:test:empty-tagged> a ref:BACnetReference ; bacnet:object-name ""@en .
+<urn:test:tagged> a ref:BACnetReference ; bacnet:object-name "T"@en .
+<urn:test:iri> a ref:BACnetReference ; bacnet:object-name <urn:test:T> .
+<urn:test:blank> a ref:BACnetReference ; bacnet:object-name [ bacnet:description "T" ] .

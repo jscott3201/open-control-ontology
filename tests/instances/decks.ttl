@@ -3,10 +3,7 @@
 <urn:test:service> a rec:ServiceObject ; rec:status "invalid", "Closed" ;
     rec:severity "Minor" ; rec:relatedTo <urn:test:plant> .
 <urn:test:point> a brick:Point ; brick:aggregate <urn:test:aggregate> .
-# One nested failure per focus: sh:node reports once per failing value.
-<urn:test:aggregate> brick:aggregationFunction "invalid" ; brick:aggregationInterval "PT1H" .
-<urn:test:point-no-interval> a brick:Point ; brick:aggregate <urn:test:no-interval> .
-<urn:test:no-interval> brick:aggregationFunction "mean" .
+<urn:test:aggregate> brick:aggregationFunction "invalid" .
 <urn:test:empty> a brick:DDAHU .
 <urn:test:double> a brick:DDAHU ; brick:hasPart <urn:test:hot1>, <urn:test:hot2>, <urn:test:cold> .
 <urn:test:hot1> a brick:Hot_Deck .

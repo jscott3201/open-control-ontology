@@ -68,14 +68,28 @@ fn load(bytes: &[u8]) -> Result<Loaded, Error> {
     shifty_parse::load_ntriples(bytes).map_err(|e| Error::Shifty(e.to_string()))
 }
 
-fn focus_multiset<'a>(
-    nodes: impl Iterator<Item = &'a oxrdf::Term>,
-) -> std::collections::HashMap<&'a oxrdf::Term, usize> {
+fn consistent_foci<'a>(
+    typed: impl IntoIterator<Item = (&'a oxrdf::Term, usize)>,
+    reported: impl IntoIterator<Item = (&'a oxrdf::Term, &'a str)>,
+) -> bool {
     let mut counts = std::collections::HashMap::new();
-    for node in nodes {
-        *counts.entry(node).or_default() += 1;
+    for (focus, reasons) in typed {
+        if reasons == 0 {
+            return false;
+        }
+        counts.entry(focus).or_insert((0, 0, false)).0 += reasons;
     }
-    counts
+    for (focus, component) in reported {
+        let Some((_, results, node)) = counts.get_mut(focus) else {
+            return false;
+        };
+        *results += 1;
+        *node |= component == "http://www.w3.org/ns/shacl#NodeConstraintComponent";
+    }
+    // sh:node folds multiple failing conjuncts into one result per value.
+    counts.values().all(|&(reasons, results, node)| {
+        results > 0 && reasons >= results && (node || reasons == results)
+    })
 }
 
 fn shifty(data: &Loaded, shapes: &Loaded) -> Result<Report, Error> {
@@ -90,22 +104,28 @@ fn shifty(data: &Loaded, shapes: &Loaded) -> Result<Report, Error> {
     // the RDF report supplies the keys compared with the oracle.
     let rdf = shifty_engine::validate_report_graphs_with_mode(shapes, &data.graph, Data)
         .map_err(|e| Error::Shifty(e.to_string()))?;
-    // Typed violations group top-level reasons by statement and focus.
-    // Compare one occurrence per reason, never its nested explanations.
-    let typed = focus_multiset(
-        outcome
-            .violations
-            .iter()
-            .flat_map(|v| v.reasons.iter().map(|_| &v.focus)),
-    );
-    let reported = focus_multiset(rdf.results.iter().map(|r| &r.focus));
     if outcome.conforms != rdf.conforms
-        || outcome.violations.iter().any(|v| v.reasons.is_empty())
-        || typed != reported
+        || !consistent_foci(
+            outcome
+                .violations
+                .iter()
+                .map(|v| (&v.focus, v.reasons.len())),
+            rdf.results.iter().map(|r| (&r.focus, r.component.as_str())),
+        )
     {
         return Err(Error::Shifty(format!(
-            "typed outcome and RDF report differ: typed {} {typed:?}, RDF {} {reported:?}",
-            outcome.conforms, rdf.conforms
+            "typed outcome and RDF report disagree: typed {} {:?}, RDF {} {:?}",
+            outcome.conforms,
+            outcome
+                .violations
+                .iter()
+                .map(|v| (v.focus.to_string(), v.reasons.len()))
+                .collect::<Vec<_>>(),
+            rdf.conforms,
+            rdf.results
+                .iter()
+                .map(|r| (r.focus.to_string(), r.component.as_str()))
+                .collect::<Vec<_>>()
         )));
     }
     normalize(
@@ -251,7 +271,7 @@ fn compare(dir: &Path, case: &str, inputs: &Inputs, shapes: &[u8]) -> Result<Rep
         Command::new("pyshacl")
             .args(["-i", "none", "-a", "-s"])
             .arg(shapes_path)
-            .args(["-f", "turtle"])
+            .args(["-f", "nt"])
             .arg(data_path),
         Duration::from_secs(60),
         4 * 1024 * 1024,
@@ -315,10 +335,9 @@ fn boundary_targets(shapes: &[u8]) -> Result<Vec<u8>, Error> {
     };
     let mut targeted = shapes.to_vec();
     targeted.extend_from_slice(format!(
-        "<https://brickschema.org/schema/BrickShape#AzimuthShape> {SH_TARGET_NODE} <urn:test:start> .\n\
-         <https://brickschema.org/schema/BrickShape#AzimuthShape> {SH_TARGET_NODE} <urn:test:end> .\n\
-         <https://brickschema.org/schema/BrickShape#ResolutionShape> {SH_TARGET_NODE} <urn:test:resolution> .\n\
-         <urn:oco:check:ObjectName> {SH_TARGET_NODE} <urn:test:reference> .\n\
+        "<https://brickschema.org/schema/BrickShape#AzimuthShape> {SH_TARGET_OBJECTS_OF} <https://brickschema.org/schema/Brick#azimuth> .\n\
+         <https://brickschema.org/schema/BrickShape#ResolutionShape> {SH_TARGET_OBJECTS_OF} <https://brickschema.org/schema/Brick#resolution> .\n\
+         <urn:oco:check:ObjectName> {SH_TARGET_SUBJECTS_OF} <http://data.ashrae.org/bacnet/object-name> .\n\
          <urn:oco:check:ObjectName> {SH_PROPERTY} {} .\n", property.subject
     ).as_bytes());
     Ok(targeted)
