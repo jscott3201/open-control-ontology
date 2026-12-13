@@ -1,4 +1,4 @@
-//! Index only verified Brick triples; traverse named superclasses iteratively.
+//! Index verified Brick and QUDT terms; traverse named superclasses iteratively.
 
 use super::*;
 use oxrdf::Triple;
@@ -13,6 +13,8 @@ pub(crate) struct Brick {
     aliases: Names,
     retired: Names,
     pub(super) tags: Names,
+    pub(super) substances: Names,
+    pub(super) quantities: Names,
     parents: Edges,
     disjoint: Vec<Names>,
     disjoint_sets: Names,
@@ -22,6 +24,15 @@ pub(crate) struct Brick {
 }
 
 impl Brick {
+    pub(crate) fn index_quantity(&mut self, t: Triple) {
+        if t.predicate.as_str() == TYPE
+            && named(&t.object) == Some("http://qudt.org/schema/qudt/QuantityKind")
+            && let NamedOrBlankNode::NamedNode(subject) = t.subject
+        {
+            self.quantities.insert(subject.as_str().into());
+        }
+    }
+
     pub(crate) fn index(&mut self, t: Triple) {
         let p = t.predicate.as_str();
         let s = match &t.subject {
@@ -48,6 +59,8 @@ impl Brick {
                 self.classes.insert(s.into());
             } else if o == Some(iri!(brick, "Tag")) {
                 self.tags.insert(s.into());
+            } else if o == Some(iri!(brick, "Substance")) {
+                self.substances.insert(s.into());
             }
         } else if p == iri!(brick, "aliasOf") {
             self.aliases.insert(s.into());

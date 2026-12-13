@@ -55,6 +55,8 @@ puts it in `oxrdfcanon`.
 Parse the extension separately without a base; reject `@base`,
 `BASE`, relative IRIs and blank nodes. Beyond the header and reviewed subclass
 edges, allow only class, property and individual declarations and named shapes.
+[PR #18 ruling 5](https://github.com/jscott3201/open-control-ontology/pull/18#issuecomment-7663376205) allows class-only
+`brick:hasQuantity` and `brick:hasSubstance` IRIs typed in the pins as `qudt:QuantityKind` and `brick:Substance`, respectively.
 No list constraints (`sh:or`, `sh:in`, `sh:languageIn`, list paths) or per-class
 `sh:rule`. Label and language meta-shapes live in `checks/classes.ttl`;
 that file, fixtures and upstream graphs are outside the ban and the digest.
@@ -180,7 +182,8 @@ results, including multiplicity, focus, optional canonical path, component,
 source shape, severity and optional value. Resolve Shifty blank IDs in its
 loaded shapes graph. For pySHACL match the copied description back to that
 graph. Key anonymous shapes by named `sh:property`/`sh:node` owners, path
-and sorted constraint signature, including nested shapes. Ambiguous
+and sorted constraint signature, including nested shapes. For identical direct
+implicit class constraints, require a unique owner in the named focus node's type ancestry. Ambiguous
 matches fail closed. Never compare blank labels across validators.
 
 Only after every class has a positive fixture and all the above comparisons

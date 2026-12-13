@@ -6,6 +6,59 @@
 <https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Bottom Half Average"@en .
 <https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/2004/02/skos/core#definition> "Averages the lower half of the numerically sorted eligible values. At least two eligible members are required. For odd counts the manifest specifies a single split policy shared with Top Half Average."@en .
+<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Bypass Status"@en .
+<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Status> .
+<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether the motor is running on the bypass circuit instead of the variable frequency drive output."@en .
+<https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Bypass> .
+<https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Motor> .
+<https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
+<https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#VFD> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Chiller Load Sensor"@en .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Sensor> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the chiller controller's current load as a percentage of chiller capacity."@en .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Capacity> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Chiller> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Load> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Compressor Discharge Refrigerant Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports refrigerant temperature in the discharge line at the compressor outlet."@en .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Compressor> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Discharge> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Condenser Leaving Air Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the temperature of air discharged from the condenser coil."@en .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Condenser> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Leaving> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Defrost Status"@en .
+<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Status> .
+<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether the unit is running a defrost cycle to remove frost from a coil."@en .
+<https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Cycle> .
+<https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Frost> .
+<https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Demand Override Status"@en .
@@ -32,10 +85,40 @@
 <https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#SoftwareSignal> .
 <https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2004/02/skos/core#definition> "A software signal calculated by applying a specified function to one or more input values."@en .
 <https://w3id.org/open-control/brick#DerivedSignal> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Firing Rate Sensor"@en .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Sensor> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the boiler's current firing rate as a percentage of its maximum firing rate."@en .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Boiler> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ratio> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/2000/01/rdf-schema#label> "Fraction Above Threshold"@en .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/2004/02/skos/core#definition> "Returns the fraction of eligible members whose values are strictly greater than the threshold specified by the manifest in the members' unit. The result is dimensionless, from 0 to 1. An empty eligible set yields no value."@en .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Frost Protection Status"@en .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Status> .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether the recovery device's frost protection sequence is active."@en .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Frost> .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Protect> .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Liquid Line Refrigerant Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports refrigerant temperature in the liquid line between the condenser and the expansion device."@en .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Liquid> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/2000/01/rdf-schema#label> "Maximum Value"@en .
@@ -44,6 +127,77 @@
 <https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/2000/01/rdf-schema#label> "Median Excluding Subject"@en .
 <https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/2004/02/skos/core#definition> "Excludes the subject by identity, retaining peers tied with it. Returns the middle eligible peer value in sorted order, the arithmetic mean of the two middle values for an even count, or no value if no eligible peers remain."@en .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Primary Entering Water Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entering_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports water temperature at the primary-side inlet of the heat exchanger."@en .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Entering> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Primary Leaving Water Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Leaving_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports water temperature at the primary-side outlet of the heat exchanger."@en .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Leaving> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Primary Water Flow Sensor"@en .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the nonnegative volume flow rate of water through the primary branch of one heat exchanger, excluding parallel branches."@en .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Flow> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Recovery Leaving Outside Air Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports outside air temperature just after energy recovery and before any downstream conditioning coil."@en .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Leaving> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Outside> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Recovery> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Recovery_Leaving_Outside_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Reheat Coil Entering Air Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports air temperature immediately upstream of the reheat coil."@en .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Coil> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Entering> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Reheat> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Reheat Coil Leaving Air Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports air temperature at the reheat coil outlet before any downstream mixing."@en .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Coil> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Leaving> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Reheat> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Reheat_Coil_Leaving_Air_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/2000/01/rdf-schema#label> "Satisfied Fraction"@en .
@@ -52,12 +206,58 @@
 <https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/2000/01/rdf-schema#label> "Saturation Temperature from Pressure"@en .
 <https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/2004/02/skos/core#definition> "Returns the saturation temperature at the input pressure. The manifest identifies the fluid and specifies absolute pressure or gauge pressure with a declared barometric pressure. For zeotropic blends it also selects the bubble point or dew point."@en .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Secondary Entering Water Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entering_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports water temperature at the secondary-side inlet of the heat exchanger."@en .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Entering> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Secondary Leaving Water Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Leaving_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports water temperature at the secondary-side outlet of the heat exchanger."@en .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Leaving> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Secondary Water Flow Sensor"@en .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the nonnegative volume flow rate of water through the secondary branch of one heat exchanger, excluding parallel branches."@en .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Flow> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2000/01/rdf-schema#label> "Software Signal"@en .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Point> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2004/02/skos/core#definition> "A point whose value is supplied by software rather than directly measured by a physical sensor or field I/O point."@en .
 <https://w3id.org/open-control/brick#SoftwareSignal> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Suction Refrigerant Temperature Sensor"@en .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports refrigerant temperature in the suction line at the compressor inlet."@en .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Suction> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Top Half Average"@en .

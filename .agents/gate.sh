@@ -39,6 +39,7 @@ check_vendor_set
 git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
   tests/declarations/{derived,metadata,invalid}.ttl \
   tests/instances/signals.ttl tests/expected/{derived,signals}.json \
+  tests/instances/{measured,wrong-observation}.ttl tests/expected/{measured,wrong-observation}.json \
   tests/instances/demand-override{,-multiple-values}.ttl \
   tests/expected/demand-override{,-multiple-values}.json \
   tests/instances/{valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.ttl \

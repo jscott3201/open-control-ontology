@@ -1,6 +1,7 @@
 @prefix oco: <https://w3id.org/open-control/brick#> .
 @prefix brick: <https://brickschema.org/schema/Brick#> .
 @prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -21,6 +22,123 @@ oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
     rdfs:label "Demand Override Status"@en ;
     skos:definition "Indicates whether a demand-driven override or interlock is keeping equipment or a control loop in an overridden operating state."@en ;
     brick:hasAssociatedTag tag:Demand, tag:Overridden, tag:Point, tag:Status .
+
+oco:Bypass_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Status ;
+    rdfs:label "Bypass Status"@en ;
+    skos:definition "Indicates whether the motor is running on the bypass circuit instead of the variable frequency drive output."@en ;
+    brick:hasAssociatedTag tag:Bypass, tag:Motor, tag:Point, tag:Status, tag:VFD .
+
+# Both percent sensors declare the ratio explicitly: Sensor supplies no quantity,
+# and Brick 1.5.0's quantity check misses these points (BrickSchema/Brick#836).
+oco:Chiller_Load_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    rdfs:subClassOf brick:Sensor ;
+    rdfs:label "Chiller Load Sensor"@en ;
+    skos:definition "Reports the chiller controller's current load as a percentage of chiller capacity."@en ;
+    brick:hasAssociatedTag tag:Capacity, tag:Chiller, tag:Load, tag:Point, tag:Sensor .
+
+oco:Compressor_Discharge_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasSubstance brick:Refrigerant ;
+    rdfs:subClassOf brick:Temperature_Sensor ;
+    rdfs:label "Compressor Discharge Refrigerant Temperature Sensor"@en ;
+    skos:definition "Reports refrigerant temperature in the discharge line at the compressor outlet."@en ;
+    brick:hasAssociatedTag tag:Compressor, tag:Discharge, tag:Point, tag:Refrigerant, tag:Sensor, tag:Temperature .
+
+oco:Defrost_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Status ;
+    rdfs:label "Defrost Status"@en ;
+    skos:definition "Indicates whether the unit is running a defrost cycle to remove frost from a coil."@en ;
+    brick:hasAssociatedTag tag:Cycle, tag:Frost, tag:Point, tag:Status .
+
+oco:Firing_Rate_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    rdfs:subClassOf brick:Sensor ;
+    rdfs:label "Firing Rate Sensor"@en ;
+    skos:definition "Reports the boiler's current firing rate as a percentage of its maximum firing rate."@en ;
+    brick:hasAssociatedTag tag:Boiler, tag:Point, tag:Ratio, tag:Sensor .
+
+oco:Frost_Protection_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Status ;
+    rdfs:label "Frost Protection Status"@en ;
+    skos:definition "Indicates whether the recovery device's frost protection sequence is active."@en ;
+    brick:hasAssociatedTag tag:Frost, tag:Point, tag:Protect, tag:Status .
+
+oco:Liquid_Line_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasSubstance brick:Refrigerant ;
+    rdfs:subClassOf brick:Temperature_Sensor ;
+    rdfs:label "Liquid Line Refrigerant Temperature Sensor"@en ;
+    skos:definition "Reports refrigerant temperature in the liquid line between the condenser and the expansion device."@en ;
+    brick:hasAssociatedTag tag:Liquid, tag:Point, tag:Refrigerant, tag:Sensor, tag:Temperature .
+
+oco:Suction_Refrigerant_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    brick:hasSubstance brick:Refrigerant ;
+    rdfs:subClassOf brick:Temperature_Sensor ;
+    rdfs:label "Suction Refrigerant Temperature Sensor"@en ;
+    skos:definition "Reports refrigerant temperature in the suction line at the compressor inlet."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Refrigerant, tag:Sensor, tag:Suction, tag:Temperature .
+
+oco:Reheat_Coil_Entering_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Reheat Coil Entering Air Temperature Sensor"@en ;
+    skos:definition "Reports air temperature immediately upstream of the reheat coil."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Coil, tag:Entering, tag:Point, tag:Reheat, tag:Sensor, tag:Temperature .
+
+oco:Reheat_Coil_Leaving_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Reheat Coil Leaving Air Temperature Sensor"@en ;
+    skos:definition "Reports air temperature at the reheat coil outlet before any downstream mixing."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Coil, tag:Leaving, tag:Point, tag:Reheat, tag:Sensor, tag:Temperature .
+
+oco:Recovery_Leaving_Outside_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Recovery Leaving Outside Air Temperature Sensor"@en ;
+    skos:definition "Reports outside air temperature just after energy recovery and before any downstream conditioning coil."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Leaving, tag:Outside, tag:Point, tag:Recovery, tag:Sensor, tag:Temperature .
+
+oco:Condenser_Leaving_Air_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Air_Temperature_Sensor ;
+    rdfs:label "Condenser Leaving Air Temperature Sensor"@en ;
+    skos:definition "Reports the temperature of air discharged from the condenser coil."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Condenser, tag:Leaving, tag:Point, tag:Sensor, tag:Temperature .
+
+oco:Primary_Entering_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entering_Water_Temperature_Sensor ;
+    rdfs:label "Primary Entering Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the primary-side inlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Entering, tag:Exchanger, tag:Heat, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+# Both outlets avoid Brick 1.5.0's Heat_Exchanger_Leaving_Water_Temperature_Sensor:
+# its Ice and Tank tags would propagate to ordinary heat exchangers (BrickSchema/Brick#835).
+oco:Primary_Leaving_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Leaving_Water_Temperature_Sensor ;
+    rdfs:label "Primary Leaving Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the primary-side outlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Leaving, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+oco:Primary_Water_Flow_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Water_Flow_Sensor ;
+    rdfs:label "Primary Water Flow Sensor"@en ;
+    skos:definition "Reports the nonnegative volume flow rate of water through the primary branch of one heat exchanger, excluding parallel branches."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Flow, tag:Heat, tag:Point, tag:Sensor, tag:Water .
+
+oco:Secondary_Entering_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entering_Water_Temperature_Sensor ;
+    rdfs:label "Secondary Entering Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the secondary-side inlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Entering, tag:Exchanger, tag:Heat, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+oco:Secondary_Leaving_Water_Temperature_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Leaving_Water_Temperature_Sensor ;
+    rdfs:label "Secondary Leaving Water Temperature Sensor"@en ;
+    skos:definition "Reports water temperature at the secondary-side outlet of the heat exchanger."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Heat, tag:Leaving, tag:Point, tag:Sensor, tag:Temperature, tag:Water .
+
+oco:Secondary_Water_Flow_Sensor a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Water_Flow_Sensor ;
+    rdfs:label "Secondary Water Flow Sensor"@en ;
+    skos:definition "Reports the nonnegative volume flow rate of water through the secondary branch of one heat exchanger, excluding parallel branches."@en ;
+    brick:hasAssociatedTag tag:Exchanger, tag:Flow, tag:Heat, tag:Point, tag:Sensor, tag:Water .
 
 oco:SoftwareSignal a owl:Class, sh:NodeShape ;
     rdfs:subClassOf brick:Point ;

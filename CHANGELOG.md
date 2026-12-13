@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Add eight measured and ten flow-position classes, validate class quantities
+  and substances against pinned terms, and require positive fixtures for
+  every class, slice 2 of 5 (GitHub #11).
 - Add software signal classes, derivation links and eight generic functions
   with Rust-checked class links, a registry tag exemption and positive
   instance coverage, slice 1 of 5 (GitHub #11).

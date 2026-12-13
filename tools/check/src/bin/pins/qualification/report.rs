@@ -178,6 +178,8 @@ pub(super) enum Origin {
 fn source(
     report: &Graph,
     shapes: &Graph,
+    data: &Graph,
+    focus: Term<'_>,
     term: Term<'_>,
     origin: &Origin,
 ) -> Result<String, Error> {
@@ -195,6 +197,7 @@ fn source(
     // whole description, never by the reported path alone.
     let description = signature(report, term, true, &mut 4096, 0)?;
     let mut matches = BTreeSet::new();
+    let mut implicit_classes = BTreeSet::new();
     let reported_path = optional(report, node(term)?, SH_PATH)?
         .map(|t| path(report, t, 0))
         .transpose()?;
@@ -209,9 +212,37 @@ fn source(
             if candidate == reported_path
                 && signature(shapes, t.object, true, &mut 4096, 0)? == description
             {
-                matches.insert(owned(shapes, t.object, &description)?);
+                let key = owned(shapes, t.object, &description)?;
+                if p == SH_PROPERTY
+                    && let Node::NamedNode(owner) = t.subject
+                    && key == format!("{owner} {description}")
+                    && shapes
+                        .objects_for_subject_predicate(owner, RDF_TYPE)
+                        .any(|ty| ty == Term::NamedNode(OWL_CLASS))
+                    && !shapes.triples_for_subject(owner).any(|triple| {
+                        triple
+                            .predicate
+                            .as_str()
+                            .starts_with("http://www.w3.org/ns/shacl#target")
+                    })
+                {
+                    implicit_classes.insert(owner.as_str());
+                }
+                matches.insert(key);
             }
         }
+    }
+    // Brick's Temperature_Sensor and Dewpoint_Sensor copy the same constraint.
+    // Narrow only direct implicit class targets, never report-local blank IDs.
+    if matches.len() > 1
+        && implicit_classes.len() == matches.len()
+        && let Term::NamedNode(point) = focus
+    {
+        let types = super::instance_types(data, point.into());
+        matches = implicit_classes
+            .intersection(&types)
+            .map(|owner| format!("<{owner}> {description}"))
+            .collect();
     }
     if matches.len() != 1 {
         return Err(Error::Report(format!(
@@ -261,13 +292,21 @@ pub(super) fn normalize(
             Term::NamedNode(n) => Ok(n.as_str().to_owned()),
             _ => Err(Error::Report(p.to_string())),
         };
+        let focus = one(g, id, SH_FOCUS_NODE)?;
         results.push(Key {
-            focus: signature(values, one(g, id, SH_FOCUS_NODE)?, false, &mut 4096, 0)?,
+            focus: signature(values, focus, false, &mut 4096, 0)?,
             path: optional(g, id, SH_RESULT_PATH)?
                 .map(|v| path(paths, v, 0))
                 .transpose()?,
             component: iri(SH_SOURCE_CONSTRAINT_COMPONENT)?,
-            shape: source(g, shapes, one(g, id, SH_SOURCE_SHAPE)?, &origin)?,
+            shape: source(
+                g,
+                shapes,
+                data,
+                focus,
+                one(g, id, SH_SOURCE_SHAPE)?,
+                &origin,
+            )?,
             severity: iri(SH_RESULT_SEVERITY)?,
             value: optional(g, id, SH_VALUE)?
                 .map(|v| signature(values, v, false, &mut 4096, 0))
