@@ -48,6 +48,10 @@
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
+<https://w3id.org/open-control/brick#CleanHeatExchangerModel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#CleanHeatExchangerModel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#CleanHeatExchangerModel> <http://www.w3.org/2000/01/rdf-schema#label> "Clean Heat Exchanger Model"@en .
+<https://w3id.org/open-control/brick#CleanHeatExchangerModel> <http://www.w3.org/2004/02/skos/core#definition> "Predicts clean effectiveness from the flow capacity ratio, inlet temperatures, direction and control state using a frozen site fit or a site-validated design curve. Exclude the interval being scored from fitting and never substitute actual effectiveness. An unready, stale or out-of-domain model or invalid required inputs yield no value."@en .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Compressor Discharge Refrigerant Temperature Sensor"@en .
@@ -60,6 +64,21 @@
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <http://www.w3.org/2000/01/rdf-schema#label> "Condenser Air Temperature Split Baseline"@en .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <http://www.w3.org/2004/02/skos/core#definition> "The strictly positive difference expected between air leaving a clean condenser and outdoor air at the current compressor stage and outdoor temperature."@en .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Condenser> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Differential> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/TemperatureDifference> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Air> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SiteFittedBaseline> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Condenser_Air_Temperature_Split_Baseline> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Stages_Status> .
 <https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Condenser Leaving Air Temperature Sensor"@en .
@@ -84,6 +103,20 @@
 <https://w3id.org/open-control/brick#Condensing_Refrigerant_Saturation_Temperature> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#Condensing_Refrigerant_Saturation_Temperature> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> .
 <https://w3id.org/open-control/brick#Condensing_Refrigerant_Saturation_Temperature> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Pressure_Sensor> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <http://www.w3.org/2000/01/rdf-schema#label> "Cooling Coil Valve Command Baseline"@en .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <http://www.w3.org/2004/02/skos/core#definition> "The valve opening command expected for this cooling coil in clean condition at the current outdoor air temperature and supply air temperature setpoint."@en .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Coil> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Cooling> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Position> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Valve> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SiteFittedBaseline> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Cooling_Coil_Valve_Command_Baseline> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Supply_Air_Temperature_Setpoint> .
 <https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Defrost Status"@en .
@@ -158,6 +191,102 @@
 <https://w3id.org/open-control/brick#Evaporating_Refrigerant_Saturation_Temperature> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#EvaporatingSaturationTemperature> .
 <https://w3id.org/open-control/brick#Evaporating_Refrigerant_Saturation_Temperature> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Pressure_Sensor> .
 <https://w3id.org/open-control/brick#Evaporating_Refrigerant_Saturation_Temperature> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Temperature_Sensor> .
+<https://w3id.org/open-control/brick#ExpectedOperatingMode> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#ExpectedOperatingMode> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#ExpectedOperatingMode> <http://www.w3.org/2000/01/rdf-schema#label> "Expected Operating Mode"@en .
+<https://w3id.org/open-control/brick#ExpectedOperatingMode> <http://www.w3.org/2004/02/skos/core#definition> "Determines the mode prescribed by the commissioned sequence from outdoor temperature, zone demand and occupancy schedule, independently of the actuator commands being checked. Zone demand may be supplied by software or derived from zone temperatures and setpoints. Missing evidence or a mode outside the manifest's encoding yields no value."@en .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <http://www.w3.org/2000/01/rdf-schema#label> "Expected Fan Air Flow"@en .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <http://www.w3.org/2004/02/skos/core#definition> "The volume flow rate a terminal fan in good condition would deliver through the measured fan path at the current fan setting, pressure, damper configuration and operating state."@en .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Fan> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Flow> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/VolumeFlowRate> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Air> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SiteFittedBaseline> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Air_Differential_Pressure_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Air_Static_Pressure_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Damper_Position_Command> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Damper_Position_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Fan_On_Off_Status> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Fan_Speed_Command> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Speed_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Fan_Air_Flow> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Start_Stop_Command> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <http://www.w3.org/2000/01/rdf-schema#label> "Expected Heat Exchanger Effectiveness"@en .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <http://www.w3.org/2004/02/skos/core#definition> "The fraction of maximum possible heat transfer that this exchanger would achieve in clean condition at the current inlet conditions, flows and control state."@en .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ratio> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#CleanHeatExchangerModel> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Enable_Command> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Operating_Mode_Status> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Valve_Position_Command> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Valve_Position_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <http://www.w3.org/2000/01/rdf-schema#label> "Expected Operating Mode"@en .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <http://www.w3.org/2004/02/skos/core#definition> "The operating mode an air handler should adopt under present conditions according to its commissioned sequence, regardless of the mode the controller reports."@en .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Mode> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Operating> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#ExpectedOperatingMode> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Cooling_Zone_Air_Temperature_Setpoint> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Heating_Zone_Air_Temperature_Setpoint> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Occupancy_Command> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Outside_Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Target_Zone_Air_Temperature_Setpoint> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Operating_Mode> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#SoftwareSignal> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <http://www.w3.org/2000/01/rdf-schema#label> "Expected Pump Power"@en .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <http://www.w3.org/2004/02/skos/core#definition> "The active electrical input power expected for a pump in good condition at its current operating point, covering the same motor and drive assembly and averaging interval as the measured power."@en .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Active> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Power> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Pump> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/ActivePower> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SiteFittedBaseline> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Motor_Speed_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Stages_Status> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Water_Differential_Pressure_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Pump_Power> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <http://www.w3.org/2000/01/rdf-schema#label> "Expected Reheat Coil Air Temperature Rise"@en .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <http://www.w3.org/2004/02/skos/core#definition> "The positive increase in air temperature expected across a hydronic reheat coil in good condition for the current coil airflow, entering air temperature, valve state and hot water supply conditions."@en .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Coil> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Differential> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Reheat> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/TemperatureDifference> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Air> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#SiteFittedBaseline> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Air_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Hot_Water_Differential_Pressure_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Hot_Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Leaving_Hot_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Supply_Hot_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Valve_Position_Command> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Valve_Position_Sensor> .
+<https://w3id.org/open-control/brick#Expected_Reheat_Coil_Air_Temperature_Rise> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Reheat_Coil_Entering_Air_Temperature_Sensor> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Firing Rate Sensor"@en .
@@ -181,6 +310,59 @@
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Protect> .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
+<https://w3id.org/open-control/brick#FuelInputPower> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FuelInputPower> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#FuelInputPower> <http://www.w3.org/2000/01/rdf-schema#label> "Fuel Input Power"@en .
+<https://w3id.org/open-control/brick#FuelInputPower> <http://www.w3.org/2004/02/skos/core#definition> "Multiplies fuel flow by the declared higher or lower heating value on a matching mass or volume basis and at compatible reference conditions. Use the same convention as the efficiency baseline. Incompatible or missing inputs yield no value; valid zero flow yields zero power."@en .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <http://www.w3.org/2000/01/rdf-schema#label> "Fuel Input Power"@en .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <http://www.w3.org/2004/02/skos/core#definition> "The chemical input power of the fuel burned by a boiler, derived from fuel flow and a declared heating value. The manifest identifies the fuel and specifies higher (HHV) or lower (LHV) heating value. Natural gas is the only fuel with a named flow sensor class in Brick 1.5.0."@en .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Power> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/Power> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#FuelInputPower> .
+<https://w3id.org/open-control/brick#Fuel_Input_Power> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Natural_Gas_Flow_Sensor> .
+<https://w3id.org/open-control/brick#HeatExchangerEffectiveness> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#HeatExchangerEffectiveness> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#HeatExchangerEffectiveness> <http://www.w3.org/2000/01/rdf-schema#label> "Heat Exchanger Effectiveness"@en .
+<https://w3id.org/open-control/brick#HeatExchangerEffectiveness> <http://www.w3.org/2004/02/skos/core#definition> "Divides the magnitude of reconciled heat transfer rate by the smaller fluid heat capacity rate times the absolute inlet temperature difference. Require aligned temperatures and flows from both sides, configured fluid properties, positive finite capacity rates and sufficient inlet separation. Failed checks or side heat rates that disagree beyond commissioned uncertainty yield no value."@en .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <http://www.w3.org/2000/01/rdf-schema#label> "Heat Exchanger Effectiveness"@en .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <http://www.w3.org/2004/02/skos/core#definition> "The fraction of the maximum possible heat transfer achieved by a heat exchanger at the measured flow rates and inlet temperatures, independent of transfer direction."@en .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ratio> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#HeatExchangerEffectiveness> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Primary_Leaving_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Secondary_Entering_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Secondary_Leaving_Water_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#Heat_Exchanger_Effectiveness> <https://w3id.org/open-control/brick#inputClass> <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <http://www.w3.org/2000/01/rdf-schema#label> "Hot Water Plant Load Fraction"@en .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <http://www.w3.org/2004/02/skos/core#definition> "The share of the eligible boiler fleet's commissioned heating capacity currently delivered as useful heat by the hot water plant, independent of how many stages are firing."@en .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Hot> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Load> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Plant> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ratio> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#PlantLoadFraction> .
+<https://w3id.org/open-control/brick#Hot_Water_Plant_Load_Fraction> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Thermal_Power_Sensor> .
+<https://w3id.org/open-control/brick#IndependentAirFlowReference> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#IndependentAirFlowReference> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#IndependentAirFlowReference> <http://www.w3.org/2000/01/rdf-schema#label> "Independent Air Flow Reference"@en .
+<https://w3id.org/open-control/brick#IndependentAirFlowReference> <http://www.w3.org/2004/02/skos/core#definition> "Estimates flow at the same inlet from a certified redundant measurement, a calibrated damper and pressure model or a validated upstream branch balance. Neither the tested reading nor any transformation of it may contribute. Unverified stream identity, inadequate accuracy, stale or misaligned inputs or operation outside the validated domain yield no value."@en .
 <https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Liquid Line Refrigerant Temperature Sensor"@en .
@@ -268,6 +450,27 @@
 <https://w3id.org/open-control/brick#Median_Neighbor_Zone_Air_Temperature> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Zone_Air> .
 <https://w3id.org/open-control/brick#Median_Neighbor_Zone_Air_Temperature> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#MedianExcludingSubject> .
 <https://w3id.org/open-control/brick#Median_Neighbor_Zone_Air_Temperature> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Zone_Air_Temperature_Sensor> .
+<https://w3id.org/open-control/brick#PlantLoadFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#PlantLoadFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#PlantLoadFraction> <http://www.w3.org/2000/01/rdf-schema#label> "Plant Load Fraction"@en .
+<https://w3id.org/open-control/brick#PlantLoadFraction> <http://www.w3.org/2004/02/skos/core#definition> "Divides useful heating power by the commissioned capacity of the eligible fleet. Missing load or a nonpositive or invalid capacity yields no value. Restart evaluation if membership or capacity changes during the window. Do not clamp a result outside zero to one."@en .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <http://www.w3.org/2000/01/rdf-schema#label> "Primary Air Flow Reference"@en .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <http://www.w3.org/2004/02/skos/core#definition> "An independent estimate of the volume flow rate entering a terminal through its primary air inlet, for comparison with the inlet measurement."@en .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Air> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Flow> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Supply> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/VolumeFlowRate> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Supply_Air> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://w3id.org/open-control/brick#derivationFunction> <https://w3id.org/open-control/brick#IndependentAirFlowReference> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Air_Differential_Pressure_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Air_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Damper_Position_Command> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Damper_Position_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Air_Flow_Reference> <https://w3id.org/open-control/brick#inputClass> <https://brickschema.org/schema/Brick#Supply_Air_Flow_Sensor> .
 <https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Primary_Entering_Water_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Primary Entering Water Temperature Sensor"@en .
@@ -406,6 +609,10 @@
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Water> .
+<https://w3id.org/open-control/brick#SiteFittedBaseline> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#SiteFittedBaseline> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#SiteFittedBaseline> <http://www.w3.org/2000/01/rdf-schema#label> "Site Fitted Baseline"@en .
+<https://w3id.org/open-control/brick#SiteFittedBaseline> <http://www.w3.org/2004/02/skos/core#definition> "Estimates normal performance at current conditions using a site model fitted on known-good operation outside the interval being evaluated. The manifest records the features, fit window, coefficients, version and validated domain. An unready or stale model, invalid required inputs or conditions outside that domain yield no value."@en .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2000/01/rdf-schema#label> "Software Signal"@en .

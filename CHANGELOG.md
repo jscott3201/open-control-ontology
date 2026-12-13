@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Complete the library class plan with 11 fitted and modelled signals and
+  seven derivation functions, slice 5 of 5 (GitHub #11).
 - Add 11 population aggregates and two refrigerant saturation classes,
   register the evaporating pressure-or-proxy calculation and distinguish
   missing firing evidence from zero active stages, slice 4 of 5 (GitHub #11).
