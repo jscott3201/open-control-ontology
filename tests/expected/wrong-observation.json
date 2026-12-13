@@ -2,6 +2,14 @@
   "conforms": false,
   "results": [
     {
+      "focus": "<urn:test:inlet>",
+      "path": "<https://brickschema.org/schema/Brick#lastKnownValue>",
+      "component": "http://www.w3.org/ns/shacl#ClassConstraintComponent",
+      "shape": "<https://brickschema.org/schema/Brick#Temperature_Sensor> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#class> <https://w3id.org/rec#TemperatureObservation>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI>; <http://www.w3.org/ns/shacl#path> <https://brickschema.org/schema/Brick#lastKnownValue>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:switch>"
+    },
+    {
       "focus": "<urn:test:meter>",
       "path": "<https://brickschema.org/schema/Brick#lastKnownValue>",
       "component": "http://www.w3.org/ns/shacl#ClassConstraintComponent",

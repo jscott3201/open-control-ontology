@@ -1,5 +1,8 @@
 @prefix oco: <https://w3id.org/open-control/brick#> .
 @prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <urn:test:drive> a brick:Variable_Frequency_Drive .
 <urn:test:chiller> a brick:Chiller .
@@ -11,8 +14,20 @@
 <urn:test:hx> a brick:Heat_Exchanger .
 
 <urn:test:vfd_bypass_status> a oco:Bypass_Status ; brick:isPointOf <urn:test:drive> .
-<urn:test:chiller_load> a oco:Chiller_Load_Sensor ; brick:isPointOf <urn:test:chiller> .
-<urn:test:comp_discharge_temp> a oco:Compressor_Discharge_Refrigerant_Temperature_Sensor ; brick:isPointOf <urn:test:pump> .
+<urn:test:chiller_load> a oco:Chiller_Load_Sensor ; brick:isPointOf <urn:test:chiller> ;
+    brick:hasUnit unit:PERCENT ; brick:lastKnownValue <urn:test:load-reading> .
+# With inference off, both Brick and REC need explicit values and timestamps.
+<urn:test:load-reading> a rec:DoubleValueObservation ;
+    brick:value 72.5e0 ; brick:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime ;
+    rec:sourcePoint <urn:test:chiller_load> ; rec:value 72.5e0 ;
+    rec:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime .
+<urn:test:comp_discharge_temp> a oco:Compressor_Discharge_Refrigerant_Temperature_Sensor ;
+    brick:isPointOf <urn:test:pump> ; brick:hasUnit unit:DEG_C ;
+    brick:lastKnownValue <urn:test:discharge-reading> .
+<urn:test:discharge-reading> a rec:TemperatureObservation ;
+    brick:value 68.2e0 ; brick:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime ;
+    rec:sourcePoint <urn:test:comp_discharge_temp> ; rec:value 68.2e0 ;
+    rec:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime .
 <urn:test:defrost_status> a oco:Defrost_Status ; brick:isPointOf <urn:test:pump> .
 <urn:test:boiler_firing_rate> a oco:Firing_Rate_Sensor ; brick:isPointOf <urn:test:boiler> .
 <urn:test:erv_frost_prot> a oco:Frost_Protection_Status ; brick:isPointOf <urn:test:wheel> .

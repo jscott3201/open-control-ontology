@@ -10,11 +10,12 @@
 <https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Bypass Status"@en .
 <https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Status> .
-<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates that the motor is running on the bypass circuit instead of the variable frequency drive output."@en .
+<https://w3id.org/open-control/brick#Bypass_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether the motor is running on the bypass circuit instead of the variable frequency drive output."@en .
 <https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Bypass> .
 <https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Motor> .
 <https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
+<https://w3id.org/open-control/brick#Bypass_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#VFD> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Chiller Load Sensor"@en .
@@ -25,6 +26,7 @@
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Load> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Chiller_Load_Sensor> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Compressor Discharge Refrigerant Temperature Sensor"@en .
@@ -36,6 +38,7 @@
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Compressor_Discharge_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Condenser_Leaving_Air_Temperature_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Condenser Leaving Air Temperature Sensor"@en .
@@ -51,7 +54,7 @@
 <https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Defrost Status"@en .
 <https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Status> .
-<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates that the unit is running a defrost cycle to remove frost from a coil."@en .
+<https://w3id.org/open-control/brick#Defrost_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether the unit is running a defrost cycle to remove frost from a coil."@en .
 <https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Cycle> .
 <https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Frost> .
 <https://w3id.org/open-control/brick#Defrost_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
@@ -91,6 +94,7 @@
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Ratio> .
 <https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
+<https://w3id.org/open-control/brick#Firing_Rate_Sensor> <https://brickschema.org/schema/Brick#hasQuantity> <http://qudt.org/vocab/quantitykind/DimensionlessRatio> .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/2000/01/rdf-schema#label> "Fraction Above Threshold"@en .
@@ -99,7 +103,7 @@
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Frost Protection Status"@en .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Status> .
-<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates that the recovery device's frost protection sequence is active."@en .
+<https://w3id.org/open-control/brick#Frost_Protection_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether the recovery device's frost protection sequence is active."@en .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Frost> .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Frost_Protection_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Protect> .
@@ -114,6 +118,7 @@
 <https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Refrigerant> .
 <https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Liquid_Line_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/2000/01/rdf-schema#label> "Maximum Value"@en .
@@ -149,9 +154,8 @@
 <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Primary Water Flow Sensor"@en .
-<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entering_Water_Flow_Sensor> .
-<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the nonnegative volume of water per unit time entering the primary branch of one heat exchanger, excluding flow through parallel branches."@en .
-<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Entering> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the nonnegative volume flow rate of water through the primary branch of one heat exchanger, excluding parallel branches."@en .
 <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
 <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Flow> .
 <https://w3id.org/open-control/brick#Primary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
@@ -229,9 +233,8 @@
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#label> "Secondary Water Flow Sensor"@en .
-<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entering_Water_Flow_Sensor> .
-<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the nonnegative volume of water per unit time entering the secondary branch of one heat exchanger, excluding flow through parallel branches."@en .
-<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Entering> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Water_Flow_Sensor> .
+<https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <http://www.w3.org/2004/02/skos/core#definition> "Reports the nonnegative volume flow rate of water through the secondary branch of one heat exchanger, excluding parallel branches."@en .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Exchanger> .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Flow> .
 <https://w3id.org/open-control/brick#Secondary_Water_Flow_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Heat> .
@@ -254,6 +257,7 @@
 <https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Sensor> .
 <https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Suction> .
 <https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Temperature> .
+<https://w3id.org/open-control/brick#Suction_Refrigerant_Temperature_Sensor> <https://brickschema.org/schema/Brick#hasSubstance> <https://brickschema.org/schema/Brick#Refrigerant> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
 <https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Top Half Average"@en .

@@ -1,21 +1,8 @@
 use super::*;
 use oxrdf::NamedNodeRef;
-use std::collections::HashSet;
 
-// Follow only asserted types and upward subclass edges, including zero hops.
-fn instance_types<'a>(g: &'a Graph, instance: &str) -> HashSet<&'a str> {
-    let mut pending: Vec<_> = g
-        .objects_for_subject_predicate(NamedNodeRef::new(instance).unwrap(), RDF_TYPE)
-        .collect();
-    let mut types = HashSet::new();
-    while let Some(term) = pending.pop() {
-        if let TermRef::NamedNode(class) = term
-            && types.insert(class.as_str())
-        {
-            pending.extend(g.objects_for_subject_predicate(class, RDFS_SUBCLASSOF));
-        }
-    }
-    types
+fn types_for<'a>(g: &'a Graph, iri: &str) -> BTreeSet<&'a str> {
+    instance_types(g, NamedNodeRef::new(iri).unwrap().into())
 }
 
 fn instance_graph(case: &str, extra: &str) -> Loaded {
@@ -35,8 +22,8 @@ fn instance_graph(case: &str, extra: &str) -> Loaded {
 #[test]
 fn demand_override_matches_ancestors_but_not_the_reverse() {
     let data = instance_graph("demand-override", "");
-    let demand = instance_types(&data.graph, "urn:test:demand");
-    let generic = instance_types(&data.graph, "urn:test:generic");
+    let demand = types_for(&data.graph, "urn:test:demand");
+    let generic = types_for(&data.graph, "urn:test:generic");
     let child = "https://w3id.org/open-control/brick#Demand_Override_Status";
     assert!(demand.contains(child));
     assert!(!generic.contains(child));
@@ -123,7 +110,7 @@ fn measured_points_match_their_brick_parents_but_not_the_reverse() {
         (
             "primary_flow",
             "Primary_Water_Flow_Sensor",
-            "Entering_Water_Flow_Sensor",
+            "Water_Flow_Sensor",
             "Sensor",
         ),
         (
@@ -141,18 +128,18 @@ fn measured_points_match_their_brick_parents_but_not_the_reverse() {
         (
             "secondary_flow",
             "Secondary_Water_Flow_Sensor",
-            "Entering_Water_Flow_Sensor",
+            "Water_Flow_Sensor",
             "Sensor",
         ),
     ];
     let mut generic = String::new();
-    for (_, _, parent, _) in cases {
+    for parent in cases.iter().map(|case| case.2).collect::<BTreeSet<_>>() {
         generic.push_str(&format!("<urn:generic:{parent}> a <{BRICK}{parent}> .\n"));
     }
     let data = instance_graph("measured", &generic);
     for (point, child, parent, kind) in cases {
-        let types = instance_types(&data.graph, &format!("urn:test:{point}"));
-        let generic = instance_types(&data.graph, &format!("urn:generic:{parent}"));
+        let types = types_for(&data.graph, &format!("urn:test:{point}"));
+        let generic = types_for(&data.graph, &format!("urn:generic:{parent}"));
         let class = format!("{OCO}{child}");
         assert!(types.contains(class.as_str()), "{point}");
         assert!(
@@ -175,22 +162,86 @@ fn tag(name: &str) -> String {
 }
 
 #[test]
-fn demand_override_declares_exact_tags() {
+fn shipped_classes_have_exact_direct_semantics() {
+    const BRICK: &str = "https://brickschema.org/schema/Brick#";
+    const RATIO: &str = "<http://qudt.org/vocab/quantitykind/DimensionlessRatio>";
+    const REFRIGERANT: &str = "<https://brickschema.org/schema/Brick#Refrigerant>";
+    // Class, direct parent (Brick unless prefixed), tags, quantity and substance.
+    #[rustfmt::skip]
+    let cases = [
+        ("Demand_Override_Status", "Overridden_Status", "Demand Overridden Point Status", "", ""),
+        ("SoftwareSignal", "Point", "Point", "", ""),
+        ("DerivedSignal", "oco:SoftwareSignal", "Point", "", ""),
+        ("DerivedAggregate", "oco:DerivedSignal", "Point", "", ""),
+        ("DerivationFunction", "Class", "", "", ""),
+        ("Bypass_Status", "Status", "Bypass Motor Point Status VFD", "", ""),
+        ("Chiller_Load_Sensor", "Sensor", "Capacity Chiller Load Point Sensor", RATIO, ""),
+        ("Firing_Rate_Sensor", "Sensor", "Boiler Point Ratio Sensor", RATIO, ""),
+        ("Defrost_Status", "Status", "Cycle Frost Point Status", "", ""),
+        ("Frost_Protection_Status", "Status", "Frost Point Protect Status", "", ""),
+        ("Compressor_Discharge_Refrigerant_Temperature_Sensor", "Temperature_Sensor",
+            "Compressor Discharge Point Refrigerant Sensor Temperature", "", REFRIGERANT),
+        ("Liquid_Line_Refrigerant_Temperature_Sensor", "Temperature_Sensor",
+            "Liquid Point Refrigerant Sensor Temperature", "", REFRIGERANT),
+        ("Suction_Refrigerant_Temperature_Sensor", "Temperature_Sensor",
+            "Point Refrigerant Sensor Suction Temperature", "", REFRIGERANT),
+        ("Reheat_Coil_Entering_Air_Temperature_Sensor", "Air_Temperature_Sensor",
+            "Air Coil Entering Point Reheat Sensor Temperature", "", ""),
+        ("Reheat_Coil_Leaving_Air_Temperature_Sensor", "Air_Temperature_Sensor",
+            "Air Coil Leaving Point Reheat Sensor Temperature", "", ""),
+        ("Recovery_Leaving_Outside_Air_Temperature_Sensor", "Air_Temperature_Sensor",
+            "Air Leaving Outside Point Recovery Sensor Temperature", "", ""),
+        ("Condenser_Leaving_Air_Temperature_Sensor", "Air_Temperature_Sensor",
+            "Air Condenser Leaving Point Sensor Temperature", "", ""),
+        ("Primary_Entering_Water_Temperature_Sensor", "Entering_Water_Temperature_Sensor",
+            "Entering Exchanger Heat Point Sensor Temperature Water", "", ""),
+        ("Secondary_Entering_Water_Temperature_Sensor", "Entering_Water_Temperature_Sensor",
+            "Entering Exchanger Heat Point Sensor Temperature Water", "", ""),
+        ("Primary_Leaving_Water_Temperature_Sensor", "Leaving_Water_Temperature_Sensor",
+            "Exchanger Heat Leaving Point Sensor Temperature Water", "", ""),
+        ("Secondary_Leaving_Water_Temperature_Sensor", "Leaving_Water_Temperature_Sensor",
+            "Exchanger Heat Leaving Point Sensor Temperature Water", "", ""),
+        ("Primary_Water_Flow_Sensor", "Water_Flow_Sensor", "Exchanger Flow Heat Point Sensor Water", "", ""),
+        ("Secondary_Water_Flow_Sensor", "Water_Flow_Sensor", "Exchanger Flow Heat Point Sensor Water", "", ""),
+    ];
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declarations =
         graph(&std::fs::read(root.join("extensions/brick_extension_oco.ttl")).unwrap()).unwrap();
-    let class =
-        NamedNodeRef::new("https://w3id.org/open-control/brick#Demand_Override_Status").unwrap();
-    let predicate =
-        NamedNodeRef::new("https://brickschema.org/schema/Brick#hasAssociatedTag").unwrap();
-    let tags = declarations
-        .objects_for_subject_predicate(class, predicate)
-        .map(|term| term.to_string())
-        .collect::<Names>();
-    assert_eq!(
-        tags,
-        Names::from(["Demand", "Overridden", "Point", "Status"].map(tag))
-    );
+    let mut remaining = local_classes(&declarations);
+    for (name, parent, tags, quantity, substance) in cases {
+        let iri = format!("{OCO}{name}");
+        let class = NamedNodeRef::new(&iri).unwrap();
+        assert!(
+            remaining.remove(&class.to_string()),
+            "missing or repeated {name}"
+        );
+        let parent = match parent.strip_prefix("oco:") {
+            Some(local) => format!("<{OCO}{local}>"),
+            None => format!("<{BRICK}{parent}>"),
+        };
+        for (predicate, expected) in [
+            (RDFS_SUBCLASSOF.as_str().to_owned(), Names::from([parent])),
+            (
+                format!("{BRICK}hasAssociatedTag"),
+                tags.split_whitespace().map(tag).collect(),
+            ),
+            (
+                format!("{BRICK}hasQuantity"),
+                quantity.split_whitespace().map(String::from).collect(),
+            ),
+            (
+                format!("{BRICK}hasSubstance"),
+                substance.split_whitespace().map(String::from).collect(),
+            ),
+        ] {
+            let actual = declarations
+                .objects_for_subject_predicate(class, NamedNodeRef::new(&predicate).unwrap())
+                .map(|term| term.to_string())
+                .collect::<Names>();
+            assert_eq!(actual, expected, "{name} {predicate}");
+        }
+    }
+    assert!(remaining.is_empty(), "unlisted classes: {remaining:?}");
 }
 
 #[test]
@@ -345,6 +396,27 @@ fn complex_paths_preserve_sequence_and_canonicalize_alternatives() {
 }
 
 #[test]
+fn identical_constraints_require_a_unique_implicit_class_target() {
+    let owners = "<urn:A>, <urn:B>";
+    let shapes = ttl(
+        "<urn:A> a <http://www.w3.org/2002/07/owl#Class> ; sh:property [ sh:path <urn:p> ] .
+         <urn:B> a <http://www.w3.org/2002/07/owl#Class> ; sh:property [ sh:path <urn:p> ] .",
+    );
+    let python = ttl(&RESULT.replace("<urn:s>", "[ sh:path <urn:p> ]"));
+    let check = |types: &str| {
+        let data = ttl(&format!("<urn:f> a {types} ."));
+        normalize(&python, &shapes, &data, Origin::Python)
+    };
+    assert!(
+        check("<urn:A>").unwrap().results[0]
+            .shape
+            .starts_with("<urn:A> ")
+    );
+    assert!(matches!(check(owners), Err(Error::Report(_))));
+    assert!(matches!(check("<urn:C>"), Err(Error::Report(_))));
+}
+
+#[test]
 fn anonymous_decks_match_across_graphs_without_collapsing() {
     let shapes = ttl("<urn:owner> sh:property _:hot, _:cold .
         _:hot sh:path <urn:p> ; sh:qualifiedValueShape [ sh:class <urn:Hot> ] .
@@ -413,6 +485,9 @@ fn only_local_classes_are_targeted_and_positive_coverage_needs_conformance() {
     let instance = ttl(&format!("<urn:x> a <{OCO}A> ."));
     coverage.record(&report(RESULT).unwrap(), Some(&instance));
     assert!(coverage.positive.is_empty());
+    assert!(
+        matches!(coverage.finish(), Err(Error::Coverage(missing)) if missing == coverage.classes)
+    );
     assert_eq!(
         coverage
             .inventory
@@ -425,6 +500,7 @@ fn only_local_classes_are_targeted_and_positive_coverage_needs_conformance() {
         Some(&instance),
     );
     assert_eq!(coverage.positive, Names::from([format!("<{OCO}A>")]));
+    coverage.finish().unwrap();
 }
 
 #[test]

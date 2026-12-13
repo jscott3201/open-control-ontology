@@ -89,6 +89,8 @@ pub(super) enum Lint {
     Definition,
     #[error("expected one or more brick:hasAssociatedTag links to declared tags")]
     Tag,
+    #[error("expected a pinned QUDT quantity kind or Brick substance for {0}")]
+    Measurement(String),
     #[error("use capitalized words separated by single underscores")]
     Name,
     #[error("class name exceeds 64 bytes")]

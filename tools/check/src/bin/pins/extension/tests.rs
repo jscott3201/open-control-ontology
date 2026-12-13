@@ -538,6 +538,39 @@ const SHIPPED: &str = include_str!("../../../../../../extensions/brick_extension
 const DERIVED: &str = include_str!("../../../../../../tests/declarations/derived.ttl");
 
 #[test]
+fn class_measurements_require_typed_objects_from_the_correct_pin() {
+    let sensor = class("Sample_Sensor", "brick:Sensor");
+    let ratio = "<http://qudt.org/vocab/quantitykind/DimensionlessRatio>";
+    check(&format!("{sensor} oco:Sample_Sensor brick:hasQuantity {ratio} ; brick:hasSubstance brick:Refrigerant .")).unwrap();
+    for link in [
+        "brick:hasQuantity <http://qudt.org/vocab/quantitykind/UnlistedTestQuantity>",
+        "brick:hasQuantity <http://qudt.org/vocab/unit/PERCENT>",
+        "brick:hasQuantity \"DimensionlessRatio\"",
+        "brick:hasSubstance brick:Water, brick:Sensor",
+        "brick:hasSubstance \"Refrigerant\"",
+    ] {
+        let predicate = if link.starts_with("brick:hasQuantity") {
+            iri!(brick, "hasQuantity")
+        } else {
+            iri!(brick, "hasSubstance")
+        };
+        reject(
+            &format!("{sensor} oco:Sample_Sensor {link} ."),
+            Lint::Measurement(predicate.into()),
+        );
+    }
+    for link in [
+        format!("brick:hasQuantity {ratio}"),
+        "brick:hasSubstance brick:Water".into(),
+    ] {
+        reject(
+            &format!("oco:Example a sh:NodeShape ; {link} ."),
+            Lint::Declaration,
+        );
+    }
+}
+
+#[test]
 fn class_predicates_have_no_domain_or_range() {
     // Include the concrete fixture so both links are used even before slice 4.
     let (graph, _) = parse(format!("{SHIPPED}\n{DERIVED}").as_bytes()).unwrap();

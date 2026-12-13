@@ -50,6 +50,8 @@ pub(super) enum Error {
     Report(String),
     #[error("{0}: {1}")]
     Comparison(String, String),
+    #[error("positive fixture coverage differs from declared classes: {0:?}")]
+    Coverage(Names),
     #[error("expected report: {0}")]
     Expected(#[from] serde_json::Error),
 }
@@ -96,6 +98,22 @@ fn read(path: &str) -> Result<Vec<u8>, Error> {
 const OCO: &str = "https://w3id.org/open-control/brick#";
 const SH: &str = "http://www.w3.org/ns/shacl#";
 type Names = BTreeSet<String>;
+
+// Follow only asserted types and upward subclass edges, including zero hops.
+fn instance_types<'a>(g: &'a Graph, instance: NamedOrBlankNodeRef<'_>) -> BTreeSet<&'a str> {
+    let mut pending: Vec<_> = g
+        .objects_for_subject_predicate(instance, RDF_TYPE)
+        .collect();
+    let mut types = BTreeSet::new();
+    while let Some(term) = pending.pop() {
+        if let TermRef::NamedNode(class) = term
+            && types.insert(class.as_str())
+        {
+            pending.extend(g.objects_for_subject_predicate(class, RDFS_SUBCLASSOF));
+        }
+    }
+    types
+}
 
 fn local_classes(g: &Graph) -> Names {
     g.subjects_for_predicate_object(RDF_TYPE, OWL_CLASS)
@@ -156,7 +174,7 @@ impl Coverage {
         }
     }
 
-    fn print(&self) {
+    fn finish(&self) -> Result<(), Error> {
         let covered = self
             .inventory
             .intersection(&self.failures)
@@ -178,6 +196,15 @@ impl Coverage {
             self.classes.len(),
             self.classes.difference(&self.positive).collect::<Vec<_>>()
         );
+        if self.classes != self.positive {
+            return Err(Error::Coverage(
+                self.classes
+                    .symmetric_difference(&self.positive)
+                    .cloned()
+                    .collect(),
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -301,6 +328,5 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
         let report = compare(dir, case, &data, &shapes)?;
         coverage.record(&report, Some(&graph(&fixture)?));
     }
-    coverage.print();
-    Ok(())
+    coverage.finish()
 }

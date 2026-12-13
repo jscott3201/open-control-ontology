@@ -7,5 +7,7 @@
 <urn:test:hx> a brick:Heat_Exchanger .
 <urn:test:meter> a oco:Secondary_Water_Flow_Sensor ;
     brick:isPointOf <urn:test:hx> ; brick:lastKnownValue <urn:test:switch> .
+<urn:test:inlet> a oco:Primary_Entering_Water_Temperature_Sensor ;
+    brick:isPointOf <urn:test:hx> ; brick:lastKnownValue <urn:test:switch> .
 <urn:test:switch> a bsh:LastKnownBooleanShape ;
     brick:value true ; brick:timestamp "2026-01-01T12:01:00Z"^^xsd:dateTime .

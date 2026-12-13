@@ -13,6 +13,8 @@ const USES: &str = iri!(oco, "derivationFunction");
 const DOMAIN: &str = iri!(rdfs, "domain");
 const RANGE: &str = iri!(rdfs, "range");
 const TAG: &str = iri!(brick, "hasAssociatedTag");
+const QUANTITY: &str = iri!(brick, "hasQuantity");
+const SUBSTANCE: &str = iri!(brick, "hasSubstance");
 const LINK_TYPES: [&str; 4] = [
     OBJECT,
     iri!(owl, "AsymmetricProperty"),
@@ -209,6 +211,18 @@ fn references(
                 if !valid {
                     return fail(s, Lint::Value);
                 }
+            }
+        } else if n.is(CLASS) && [QUANTITY, SUBSTANCE].contains(&p.as_str()) {
+            let allowed = if p == QUANTITY {
+                &brick.quantities
+            } else {
+                &brick.substances
+            };
+            if !values
+                .iter()
+                .all(|v| named(v).is_some_and(|iri| allowed.contains(iri)))
+            {
+                return fail(s, Lint::Measurement(p.clone()));
             }
         } else if ![
             TYPE,

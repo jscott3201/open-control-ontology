@@ -239,7 +239,7 @@ fn verify(root: &Path) -> Result<Verified, PinError> {
         "3.3.0",
         "https://qudt.org/3.3.0/vocab/quantitykind.ttl",
         "CC-BY-4.0",
-        drop,
+        |t| brick.index_quantity(t),
     )?;
 
     Ok(Verified {
