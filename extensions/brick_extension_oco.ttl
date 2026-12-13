@@ -21,3 +21,68 @@ oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
     rdfs:label "Demand Override Status"@en ;
     skos:definition "Indicates whether a demand-driven override or interlock is keeping equipment or a control loop in an overridden operating state."@en ;
     brick:hasAssociatedTag tag:Demand, tag:Overridden, tag:Point, tag:Status .
+
+oco:SoftwareSignal a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Point ;
+    rdfs:label "Software Signal"@en ;
+    skos:definition "A point whose value is supplied by software rather than directly measured by a physical sensor or field I/O point."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivedSignal a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:SoftwareSignal ;
+    rdfs:label "Derived Signal"@en ;
+    skos:definition "A software signal calculated by applying a specified function to one or more input values."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivedAggregate a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Derived Aggregate"@en ;
+    skos:definition "A derived signal that summarizes values across a defined population of members."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivationFunction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Class ;
+    rdfs:label "Derivation Function"@en ;
+    skos:definition "A named operation that specifies how input data yield a derived signal value, independently of the site bindings."@en .
+
+oco:inputClass a owl:AsymmetricProperty, owl:IrreflexiveProperty,
+        owl:ObjectProperty, brick:Relationship ;
+    rdfs:label "Input Class"@en ;
+    skos:definition "Identifies a class of possible inputs to a derived signal. For alternative input sets, the links cover their union."@en .
+
+oco:derivationFunction a owl:AsymmetricProperty, owl:IrreflexiveProperty,
+        owl:ObjectProperty, brick:Relationship ;
+    rdfs:label "Derivation Function"@en ;
+    skos:definition "Identifies the operation used to calculate values of a derived signal class."@en .
+
+oco:MaximumValue a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Maximum Value"@en ;
+    skos:definition "Returns the greatest eligible input value, or no value if none are eligible."@en .
+
+oco:FractionAboveThreshold a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Fraction Above Threshold"@en ;
+    skos:definition "Returns the fraction of eligible members whose values are strictly greater than the threshold specified by the manifest in the members' unit. The result is dimensionless, from 0 to 1. An empty eligible set yields no value."@en .
+
+oco:SatisfiedFraction a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Satisfied Fraction"@en ;
+    skos:definition "Returns the fraction of eligible members meeting the manifest's criterion, such as being within a configured deadband. The manifest defines the population and whether it includes the subject. The result is dimensionless, from 0 to 1. An empty eligible set yields no value."@en .
+
+oco:TopHalfAverage a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Top Half Average"@en ;
+    skos:definition "Averages the upper half of the numerically sorted eligible values. At least two eligible members are required. For odd counts the manifest specifies a single split policy shared with Bottom Half Average."@en .
+
+oco:BottomHalfAverage a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Bottom Half Average"@en ;
+    skos:definition "Averages the lower half of the numerically sorted eligible values. At least two eligible members are required. For odd counts the manifest specifies a single split policy shared with Top Half Average."@en .
+
+oco:MedianExcludingSubject a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Median Excluding Subject"@en ;
+    skos:definition "Excludes the subject by identity, retaining peers tied with it. Returns the middle eligible peer value in sorted order, the arithmetic mean of the two middle values for an even count, or no value if no eligible peers remain."@en .
+
+oco:ActiveMemberCount a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Active Member Count"@en ;
+    skos:definition "Counts eligible members whose value is true or that meet the active criterion supplied by the manifest."@en .
+
+oco:SaturationTemperatureFromPressure a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Saturation Temperature from Pressure"@en ;
+    skos:definition "Returns the saturation temperature at the input pressure. The manifest identifies the fluid and specifies absolute pressure or gauge pressure with a declared barometric pressure. For zeotropic blends it also selects the bubble point or dew point."@en .

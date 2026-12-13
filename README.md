@@ -62,9 +62,10 @@ fixtures against Brick and the extension, without inference.
   that derives the former from the latter. `brick:aliasOf` identifies aliases.
 - Concrete derived classes use repeated `oco:inputClass` links to classes
   and one `oco:derivationFunction` link to a named `oco:DerivationFunction`
-  individual. Both object properties have domain `oco:DerivedSignal`, with
-  ranges `brick:Class` and `oco:DerivationFunction` respectively.
-- Revision 1 object properties reference classes (range `brick:Class`) or
+  individual. Rust checks these class-level links directly. Like
+  `brick:hasAssociatedTag`, neither declares an RDFS domain or range:
+  those would infer instance types on class IRIs.
+- Other revision 1 object properties reference classes (range `brick:Class`) or
   local `oco:` individuals of a declared local class. Brick individuals are
   out of scope. The domain applies to every subject. Named shapes support
   only simple IRI `sh:path` values.

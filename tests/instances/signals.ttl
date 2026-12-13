@@ -1,0 +1,14 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+
+@prefix rec: <https://w3id.org/rec#> .
+
+<urn:test:ahu> a brick:Air_Handling_Unit .
+<urn:test:mode> a oco:SoftwareSignal ; brick:isPointOf <urn:test:ahu> .
+<urn:test:difference> a oco:DerivedSignal ; brick:isPointOf <urn:test:ahu> .
+<urn:test:maximum> a oco:DerivedAggregate ; brick:isPointOf <urn:test:ahu> .
+
+<urn:test:hot-water> a brick:Hot_Water_System ; rec:includes <urn:test:firing-count> .
+<urn:test:firing-count> a oco:DerivedAggregate .
+
+<urn:test:function> a oco:DerivationFunction .

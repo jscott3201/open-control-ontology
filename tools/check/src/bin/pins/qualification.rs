@@ -261,7 +261,7 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
     };
     coverage.inventory(&graph(&shapes)?);
     coverage.inventory(&graph(&checks)?);
-    for case in ["declarations", "metadata", "invalid"] {
+    for case in ["declarations", "derived", "metadata", "invalid"] {
         let mut data = base.clone();
         let mut classes = coverage.classes.clone();
         if case != "declarations" {
@@ -283,6 +283,7 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
     }
     for case in [
         "valid",
+        "signals",
         "demand-override",
         "demand-override-multiple-values",
         "wrong-unit",

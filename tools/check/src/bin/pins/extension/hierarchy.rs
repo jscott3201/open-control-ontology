@@ -260,7 +260,7 @@ pub(super) fn check(
         if brick.conflicts(&all) {
             return fail(&s, Lint::Disjoint);
         }
-        terms::point(&s, &all, graph, brick)?;
+        terms::class_rules(&s, &all, graph, brick)?;
         // Retain local ancestors only when used for a domain or derivation.
         if s == iri!(oco, "DerivedSignal")
             || s == iri!(oco, "SoftwareSignal")

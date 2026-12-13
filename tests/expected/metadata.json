@@ -3,6 +3,14 @@
   "results": [
     {
       "focus": "<https://w3id.org/open-control/brick#Incomplete_Sensor>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#OrConstraintComponent",
+      "shape": "<urn:oco:check:Class>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<https://w3id.org/open-control/brick#Incomplete_Sensor>"
+    },
+    {
+      "focus": "<https://w3id.org/open-control/brick#Incomplete_Sensor>",
       "path": "<http://www.w3.org/2000/01/rdf-schema#label>",
       "component": "http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent",
       "shape": "<urn:oco:check:Label>",

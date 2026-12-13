@@ -13,6 +13,12 @@ const USES: &str = iri!(oco, "derivationFunction");
 const DOMAIN: &str = iri!(rdfs, "domain");
 const RANGE: &str = iri!(rdfs, "range");
 const TAG: &str = iri!(brick, "hasAssociatedTag");
+const LINK_TYPES: [&str; 4] = [
+    OBJECT,
+    iri!(owl, "AsymmetricProperty"),
+    iri!(owl, "IrreflexiveProperty"),
+    iri!(brick, "Relationship"),
+];
 
 fn class(graph: &Graph, brick: &Brick, s: &str) -> bool {
     graph.get(s).is_some_and(|n| n.is(CLASS)) || brick.live(s).is_ok()
@@ -45,9 +51,11 @@ fn class_name(s: &str, name: &str, brick: &Brick) -> Result<(), Error> {
 }
 
 fn property(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
-    if !n.one(DOMAIN).and_then(named).is_some_and(|d| {
-        class(graph, brick, d) && (![INPUT, USES].contains(&s) || d == iri!(oco, "DerivedSignal"))
-    }) {
+    if !n
+        .one(DOMAIN)
+        .and_then(named)
+        .is_some_and(|d| class(graph, brick, d))
+    {
         return fail(s, Lint::Domain);
     }
     let Some(range) = n.one(RANGE).and_then(named) else {
@@ -83,9 +91,6 @@ fn property(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error
     {
         return fail(s, Lint::Range);
     }
-    if (s == INPUT && range != iri!(brick, "Class")) || (s == USES && range != FUNCTION) {
-        return fail(s, Lint::Range);
-    }
     Ok(())
 }
 
@@ -95,8 +100,16 @@ fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> R
     if count > 1 || (n.is(SHAPE) && !n.is(CLASS) && count > 0) {
         return fail(s, Lint::ConflictingTypes);
     }
-    if [INPUT, USES].contains(&s) && !n.is(OBJECT) {
-        return fail(s, Lint::Declaration);
+    if [INPUT, USES].contains(&s) {
+        // RDFS domains and ranges would type the linked class IRIs as instances.
+        if n.0.contains_key(DOMAIN)
+            || n.0.contains_key(RANGE)
+            || n.values(TYPE).count() != LINK_TYPES.len()
+            || !LINK_TYPES.iter().all(|ty| n.is(ty))
+        {
+            return fail(s, Lint::LinkDeclaration);
+        }
+        return metadata(s, n);
     }
     if n.is(CLASS) || n.0.contains_key(PARENT) || n.0.contains_key(TAG) {
         if !n.is(CLASS) || !n.is(SHAPE) {
@@ -104,10 +117,9 @@ fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> R
         }
         class_name(s, name, brick)?;
         metadata(s, n)?;
-        if !n.0.contains_key(TAG)
-            || !n
-                .values(TAG)
-                .all(|t| named(t).is_some_and(|tag| brick.tags.contains(tag)))
+        if !n
+            .values(TAG)
+            .all(|t| named(t).is_some_and(|tag| brick.tags.contains(tag)))
         {
             return fail(s, Lint::Tag);
         }
@@ -147,6 +159,18 @@ fn references(
             let Some(prop) = graph.get(p) else {
                 return fail(p, Lint::Dangling);
             };
+            if [INPUT, USES].contains(&p.as_str()) {
+                // Class targets and cardinalities were checked during the hierarchy walk.
+                if !n.is(CLASS)
+                    || s == iri!(oco, "DerivedSignal")
+                    || !resolved
+                        .get(s)
+                        .is_some_and(|a| a.contains(iri!(oco, "DerivedSignal")))
+                {
+                    return fail(s, Lint::LinkSubject);
+                }
+                continue;
+            }
             let Some(range) = prop.one(RANGE).and_then(named) else {
                 return fail(p, Lint::Value);
             };
@@ -209,7 +233,7 @@ fn references(
     Ok(())
 }
 
-pub(super) fn point(
+pub(super) fn class_rules(
     s: &str,
     ancestors: &BTreeSet<String>,
     graph: &Graph,
@@ -229,6 +253,14 @@ pub(super) fn point(
         .map(|(_, kind)| kind)
         .filter(|kind| KINDS.contains(kind));
     let inherits = |kind: &str| ancestors.contains(&format!("{}{kind}", iri!(brick, "")));
+    let n = &graph[s];
+    let registry = inherits("Class")
+        && !["Point", "Equipment", "Location", "Measurable", "Collection"]
+            .into_iter()
+            .any(inherits);
+    if !registry && !n.0.contains_key(TAG) {
+        return fail(s, Lint::Tag);
+    }
     if s == iri!(oco, "SoftwareSignal") || ancestors.contains(iri!(oco, "SoftwareSignal")) {
         if suffix.is_some() || KINDS.into_iter().any(inherits) {
             return fail(s, Lint::Suffix);
@@ -239,22 +271,21 @@ pub(super) fn point(
         return fail(s, Lint::Suffix);
     }
 
-    if ancestors.contains(iri!(oco, "DerivedSignal")) && s != iri!(oco, "DerivedAggregate") {
-        let Some(n) = graph.get(s) else {
-            return fail(s, Lint::Declaration);
-        };
-        if !n.0.contains_key(INPUT)
+    if ancestors.contains(iri!(oco, "DerivedSignal")) {
+        let concrete = s != iri!(oco, "DerivedAggregate");
+        if (concrete && !n.0.contains_key(INPUT))
             || !n
                 .values(INPUT)
                 .all(|i| named(i).is_some_and(|id| class(graph, brick, id)))
         {
             return fail(s, Lint::Inputs);
         }
-        if !n
-            .one(USES)
-            .and_then(named)
-            .and_then(|id| graph.get(id))
-            .is_some_and(|f| f.is(FUNCTION) && f.is(INDIVIDUAL))
+        if (concrete || n.0.contains_key(USES))
+            && !n
+                .one(USES)
+                .and_then(named)
+                .and_then(|id| graph.get(id))
+                .is_some_and(|f| f.is(FUNCTION) && f.is(INDIVIDUAL))
         {
             return fail(s, Lint::Function);
         }

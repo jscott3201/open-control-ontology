@@ -74,7 +74,7 @@ deferring semantic checks to release. Run all checks below on every PR:
 1. Verify the upstream digests, parse every tracked Turtle file, regenerate
    the consumer file and compare bytes. Reject a changed import or stale output.
 2. Require both class types, nonblank English `rdfs:label` and `skos:definition`,
-   and at least one `brick:hasAssociatedTag` resolving to a declared tag.
+   and declared `brick:hasAssociatedTag` values (at least one unless a registry class under `brick:Class` outside Point, Equipment, Location, Measurable and Collection).
    Every parent must resolve; reject cycles, aliases and deprecated parents.
    Follow local parents to a live Brick 1.5.0 class. Test each rejection.
 3. Apply [library #127 §3](https://github.com/jscott3201/open-control-library/blob/e3cfc8f55bfbb4bc70b7d45c8e5961005b9b4a58/docs/design/rule-inputs-named-by-brick-class.md):
