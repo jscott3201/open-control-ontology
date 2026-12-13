@@ -223,8 +223,132 @@ oco:MedianExcludingSubject a owl:NamedIndividual, oco:DerivationFunction ;
 
 oco:ActiveMemberCount a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Active Member Count"@en ;
-    skos:definition "Counts eligible members whose value is true or that meet the active criterion supplied by the manifest."@en .
+    skos:definition "Counts eligible members whose value is true or that meet the active criterion supplied by the manifest. An empty eligible set yields no value. A nonempty eligible set with no active members yields zero."@en .
 
 oco:SaturationTemperatureFromPressure a owl:NamedIndividual, oco:DerivationFunction ;
     rdfs:label "Saturation Temperature from Pressure"@en ;
     skos:definition "Returns the saturation temperature at the input pressure. The manifest identifies the fluid and specifies absolute pressure or gauge pressure with a declared barometric pressure. For zeotropic blends it also selects the bubble point or dew point."@en .
+
+oco:EvaporatingSaturationTemperature a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Evaporating Saturation Temperature"@en ;
+    skos:definition "Uses the single method selected by the site manifest: a refrigerant-specific saturation lookup from suction pressure using the pressure basis and blend convention of Saturation Temperature from Pressure, or a commissioned evaporator-coil surface temperature proxy. Missing or invalid inputs for that method yield no value, with no implicit fallback or averaging of methods."@en .
+
+oco:Max_Zone_Damper_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Zone Damper Position"@en ;
+    skos:definition "The largest measured damper opening across all zones served by an air handler."@en ;
+    brick:hasAssociatedTag tag:Damper, tag:Max, tag:Point, tag:Position, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Sensor ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Zone_Reheat_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Reheat Fraction"@en ;
+    skos:definition "The fraction of eligible zones served by an air handler whose reheat valve command exceeds the configured reheat threshold."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Ratio, tag:Reheat, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Command ;
+    oco:derivationFunction oco:FractionAboveThreshold .
+
+oco:Zone_Damper_Open_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Damper Open Fraction"@en ;
+    skos:definition "The fraction of eligible zones served by an air handler whose commanded damper opening exceeds the configured high-open threshold."@en ;
+    brick:hasAssociatedTag tag:Damper, tag:Open, tag:Point, tag:Ratio, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Command ;
+    oco:derivationFunction oco:FractionAboveThreshold .
+
+oco:Zone_Damper_Command_Top_Half_Average a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Damper Command Top Half Average"@en ;
+    skos:definition "The mean commanded opening of the upper half of an air handler's zone dampers ranked by command, using the same scan, population and split as the lower half."@en ;
+    brick:hasAssociatedTag tag:Average, tag:Damper, tag:High, tag:Point, tag:Position, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Command ;
+    oco:derivationFunction oco:TopHalfAverage .
+
+oco:Zone_Damper_Command_Bottom_Half_Average a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Zone Damper Command Bottom Half Average"@en ;
+    skos:definition "The mean commanded opening of the lower half of an air handler's zone dampers ranked by command, using the same scan, population and split as the upper half."@en ;
+    brick:hasAssociatedTag tag:Average, tag:Damper, tag:Low, tag:Point, tag:Position, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Damper_Position_Command ;
+    oco:derivationFunction oco:BottomHalfAverage .
+
+oco:Max_Chilled_Water_Coil_Valve_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Chilled Water Coil Valve Position"@en ;
+    skos:definition "The largest valve opening across all modulating coil valves served by a chilled water loop. The manifest prefers position feedback over the command where both exist."@en ;
+    brick:hasAssociatedTag tag:Chilled, tag:Coil, tag:Max, tag:Point, tag:Position, tag:Valve, tag:Water ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Sensor, brick:Valve_Position_Command ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Max_Cooling_Valve_Commanded_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Cooling Valve Commanded Position"@en ;
+    skos:definition "The largest commanded valve opening across all cooling loads served by a distribution loop, regardless of the actual valve positions."@en ;
+    brick:hasAssociatedTag tag:Cooling, tag:Max, tag:Point, tag:Position, tag:Valve ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Command ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Max_Heating_Valve_Commanded_Position a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Maximum Heating Valve Commanded Position"@en ;
+    skos:definition "The largest commanded valve opening across all heating loads served by a distribution loop, including zone reheat where supplied by that loop."@en ;
+    brick:hasAssociatedTag tag:Heating, tag:Max, tag:Point, tag:Position, tag:Valve ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Valve_Position_Command ;
+    oco:derivationFunction oco:MaximumValue .
+
+oco:Active_Boiler_Stage_Count a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Active Boiler Stage Count"@en ;
+    skos:definition "The number of comparable staging units proven to be firing in a boiler fleet. Count either whole boilers or modular burner sections consistently, using firing proof rather than enable or availability."@en ;
+    brick:hasAssociatedTag tag:Active, tag:Boiler, tag:Count, tag:Point, tag:Stage ;
+    brick:hasQuantity quantitykind:Count ;
+    oco:inputClass brick:Run_Status ;
+    oco:derivationFunction oco:ActiveMemberCount .
+
+oco:Satisfied_Zone_Fraction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Satisfied Zone Fraction"@en ;
+    skos:definition "The fraction of eligible zones served by the same air handler whose air temperature falls within the zone's deadband. Each zone's deadband is defined by its heating and cooling setpoints or by a target setpoint and a configured deadband width."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Ratio, tag:Zone ;
+    brick:hasQuantity quantitykind:DimensionlessRatio ;
+    oco:inputClass brick:Zone_Air_Temperature_Sensor, brick:Heating_Zone_Air_Temperature_Setpoint, brick:Cooling_Zone_Air_Temperature_Setpoint, brick:Target_Zone_Air_Temperature_Setpoint ;
+    oco:derivationFunction oco:SatisfiedFraction .
+
+oco:Median_Neighbor_Zone_Air_Temperature a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedAggregate ;
+    rdfs:label "Median Neighbor Zone Air Temperature"@en ;
+    skos:definition "The median air temperature of eligible peer zones served by the same air handler as the subject zone, excluding the subject itself."@en ;
+    brick:hasAssociatedTag tag:Air, tag:Point, tag:Temperature, tag:Zone ;
+    brick:hasQuantity quantitykind:Temperature ;
+    brick:hasSubstance brick:Zone_Air ;
+    oco:inputClass brick:Zone_Air_Temperature_Sensor ;
+    oco:derivationFunction oco:MedianExcludingSubject .
+
+oco:Evaporating_Refrigerant_Saturation_Temperature a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Evaporating Refrigerant Saturation Temperature"@en ;
+    skos:definition "The refrigerant saturation temperature on the low-pressure side of a circuit, derived from suction pressure or estimated with a commissioned evaporator-coil surface temperature proxy."@en ;
+    brick:hasAssociatedTag tag:Point, tag:Refrigerant, tag:Suction, tag:Temperature ;
+    brick:hasQuantity quantitykind:Temperature ;
+    brick:hasSubstance brick:Refrigerant ;
+    oco:inputClass brick:Pressure_Sensor, brick:Temperature_Sensor ;
+    oco:derivationFunction oco:EvaporatingSaturationTemperature .
+
+oco:Condensing_Refrigerant_Saturation_Temperature a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Condensing Refrigerant Saturation Temperature"@en ;
+    skos:definition "The refrigerant saturation temperature on the high-pressure side of a circuit, determined from discharge or liquid-line pressure for the refrigerant in use."@en ;
+    brick:hasAssociatedTag tag:Condensing, tag:Point, tag:Refrigerant, tag:Temperature ;
+    brick:hasQuantity quantitykind:Temperature ;
+    brick:hasSubstance brick:Refrigerant ;
+    oco:inputClass brick:Pressure_Sensor ;
+    oco:derivationFunction oco:SaturationTemperatureFromPressure .

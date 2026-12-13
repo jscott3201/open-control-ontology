@@ -590,8 +590,7 @@ fn class_measurements_require_typed_objects_from_the_correct_pin() {
 
 #[test]
 fn class_predicates_have_no_domain_or_range() {
-    // Include the concrete fixture so both links are used even before slice 4.
-    let (graph, _) = parse(format!("{SHIPPED}\n{DERIVED}").as_bytes()).unwrap();
+    let (graph, _) = parse(SHIPPED.as_bytes()).unwrap();
     let predicates: BTreeSet<_> = graph
         .values()
         .filter(|n| n.is(iri!(owl, "Class")))
@@ -631,6 +630,16 @@ fn check_four_against_shipped_registry() {
     build(valid.as_bytes(), brick()).unwrap();
 
     for (from, to, expected) in [
+        (
+            "oco:inputClass brick:Temperature_Sensor, oco:SoftwareSignal ;",
+            "",
+            Lint::Inputs,
+        ),
+        (
+            "oco:derivationFunction oco:MaximumValue",
+            "oco:derivationFunction oco:DerivedAggregate",
+            Lint::Function,
+        ),
         (
             "oco:derivationFunction oco:MaximumValue",
             "",

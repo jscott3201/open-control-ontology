@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Add 11 population aggregates and two refrigerant saturation classes,
+  register the evaporating pressure-or-proxy calculation and distinguish
+  missing firing evidence from zero active stages, slice 4 of 5 (GitHub #11).
 - Rename `oco:Suction_Refrigerant_Temperature_Sensor` to
   `oco:Suction_Line_Refrigerant_Temperature_Sensor` before `v0.1.0`;
   nothing pins the extension yet (GitHub #11).
