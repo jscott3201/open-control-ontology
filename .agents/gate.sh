@@ -37,7 +37,8 @@ git ls-files --error-unmatch pins/upstream.json extensions/brick_extension_oco.t
   checks/classes.ttl dist/brick-extension.nt{,.sha256} >/dev/null
 check_vendor_set
 git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
-  tests/declarations/{metadata,invalid}.ttl \
+  tests/declarations/{derived,metadata,invalid}.ttl \
+  tests/instances/signals.ttl tests/expected/{derived,signals}.json \
   tests/instances/demand-override{,-multiple-values}.ttl \
   tests/expected/demand-override{,-multiple-values}.json \
   tests/instances/{valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.ttl \

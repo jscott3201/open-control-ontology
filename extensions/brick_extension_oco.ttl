@@ -21,3 +21,71 @@ oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
     rdfs:label "Demand Override Status"@en ;
     skos:definition "Indicates whether a demand-driven override or interlock is keeping equipment or a control loop in an overridden operating state."@en ;
     brick:hasAssociatedTag tag:Demand, tag:Overridden, tag:Point, tag:Status .
+
+oco:SoftwareSignal a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Point ;
+    rdfs:label "Software Signal"@en ;
+    skos:definition "A point whose value is supplied by software rather than read directly from a field device."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivedSignal a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:SoftwareSignal ;
+    rdfs:label "Derived Signal"@en ;
+    skos:definition "A software signal calculated by applying a specified function to one or more input values."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivedAggregate a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:DerivedSignal ;
+    rdfs:label "Derived Aggregate"@en ;
+    skos:definition "A derived signal that summarizes values across a defined population of members."@en ;
+    brick:hasAssociatedTag tag:Point .
+
+oco:DerivationFunction a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Class ;
+    rdfs:label "Derivation Function"@en ;
+    skos:definition "A named operation that specifies how input data yield a derived signal value, independently of the site bindings."@en ;
+    brick:hasAssociatedTag tag:Information .
+
+oco:inputClass a owl:ObjectProperty ;
+    rdfs:domain oco:DerivedSignal ;
+    rdfs:range brick:Class ;
+    rdfs:label "Input Class"@en ;
+    skos:definition "Identifies a class of possible inputs to a derived signal. For alternative input sets, the links cover their union."@en .
+
+oco:derivationFunction a owl:ObjectProperty ;
+    rdfs:domain oco:DerivedSignal ;
+    rdfs:range oco:DerivationFunction ;
+    rdfs:label "Derivation Function"@en ;
+    skos:definition "Identifies the operation used to calculate values of a derived signal class."@en .
+
+oco:MaximumValue a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Maximum Value"@en ;
+    skos:definition "Returns the greatest of the eligible input values."@en .
+
+oco:FractionAboveThreshold a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Fraction Above Threshold"@en ;
+    skos:definition "Divides the number of eligible members whose values strictly exceed a specified threshold by the total number of eligible members."@en .
+
+oco:SatisfiedFraction a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Satisfied Fraction"@en ;
+    skos:definition "Returns the fraction of eligible members that meet the specified satisfaction criterion."@en .
+
+oco:TopHalfAverage a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Top Half Average"@en ;
+    skos:definition "Returns the arithmetic mean of the upper half of the eligible values sorted in numerical order."@en .
+
+oco:BottomHalfAverage a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Bottom Half Average"@en ;
+    skos:definition "Returns the arithmetic mean of the lower half of the eligible values sorted in numerical order."@en .
+
+oco:MedianExcludingSubject a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Median Excluding Subject"@en ;
+    skos:definition "Returns the median of the eligible peer values after excluding the member being evaluated."@en .
+
+oco:PopulationCount a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Population Count"@en ;
+    skos:definition "Counts the eligible members of the specified population."@en .
+
+oco:SaturationTemperatureFromPressure a owl:NamedIndividual, oco:DerivationFunction ;
+    rdfs:label "Saturation Temperature from Pressure"@en ;
+    skos:definition "Returns the saturation temperature corresponding to the input pressure for a specified fluid."@en .

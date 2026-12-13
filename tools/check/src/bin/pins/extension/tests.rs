@@ -534,6 +534,43 @@ fn typed_property_values_and_dangling_links() {
     );
 }
 
+#[test]
+fn check_four_against_shipped_registry() {
+    let source = include_str!("../../../../../../extensions/brick_extension_oco.ttl");
+    let fixture = include_str!("../../../../../../tests/declarations/derived.ttl");
+    let valid = format!("{source}\n{fixture}");
+    build(valid.as_bytes(), brick()).unwrap();
+
+    for (from, to, expected) in [
+        (
+            "oco:derivationFunction oco:MaximumValue",
+            "",
+            Lint::Function,
+        ),
+        (
+            "oco:derivationFunction oco:MaximumValue",
+            "oco:derivationFunction oco:MaximumValue, oco:PopulationCount",
+            Lint::Function,
+        ),
+        (
+            "brick:Temperature_Sensor",
+            "oco:PopulationCount",
+            Lint::Inputs,
+        ),
+        (
+            "oco:MaximumValue",
+            "oco:UntypedFunction . oco:UntypedFunction a owl:NamedIndividual",
+            Lint::FunctionType,
+        ),
+    ] {
+        let invalid = format!("{source}\n{}", fixture.replace(from, to));
+        assert!(
+            matches!(build(invalid.as_bytes(), brick()), Err(Error::Lint(_, actual)) if actual == expected),
+            "{from}: expected {expected:?}"
+        );
+    }
+}
+
 fn derived() -> String {
     class("SoftwareSignal", "brick:Point")
         + &class("DerivedSignal", "oco:SoftwareSignal")

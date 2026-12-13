@@ -1,0 +1,10 @@
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix oco: <https://w3id.org/open-control/brick#> .
+
+<urn:test:ahu> a brick:AHU .
+<urn:test:mode> a oco:SoftwareSignal ; brick:isPointOf <urn:test:ahu> .
+<urn:test:difference> a oco:DerivedSignal ; brick:isPointOf <urn:test:ahu> .
+<urn:test:maximum> a oco:DerivedAggregate ; brick:isPointOf <urn:test:ahu> .
+
+# Exercise an existing registry member without introducing a second registry.
+oco:MaximumValue a oco:DerivationFunction .

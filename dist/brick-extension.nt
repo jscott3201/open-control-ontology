@@ -1,3 +1,7 @@
+<https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Bottom Half Average"@en .
+<https://w3id.org/open-control/brick#BottomHalfAverage> <http://www.w3.org/2004/02/skos/core#definition> "Returns the arithmetic mean of the lower half of the eligible values sorted in numerical order."@en .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Demand Override Status"@en .
@@ -7,6 +11,68 @@
 <https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Overridden> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
 <https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
+<https://w3id.org/open-control/brick#DerivationFunction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#DerivationFunction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#DerivationFunction> <http://www.w3.org/2000/01/rdf-schema#label> "Derivation Function"@en .
+<https://w3id.org/open-control/brick#DerivationFunction> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Class> .
+<https://w3id.org/open-control/brick#DerivationFunction> <http://www.w3.org/2004/02/skos/core#definition> "A named operation that specifies how input data yield a derived signal value, independently of the site bindings."@en .
+<https://w3id.org/open-control/brick#DerivationFunction> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Information> .
+<https://w3id.org/open-control/brick#DerivedAggregate> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#DerivedAggregate> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#DerivedAggregate> <http://www.w3.org/2000/01/rdf-schema#label> "Derived Aggregate"@en .
+<https://w3id.org/open-control/brick#DerivedAggregate> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#DerivedAggregate> <http://www.w3.org/2004/02/skos/core#definition> "A derived signal that summarizes values across a defined population of members."@en .
+<https://w3id.org/open-control/brick#DerivedAggregate> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2000/01/rdf-schema#label> "Derived Signal"@en .
+<https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/open-control/brick#SoftwareSignal> .
+<https://w3id.org/open-control/brick#DerivedSignal> <http://www.w3.org/2004/02/skos/core#definition> "A software signal calculated by applying a specified function to one or more input values."@en .
+<https://w3id.org/open-control/brick#DerivedSignal> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/2000/01/rdf-schema#label> "Fraction Above Threshold"@en .
+<https://w3id.org/open-control/brick#FractionAboveThreshold> <http://www.w3.org/2004/02/skos/core#definition> "Divides the number of eligible members whose values strictly exceed a specified threshold by the total number of eligible members."@en .
+<https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/2000/01/rdf-schema#label> "Maximum Value"@en .
+<https://w3id.org/open-control/brick#MaximumValue> <http://www.w3.org/2004/02/skos/core#definition> "Returns the greatest of the eligible input values."@en .
+<https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/2000/01/rdf-schema#label> "Median Excluding Subject"@en .
+<https://w3id.org/open-control/brick#MedianExcludingSubject> <http://www.w3.org/2004/02/skos/core#definition> "Returns the median of the eligible peer values after excluding the member being evaluated."@en .
+<https://w3id.org/open-control/brick#PopulationCount> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#PopulationCount> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#PopulationCount> <http://www.w3.org/2000/01/rdf-schema#label> "Population Count"@en .
+<https://w3id.org/open-control/brick#PopulationCount> <http://www.w3.org/2004/02/skos/core#definition> "Counts the eligible members of the specified population."@en .
+<https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/2000/01/rdf-schema#label> "Satisfied Fraction"@en .
+<https://w3id.org/open-control/brick#SatisfiedFraction> <http://www.w3.org/2004/02/skos/core#definition> "Returns the fraction of eligible members that meet the specified satisfaction criterion."@en .
+<https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/2000/01/rdf-schema#label> "Saturation Temperature from Pressure"@en .
+<https://w3id.org/open-control/brick#SaturationTemperatureFromPressure> <http://www.w3.org/2004/02/skos/core#definition> "Returns the saturation temperature corresponding to the input pressure for a specified fluid."@en .
+<https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2000/01/rdf-schema#label> "Software Signal"@en .
+<https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Point> .
+<https://w3id.org/open-control/brick#SoftwareSignal> <http://www.w3.org/2004/02/skos/core#definition> "A point whose value is supplied by software rather than read directly from a field device."@en .
+<https://w3id.org/open-control/brick#SoftwareSignal> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/2000/01/rdf-schema#label> "Top Half Average"@en .
+<https://w3id.org/open-control/brick#TopHalfAverage> <http://www.w3.org/2004/02/skos/core#definition> "Returns the arithmetic mean of the upper half of the eligible values sorted in numerical order."@en .
+<https://w3id.org/open-control/brick#derivationFunction> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#derivationFunction> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#derivationFunction> <http://www.w3.org/2000/01/rdf-schema#label> "Derivation Function"@en .
+<https://w3id.org/open-control/brick#derivationFunction> <http://www.w3.org/2000/01/rdf-schema#range> <https://w3id.org/open-control/brick#DerivationFunction> .
+<https://w3id.org/open-control/brick#derivationFunction> <http://www.w3.org/2004/02/skos/core#definition> "Identifies the operation used to calculate values of a derived signal class."@en .
+<https://w3id.org/open-control/brick#inputClass> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#inputClass> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#DerivedSignal> .
+<https://w3id.org/open-control/brick#inputClass> <http://www.w3.org/2000/01/rdf-schema#label> "Input Class"@en .
+<https://w3id.org/open-control/brick#inputClass> <http://www.w3.org/2000/01/rdf-schema#range> <https://brickschema.org/schema/Brick#Class> .
+<https://w3id.org/open-control/brick#inputClass> <http://www.w3.org/2004/02/skos/core#definition> "Identifies a class of possible inputs to a derived signal. For alternative input sets, the links cover their union."@en .
 <https://w3id.org/open-control/brick> <http://purl.org/dc/terms/creator> "Open Control contributors" .
 <https://w3id.org/open-control/brick> <http://purl.org/dc/terms/description> "Shared building controls vocabulary for Open Control."@en .
 <https://w3id.org/open-control/brick> <http://purl.org/dc/terms/license> <https://spdx.org/licenses/Apache-2.0.html> .
