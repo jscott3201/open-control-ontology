@@ -170,7 +170,7 @@ installation needs a wheel cache or package index; validation does not
 follow imports. The verifier supplies the checked bytes directly.
 
 The declarations pass adds explicit `sh:targetNode` triples for all local
-OWL classes. While E contains only the header, a separate metadata probe
+OWL classes. A separate metadata probe
 exercises a complete bilingual class and a class missing an English label
 and definition. `sh:languageIn` checks English language ranges; the Rust
 declaration check additionally requires exact `@en`. The instance probes

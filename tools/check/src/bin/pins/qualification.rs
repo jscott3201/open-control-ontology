@@ -283,6 +283,8 @@ pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Resul
     }
     for case in [
         "valid",
+        "demand-override",
+        "demand-override-multiple-values",
         "wrong-unit",
         "orphan",
         "quantity",

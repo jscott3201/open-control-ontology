@@ -1,4 +1,131 @@
 use super::*;
+use oxrdf::NamedNodeRef;
+use std::collections::HashSet;
+
+// Follow only asserted types and upward subclass edges, including zero hops.
+fn instance_types<'a>(g: &'a Graph, instance: &str) -> HashSet<&'a str> {
+    let mut pending: Vec<_> = g
+        .objects_for_subject_predicate(NamedNodeRef::new(instance).unwrap(), RDF_TYPE)
+        .collect();
+    let mut types = HashSet::new();
+    while let Some(term) = pending.pop() {
+        if let TermRef::NamedNode(class) = term
+            && types.insert(class.as_str())
+        {
+            pending.extend(g.objects_for_subject_predicate(class, RDFS_SUBCLASSOF));
+        }
+    }
+    types
+}
+
+fn demand_graph() -> Loaded {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let verified = super::super::verify(&root).unwrap();
+    let extension = extension::run(&root, &verified.brick, extension::Mode::Check).unwrap();
+    let mut input = Inputs::default();
+    input.add(&verified.sources[0]).unwrap();
+    input.add(&extension).unwrap();
+    input
+        .add(&std::fs::read(root.join("tests/instances/demand-override.ttl")).unwrap())
+        .unwrap();
+    load(&input.data()).unwrap()
+}
+
+#[test]
+fn demand_override_matches_ancestors_but_not_the_reverse() {
+    let data = demand_graph();
+    let demand = instance_types(&data.graph, "urn:test:demand");
+    let generic = instance_types(&data.graph, "urn:test:generic");
+    let child = "https://w3id.org/open-control/brick#Demand_Override_Status";
+    assert!(demand.contains(child));
+    assert!(!generic.contains(child));
+    for ancestor in ["Overridden_Status", "Status", "Point"] {
+        let iri = format!("https://brickschema.org/schema/Brick#{ancestor}");
+        assert!(demand.contains(iri.as_str()), "{ancestor}");
+        assert!(generic.contains(iri.as_str()), "{ancestor}");
+    }
+}
+
+fn tag(name: &str) -> String {
+    format!("<https://brickschema.org/schema/BrickTag#{name}>")
+}
+
+#[test]
+fn demand_override_declares_exact_tags() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let declarations =
+        graph(&std::fs::read(root.join("extensions/brick_extension_oco.ttl")).unwrap()).unwrap();
+    let class =
+        NamedNodeRef::new("https://w3id.org/open-control/brick#Demand_Override_Status").unwrap();
+    let predicate =
+        NamedNodeRef::new("https://brickschema.org/schema/Brick#hasAssociatedTag").unwrap();
+    let tags = declarations
+        .objects_for_subject_predicate(class, predicate)
+        .map(|term| term.to_string())
+        .collect::<Names>();
+    assert_eq!(
+        tags,
+        Names::from(["Demand", "Overridden", "Point", "Status"].map(tag))
+    );
+}
+
+#[test]
+fn downstream_tag_rule_infers_demand_only_for_the_specialization() {
+    use shifty_engine::{CompiledShapes, SessionData, SessionOptions};
+
+    // Isolate Brick's SPARQL rule from inherited triple rules. This session
+    // and its inferred graph never feed either qualification pass.
+    let mut shapes = demand_graph();
+    let data = shapes.graph.clone();
+    let owner =
+        NamedNodeRef::new("https://brickschema.org/schema/BrickShape#TagInferenceRule").unwrap();
+    shapes.graph = shapes
+        .graph
+        .iter()
+        .filter(|t| t.predicate != SH_RULE || t.subject == NamedOrBlankNodeRef::NamedNode(owner))
+        .map(|t| t.into_owned())
+        .collect();
+    assert_eq!(shapes.graph.triples_for_predicate(SH_RULE).count(), 1);
+    let has_tag = NamedNodeRef::new("https://brickschema.org/schema/Brick#hasTag").unwrap();
+    let point = NamedNodeRef::new("urn:test:demand").unwrap();
+    assert!(
+        data.objects_for_subject_predicate(point, has_tag)
+            .next()
+            .is_none()
+    );
+    let compiled = CompiledShapes::compile(shapes).unwrap();
+    let session = compiled
+        .session(
+            SessionData::Separate(data),
+            SessionOptions {
+                inference: true,
+                graph_mode: Data,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    let tags = |subject: &str| {
+        session
+            .inferred()
+            .iter()
+            .map(|t| t.as_ref())
+            .filter(|t| {
+                t.predicate == has_tag
+                    && t.subject
+                        == NamedOrBlankNodeRef::NamedNode(NamedNodeRef::new(subject).unwrap())
+            })
+            .map(|t| t.object.to_string())
+            .collect::<Names>()
+    };
+    assert_eq!(
+        tags("urn:test:demand"),
+        Names::from(["Demand", "Overridden", "Point", "Status"].map(tag))
+    );
+    assert_eq!(
+        tags("urn:test:generic"),
+        Names::from(["Overridden", "Point", "Status"].map(tag))
+    );
+}
 
 fn ttl(body: &str) -> Graph {
     graph(format!("@prefix sh: <{SH}> .\n{body}").as_bytes()).unwrap()

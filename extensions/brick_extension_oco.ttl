@@ -1,4 +1,8 @@
 @prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -11,3 +15,9 @@
     dcterms:description "Shared building controls vocabulary for Open Control."@en ;
     dcterms:license <https://spdx.org/licenses/MIT.html>,
         <https://spdx.org/licenses/Apache-2.0.html> .
+
+oco:Demand_Override_Status a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Overridden_Status ;
+    rdfs:label "Demand Override Status"@en ;
+    skos:definition "Indicates whether a demand-driven override or interlock is keeping equipment or a control loop in an overridden operating state."@en ;
+    brick:hasAssociatedTag tag:Demand, tag:Overridden, tag:Point, tag:Status .

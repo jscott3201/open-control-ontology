@@ -38,6 +38,8 @@ git ls-files --error-unmatch pins/upstream.json extensions/brick_extension_oco.t
 check_vendor_set
 git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
   tests/declarations/{metadata,invalid}.ttl \
+  tests/instances/demand-override{,-multiple-values}.ttl \
+  tests/expected/demand-override{,-multiple-values}.json \
   tests/instances/{valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.ttl \
   tests/expected/{declarations,metadata,invalid,valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.json >/dev/null
 (

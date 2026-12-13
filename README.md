@@ -27,8 +27,8 @@ See [AGENTS.md](AGENTS.md) for the contribution process and local gate.
 
 ## Brick extension
 
-Edit [the Turtle source](extensions/brick_extension_oco.ttl), currently an
-ontology header only. From the repository root, regenerate both consumer files:
+Edit [the Turtle source](extensions/brick_extension_oco.ttl). From the
+repository root, regenerate both consumer files:
 
 ```sh
 cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
@@ -44,8 +44,9 @@ The checksum sidecar lets consumers verify `brick-extension.nt` with standard
 tools without changing the upstream pin manifest.
 
 The [revision 1 rules](docs/design/brick-extension.md) apply to the extension
-only. [Checking shapes](checks/classes.ttl) are a syntax-checked placeholder
-for #8, outside the digest. No SHACL validator runs yet.
+only. Shifty and pySHACL validate declarations against the
+[checking shapes](checks/classes.ttl) outside the digest and instance
+fixtures against Brick and the extension, without inference.
 
 - Measured points require `_Sensor`, `_Status`, `_Setpoint`, `_Command`,
   `_Parameter`, `_Alarm` or `_Limit`, with the corresponding `brick:Sensor`,

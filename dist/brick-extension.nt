@@ -1,3 +1,12 @@
+<https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/2000/01/rdf-schema#label> "Demand Override Status"@en .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Overridden_Status> .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <http://www.w3.org/2004/02/skos/core#definition> "Indicates whether a demand-driven override or interlock is keeping equipment or a control loop in an overridden operating state."@en .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Demand> .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Overridden> .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Point> .
+<https://w3id.org/open-control/brick#Demand_Override_Status> <https://brickschema.org/schema/Brick#hasAssociatedTag> <https://brickschema.org/schema/BrickTag#Status> .
 <https://w3id.org/open-control/brick> <http://purl.org/dc/terms/creator> "Open Control contributors" .
 <https://w3id.org/open-control/brick> <http://purl.org/dc/terms/description> "Shared building controls vocabulary for Open Control."@en .
 <https://w3id.org/open-control/brick> <http://purl.org/dc/terms/license> <https://spdx.org/licenses/Apache-2.0.html> .
