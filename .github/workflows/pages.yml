@@ -1,0 +1,85 @@
+name: Publish extension Turtle
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Annotated release tag on main
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+    steps:
+      - name: Require a SemVer tag
+        run: |
+          export LC_ALL=C
+          num='(0|[1-9][0-9]*)'
+          pre="($num|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          meta='[0-9A-Za-z-]+'
+          semver="^v$num\\.$num\\.$num(-$pre(\\.$pre)*)?(\\+$meta(\\.$meta)*)?$"
+          [[ $TAG =~ $semver ]] || { echo 'Expected v<semver> release tag' >&2; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      # The first release predates this workflow, so no build script is needed from the tag.
+      - name: Verify release and stage Turtle
+        run: |
+          fail() { echo "$1" >&2; exit 1; }
+          ref="refs/tags/$TAG"
+          [[ $(git cat-file -t "$ref") == tag ]] || fail 'Expected an annotated tag'
+          commit=$(git rev-parse --verify "$ref^{commit}")
+          [[ $(git rev-parse HEAD) == "$commit" ]] || fail 'Checkout does not match tag'
+          if [[ $GITHUB_EVENT_NAME == push ]]; then
+            [[ $(git rev-parse --verify "$GITHUB_SHA^{commit}") == "$commit" ]] || fail 'Tag moved since push'
+          fi
+          git merge-base --is-ancestor "$commit" origin/main || fail 'Release is not on origin/main'
+          (
+            cd dist
+            sha256sum -c brick-extension.nt.sha256
+            sha256sum brick-extension.nt | cmp - brick-extension.nt.sha256
+          )
+          source=extensions/brick_extension_oco.ttl
+          [[ -f $source && ! -L $source ]] || fail 'Expected a regular Turtle file'
+          version=$(grep 'owl:versionInfo' "$source") || fail 'Missing owl:versionInfo'
+          [[ $version == "    owl:versionInfo \"${TAG#v}\" ;" ]] || fail 'owl:versionInfo must match the tag'
+          mkdir _site
+          git show "$commit:$source" > _site/brick.ttl
+          cmp "$source" _site/brick.ttl
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site/
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

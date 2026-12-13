@@ -47,7 +47,8 @@ Release by PR from `development` to `main` using a merge commit once
 - Keep absolute home paths, UUID-shaped strings and secrets out of tracked files.
 - Record the licence before copying upstream content. Never commit licensed
   ASHRAE text.
-- `.agents/gate.sh` is the single source of gate commands. Workflows only
-  call it. Pin actions by full commit SHA.
+- `.agents/gate.sh` is the single source of gate commands. The CI gate
+  workflows only call it. The Pages workflow separately verifies and
+  publishes release tags. Pin actions by full commit SHA.
 - The workflow set is closed: add a contract in `tools/check/src/workflow.rs` before adding a workflow.
 - Consumers pin producers. Advance a pin when the consumer needs a feature.

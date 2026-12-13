@@ -41,7 +41,7 @@ fn check(path: &str) -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let mut required = vec![workflow::PR, workflow::RELEASE];
+    let mut required = vec![workflow::PR, workflow::RELEASE, workflow::PAGES];
     for entry in io::stdin().lock().split(0) {
         let path = String::from_utf8(entry?)?;
         check(&path).map_err(|e| format!("{path}: {e}"))?;

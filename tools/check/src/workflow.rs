@@ -1,11 +1,14 @@
-//! Check action pins and the two workflows that supply the required status.
+//! Check the two required-status workflows and the separate Pages deployment.
 
 use yaml_serde::Value;
 
 pub const PR: &str = ".github/workflows/pr-gate.yml";
 pub const RELEASE: &str = ".github/workflows/release-gate.yml";
+pub const PAGES: &str = ".github/workflows/pages.yml";
 
-fn check_action(action: &str) -> Result<(), String> {
+mod pages;
+
+fn check_action(action: &str) -> Result<&str, String> {
     let (name, sha) = action.split_once('@').ok_or("missing action pin")?;
     if !name.contains('/')
         || name.split('/').any(|part| {
@@ -20,7 +23,7 @@ fn check_action(action: &str) -> Result<(), String> {
     if sha.len() != 40 || !sha.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
         return Err("uses must pin a full lowercase commit SHA".into());
     }
-    Ok(())
+    Ok(name)
 }
 
 fn check_node(node: &Value, aggregate: bool) -> Result<(), String> {
@@ -48,6 +51,7 @@ fn yaml(text: &str) -> Result<Value, String> {
 
 pub fn validate(path: &str, text: &str) -> Result<(), String> {
     let (triggers, command) = match path {
+        PAGES => return pages::validate(yaml(text)?),
         PR => (
             "pull_request: {branches: [development]}\nworkflow_dispatch:",
             "bash .agents/gate.sh",

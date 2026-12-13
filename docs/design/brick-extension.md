@@ -17,6 +17,8 @@ it does not host the graph.
 Use `oco:` = `https://w3id.org/open-control/brick#`; omit `#`
 for the ontology IRI. First publish the Turtle on this repository's GitHub
 Pages at `https://jscott3201.github.io/open-control-ontology/brick.ttl`.
+Serve the authored `extensions/brick_extension_oco.ttl` byte for byte from
+an annotated release tag whose commit is on `main`.
 Verify `Accept: text/turtle` returns Turtle, then submit `ids/open-control/`
 with a 302 rule matching `^brick$` (fragments stay client-side), maintainer
 `jscott3201` and contact `jscott3201@gmail.com`. If rejected, seek `open-control-ontology/`
