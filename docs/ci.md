@@ -1,9 +1,11 @@
 # CI and releases
 
 Both workflows run [the gate](../.agents/gate.sh) with full Git history
-so `commit:` pins are checked. Install Git, Bash, rustup, Python 3.10+
-and the Python in `tools/.python-version` (on PATH or discoverable by `uv`).
-The changelog scripts use only the standard library. Stage new files and
+so `commit:` pins are checked. Install Git, Bash, rustup and the Python
+version in `tools/.python-version`. The gate uses that version for both
+changelog checks and pySHACL. If `python3` on PATH doesn't match, the gate
+uses `uv python find "$(cat tools/.python-version)"`. In the examples
+below, substitute the returned path for `python3` in that case. Stage new files and
 run `bash .agents/gate.sh full` before opening a PR. For just the changelog:
 
 ```bash

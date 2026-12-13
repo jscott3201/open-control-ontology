@@ -7,6 +7,16 @@ if [[ $# -gt 1 || ( $mode != pr && $mode != full ) ]]; then
   exit 2
 fi
 
+version=$(cat tools/.python-version)
+python=python3
+if ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
+  python=$(uv python find "$version" 2>/dev/null) || python=''
+  if [[ -z $python ]] || ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
+    echo "The gate requires Python $version on PATH or discoverable by uv" >&2
+    exit 1
+  fi
+fi
+
 if [[ $mode == full ]]; then
   cargo clean --manifest-path tools/Cargo.toml --target-dir tools/target
 fi
@@ -15,9 +25,9 @@ bash .github/scripts/test-scan.sh
 git ls-files --error-unmatch CHANGELOG.md changelog.d/README.md \
   scripts/{changelog,changelog_pin_commits,test_changelog}.py \
   scripts/release/{changelog_notes,test_changelog_notes}.py >/dev/null
-python3 scripts/changelog.py check
-python3 -m unittest discover -s scripts -p 'test_changelog.py'
-python3 -m unittest discover -s scripts/release
+"$python" scripts/changelog.py check
+"$python" -m unittest discover -s scripts -p 'test_changelog.py'
+"$python" -m unittest discover -s scripts/release
 (
   cd tools
   cargo fmt --all -- --check
@@ -56,15 +66,6 @@ git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements
 (
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
-  version=$(cat tools/.python-version)
-  python=python3
-  if ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
-    python=$(uv python find "$version" 2>/dev/null) || python=''
-  fi
-  if [[ -z $python ]] || ! actual=$("$python" --version 2>/dev/null) || [[ $actual != "Python $version" ]]; then
-    echo "SHACL qualification requires Python $version" >&2
-    exit 1
-  fi
   "$python" -m venv "$scratch/venv"
   export PATH="$scratch/venv/bin:$PATH"
   python -m pip install --disable-pip-version-check -q --require-hashes --only-binary=:all: -r tools/requirements.txt
