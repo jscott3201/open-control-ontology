@@ -7,8 +7,13 @@ RealEstateCore pieces and ASHRAE 223P alignments. Engine code belongs in
 
 ## Start here
 
-Read the [scope](README.md), the assigned issue and its milestone tracking
-issue, including comments. Check dependencies before starting. Use Rust and
+Read the [scope](README.md) and the assigned issue with its comments.
+Issues are tracked in Linear, team `OCL` (shared with `open-control-library`):
+open a new issue on GitHub, and it arrives there. Issues open on 2026-12-17
+were renumbered (`#4` is `OCL-248`, `#10` is `OCL-249`); `#N` always means
+GitHub. Work only from an issue in status Ready; a `Needs decision` issue
+waits for a comment that begins "Decision (owner, date)". Only the lead
+session writes to Linear. Check dependencies before starting. Use Rust and
 Oxigraph's RDF crates for ontology tooling.
 
 ## Issue → branch → PR → merge
