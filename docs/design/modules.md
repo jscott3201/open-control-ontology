@@ -305,9 +305,9 @@ so the current checker was run on one-term probes appended to the extension:
 | `core` header with another version, or a header for a second ontology IRI | Refused |
 
 So the schedule class can already be the range of a relation, which corrects the
-review comment of 2026-12-19 on #36. Neither
-`rec:Space` nor the deprecated `brick:Location` can be its domain. These probes ran
-the declaration checks only, not Shifty or pySHACL.
+review comment of 2026-12-19 on #36. Neither `rec:Space` nor the deprecated
+`brick:Location` can be its domain. These probes ran the declaration checks only,
+not Shifty or pySHACL.
 
 **Proposed rules, per module and never for `core`:**
 
@@ -321,10 +321,9 @@ the declaration checks only, not Shifty or pySHACL.
   host's claim levels do not: they stay in the host's files.
 - **Tags.** The checker now requires Brick tags on every class, except one directly
   below `brick:Class` such as `oco:DerivationFunction`. Outside `core` they stay
-  required below
-  `brick:Point` and `brick:Equipment` and become optional elsewhere, because Brick
-  has no tag for a case, a claim or a program. This changes the checker's class
-  rules; `core` keeps today's.
+  required below `brick:Point` and `brick:Equipment` and become optional elsewhere,
+  because Brick has no tag for a case, a claim or a program. This changes the
+  checker's class rules; `core` keeps today's.
 - **Header.** Each module has one header, with its own IRI and version, and the
   import of §3.
 - **`core` is loaded** when a module's declarations are checked, so that a module
