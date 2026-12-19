@@ -84,11 +84,11 @@ pub(super) enum Error {
     #[error("module {0}: {1}")]
     Version(String, String),
     #[error(
-        "no base release to compare versions with: {0}; run git fetch {1}--tags origin +main:refs/remotes/origin/main"
+        "no base release to compare versions with: {0}; a plain fetch may not update origin/main, so run git fetch {1}--tags origin +main:refs/remotes/origin/main"
     )]
     NoRelease(String, &'static str),
     #[error(
-        "tag {0} is not a release: its commit {1}; delete it with git tag -d {0} and git push --delete origin {0}, then tag the release commit"
+        "tag {0} is not a release: its commit {1}. The local tag may be out of date: run git fetch --tags --force origin +main:refs/remotes/origin/main, then check again. Only if this remains, delete the tag with git tag -d {0} and, if origin has it, git push --delete origin refs/tags/{0}; then tag the release commit"
     )]
     WrongTag(String, String),
     #[error("missing")]

@@ -485,7 +485,7 @@ fn reviewed_edges_need_live_endpoints_and_new_information() {
     );
 }
 
-const PROPERTY: &str = r#"
+pub(crate) const PROPERTY: &str = r#"
 oco:limit a owl:DatatypeProperty ; rdfs:domain brick:Status ; rdfs:range xsd:integer ;
     rdfs:label "Limit"@en ; skos:definition "Limit value"@en .
 "#;

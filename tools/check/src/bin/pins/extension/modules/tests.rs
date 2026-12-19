@@ -1,7 +1,7 @@
 //! Run the version rule and the manifest on synthetic modules in real repositories.
 
 use super::*;
-use crate::extension::tests::{brick, class, header_fixture, measured};
+use crate::extension::tests::{PROPERTY, brick, class, header_fixture, measured};
 use crate::extension::{Mode, load, run_modules};
 use std::fs;
 use std::path::PathBuf;
@@ -41,6 +41,13 @@ impl Repo {
         ));
         fs::create_dir(&root).unwrap();
         Self { root }
+    }
+
+    fn clone(&self, options: &[&str]) -> Self {
+        let clone = Self::empty();
+        let url = format!("file://{}", self.root.display());
+        clone.git(&[&["clone", "-q"], options, &[&url, "."]].concat());
+        clone
     }
 
     fn unreleased() -> Self {
@@ -220,7 +227,7 @@ fn each_triple_of_a_term_counts() {
         let header = header_fixture().replace("\"0.1.0\"", &format!("\"{version}\""));
         repo.write(CORE.source, &(header + body));
     };
-    let released = format!("{term}{note}");
+    let released = format!("{term}{note}{PROPERTY}");
     core("0.1.1", &released);
     repo.accept(ONE);
     repo.release("v0.2.0");
@@ -231,7 +238,9 @@ fn each_triple_of_a_term_counts() {
         released.replace("\"Note\"@en", "\"Note\""),
         released.replace("tag:Point", "tag:Point, tag:Status"),
         format!("{released}oco:Sample_Status rdfs:comment \"More\"@en ."),
-        term.clone(),
+        released.replace(note, ""),
+        released.replace("\"Limit value\"", "\"Changed\""),
+        released.replace(PROPERTY, ""),
         released.clone() + &class("Other_Status", "brick:Status"),
         String::new(),
     ] {
@@ -388,7 +397,7 @@ fn no_release_to_compare_with_is_refused() {
     repo.refuse(ONE, "origin/main");
     repo.git(&["commit", "-q", "--allow-empty", "-m", "untagged"]);
     repo.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let none = "no vX.Y.Z tag is merged into origin/main; run git fetch --tags origin +main:refs/remotes/origin/main";
+    let none = "no vX.Y.Z tag is merged into origin/main; a plain fetch may not update origin/main, so run git fetch --tags origin +main:refs/remotes/origin/main";
     repo.refuse(ONE, none);
     repo.release("v0.1.0-rc.1");
     repo.refuse(ONE, none);
@@ -404,7 +413,7 @@ fn only_the_first_release_may_lack_a_manifest() {
     repo.release("v0.2.0");
     repo.refuse(
         ONE,
-        "tag v0.2.0 is not a release: its commit has no dist/modules.json; delete it with git tag -d v0.2.0",
+        "tag v0.2.0 is not a release: its commit has no dist/modules.json. The local tag may be out of date",
     );
 }
 
@@ -414,9 +423,10 @@ fn tag_on_another_releases_commit_is_refused() {
     // Left in place, v0.3.0 would stay the base after v0.2.1, and hide its versions.
     repo.tag_main("v0.3.0");
     repo.source(&OPERATIONS, "0.1.1", "Changed");
-    let wrong = "tag v0.3.0 is not a release: its commit holds release \"0.2.0\"; delete it with \
-                 git tag -d v0.3.0 and git push --delete origin v0.3.0, then tag the release commit";
-    repo.refuse(TWO, wrong);
+    repo.refuse(
+        TWO,
+        "tag v0.3.0 is not a release: its commit holds release \"0.2.0\". ",
+    );
     repo.git(&["tag", "-d", "v0.3.0"]);
     repo.accept(TWO);
     repo.release("v0.2.1");
@@ -425,6 +435,31 @@ fn tag_on_another_releases_commit_is_refused() {
         TWO,
         "triples differ from v0.2.1: expected owl:versionInfo higher than 0.1.1",
     );
+}
+
+/// The check reads the local tag, which can be older than a corrected one on
+/// `origin`. Deleting first would remove the correct tag there.
+#[test]
+fn wrong_tag_is_fetched_again_before_it_is_deleted() {
+    let origin = Repo::with_operations();
+    origin.git(&["branch", "-M", "main"]);
+    origin.git(&["tag", "-a", "-m", "wrong", "v0.3.0"]);
+    let clone = origin.clone(&["--single-branch"]);
+    origin.git(&["tag", "-d", "v0.3.0"]);
+    origin.release("v0.3.0");
+
+    let error = clone.run(Mode::Check, TWO).unwrap_err().to_string();
+    let steps = [
+        "run git fetch --tags --force origin +main:refs/remotes/origin/main, then check again",
+        "Only if this remains, delete the tag with git tag -d v0.3.0",
+        "if origin has it, git push --delete origin refs/tags/v0.3.0",
+        "then tag the release commit",
+    ]
+    .map(|step| error.find(step).expect(step));
+    assert!(steps.is_sorted(), "{error}");
+    let main = "+main:refs/remotes/origin/main";
+    clone.git(&["fetch", "-q", "--tags", "--force", "origin", main]);
+    clone.run(Mode::Check, TWO).unwrap();
 }
 
 /// The refusal's own command has to work in the clone that was refused.
@@ -436,16 +471,14 @@ fn advice_repairs_shallow_and_single_branch_clones() {
     origin.git(&["add", "-A"]);
     origin.git(&["commit", "-q", "-m", "untagged"]);
     origin.git(&["branch", "main"]);
-    let url = format!("file://{}", origin.root.display());
     for options in [
         &["--single-branch"][..],
         &["--depth", "1"],
         &["--depth", "1", "--branch", "main"],
     ] {
-        let clone = Repo::empty();
-        clone.git(&[&["clone", "-q"], options, &[&url, "."]].concat());
+        let clone = origin.clone(options);
         let error = clone.run(Mode::Check, ONE).unwrap_err().to_string();
-        let (_, command) = error.split_once("; run git ").expect(&error);
+        let (_, command) = error.split_once("so run git ").expect(&error);
         clone.git(&command.split(' ').collect::<Vec<_>>());
         clone.run(Mode::Check, ONE).unwrap();
     }

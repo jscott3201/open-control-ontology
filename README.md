@@ -90,7 +90,7 @@ the one released; if they don't, it must be the same
 fetch the release tags, then regenerate the consumer files and the manifest:
 
 ```sh
-git fetch --tags origin
+git fetch --tags origin +main:refs/remotes/origin/main
 cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
 (cd dist && shasum -a 256 -c brick-extension.nt.sha256)
 ```

@@ -19,10 +19,21 @@ python3 -m unittest discover -s scripts/release
 A module's `owl:versionInfo` follows its own triples, not the release tag.
 The gate compares each module with the last release: the highest `vX.Y.Z`
 tag merged into `origin/main`, prereleases left out. It reads that tag from
-the local clone, so fetch first with `git fetch --tags origin`. Without such
-a tag the gate fails and prints the command that also works in a shallow or
-single-branch clone. It fails too when the manifest at that tag names another
-release, because a wrong tag would stay the base and hide later changes.
+the local clone, so fetch each time before you run the gate:
+
+```bash
+git fetch --tags origin +main:refs/remotes/origin/main
+```
+
+In a single-branch clone a plain `git fetch` does not update `origin/main`,
+and the gate would compare with an old release. A shallow clone needs
+`--unshallow` as well, once. Without a release tag the gate fails and prints
+the command for your clone.
+
+It fails too when the manifest at that tag names another release, because a
+wrong tag would stay the base and hide later changes. Follow the steps it
+prints in order: your local tag may be the old one, and deleting first would
+remove a corrected tag from `origin`.
 
 | Module | `owl:versionInfo` must be |
 | --- | --- |
@@ -39,7 +50,9 @@ changes the base only when its tag is pushed, so the gate runs again after
 has the full rule.
 
 The gate also refuses equal triples whose generated file differs from the
-released one: the serialization changed, and consumers pin that digest.
+released one: the serialization changed, and consumers pin that digest. Undo
+the serializer change, or ship it together with a triple change, and so a
+higher version, in each affected module.
 
 `dist/modules.json` is the release manifest. Its `release` is the newest
 version heading in `CHANGELOG.md`, so on `development` it names the last
@@ -95,16 +108,28 @@ release until the next one is assembled.
    - `release-gate.yml` reports `CI OK` for the push to `main`.
    - `git ls-remote --tags origin` lists the previous release. If it does
      not, the gate compared this release with an older one: push that tag,
-     then run the gate on `main` again.
+     then run the gate on `main` again with
+     `gh workflow run release-gate.yml --ref main`.
 
-   After pushing the tag, run the gate again on `development` and on every
-   open pull request, so that each is compared with the new release. A rerun
-   fetches the tags afresh:
+   The tag must be annotated, because Pages refuses any other:
+
+   ```bash
+   git fetch --tags origin +main:refs/remotes/origin/main
+   git tag -a "v$version" -m "Open Control Ontology v$version" origin/main
+   git push origin "refs/tags/v$version"
+   ```
+
+   Then run the gate again on `development` and on every open pull request,
+   so that each is compared with the new release. For a pull request, find
+   the last run of its branch and rerun it, which fetches the tags afresh:
 
    ```bash
    gh workflow run release-gate.yml --ref development
-   gh run rerun RUN_ID # the last PR gate run of each open pull request
+   gh run list --workflow pr-gate.yml --branch BRANCH --limit 1 --json databaseId --jq '.[0].databaseId'
+   gh run rerun RUN_ID
    ```
+
+   GitHub reruns a run for 30 days. A new push to the branch works in any case.
 6. Pushing the annotated release tag triggers [Pages](../.github/workflows/pages.yml).
    The workflow checks the tag's commit against `origin/main`, the tag
    against `release` in `dist/modules.json` and the N-Triples checksum before
