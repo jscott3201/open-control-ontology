@@ -35,6 +35,8 @@ macro_rules! iri {
 
 #[path = "extension/hierarchy.rs"]
 mod hierarchy;
+#[path = "extension/migration.rs"]
+mod migration;
 #[path = "extension/modules.rs"]
 pub(super) mod modules;
 #[path = "extension/rules.rs"]
@@ -106,6 +108,10 @@ pub(super) enum Error {
     Git(String),
     #[error("invalid release manifest: {0}")]
     Manifest(#[source] serde_json::Error),
+    #[error("invalid migration record: {0}")]
+    Record(#[source] serde_json::Error),
+    #[error("{0}: {1}")]
+    Migration(String, String),
     #[error("unsupported release manifest revision {0}")]
     Revision(u32),
     #[error("CHANGELOG.md: {0}")]
@@ -419,6 +425,15 @@ fn artifact(root: &Path, name: &str, bytes: &[u8], mode: Mode) -> Result<(), Err
     Ok(())
 }
 
+/// A file of N-Triples and the sidecar with its SHA-256, which is returned.
+fn triples(root: &Path, name: &str, bytes: &[u8], mode: Mode) -> Result<String, Error> {
+    let file = name.rsplit('/').next().unwrap_or(name);
+    let digest = format!("{:x}  {file}\n", Sha256::digest(bytes));
+    artifact(root, name, bytes, mode)?;
+    artifact(root, &format!("{name}.sha256"), digest.as_bytes(), mode)?;
+    Ok(digest)
+}
+
 /// Build every module from its source, without reading `dist/` or the history.
 pub(super) fn load(
     root: &Path,
@@ -473,19 +488,15 @@ pub(super) fn run(
     modules: &'static [Module],
 ) -> Result<Vec<Built>, Error> {
     let built = load(root, brick, modules)?;
-    let manifest = modules::manifest(root, &built)?;
-    // Before any output: a refused version leaves no half-written release.
-    modules::check_versions(root, &built)?;
-    for Built { module, document } in &built {
-        let file = module.output.rsplit('/').next().unwrap_or(module.output);
-        let digest = format!("{:x}  {file}\n", Sha256::digest(&document.bytes));
-        artifact(root, module.output, &document.bytes, mode)?;
-        artifact(
-            root,
-            &format!("{}.sha256", module.output),
-            digest.as_bytes(),
-            mode,
-        )?;
+    let last = modules::last_release(root)?;
+    modules::check_versions(&last, &built)?;
+    let records = migration::records(root, &last, &built, brick)?;
+    let manifest = modules::manifest(root, &built, &records)?;
+    // Nothing is written before this point, so a refusal leaves no half-written
+    // release.
+    for (Built { module, document }, record) in built.iter().zip(&records) {
+        let digest = triples(root, module.output, &document.bytes, mode)?;
+        artifact(root, &migration::path(module), record, mode)?;
         println!(
             "Module {} {}: {} bytes, {}",
             module.name,
@@ -494,6 +505,9 @@ pub(super) fn run(
             digest.trim()
         );
     }
+    let union = modules::union(&built);
+    let digest = triples(root, modules::UNION, &union, mode)?;
+    println!("Union: {} bytes, {}", union.len(), digest.trim());
     artifact(root, modules::MANIFEST, &manifest, mode)?;
     Ok(built)
 }

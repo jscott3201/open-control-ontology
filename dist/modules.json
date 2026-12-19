@@ -8,7 +8,11 @@
       "namespace": "https://w3id.org/open-control/brick#",
       "version": "0.1.0",
       "path": "dist/brick-extension.nt",
-      "sha256": "7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7"
+      "sha256": "7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7",
+      "migration": {
+        "path": "dist/core.migration.json",
+        "sha256": "fbf21645bd99cb3f2643e4869b35439f97fd0c28f0cd23b0c9950ddc95a8a2e4"
+      }
     }
   },
   "alignments": {}

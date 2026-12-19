@@ -58,6 +58,49 @@ higher version, in each affected module.
 version heading in `CHANGELOG.md`, so on `development` it names the last
 release until the next one is assembled.
 
+`dist/open-control.nt` is the union: the distinct triples of every module in the
+`oco:` namespace. Pages publishes it for readers. The manifest does not list it,
+because nobody pins it.
+
+## Migration records
+
+A site stores `oco:` IRIs in its data. `dist/<module>.migration.json` tells it what
+to change when it advances its pin. The record covers one step of the module:
+`from` is its version in the last release before the change, `to` is its version
+now. The [module design](design/modules.md#5-checks-and-migration-records) has
+the full rule.
+
+A term is a class, a relation or an individual. A shape is not one. When a pull
+request removes, renames or moves a term:
+
+1. Change the Turtle source, and raise the module's `owl:versionInfo`.
+2. Open the record of the module that the term leaves. It already exists, and may
+   still hold the entries of the last release. Leave those: step 4 removes them.
+3. Add one entry for each term that the module no longer declares:
+
+   | What happened | List | Entry |
+   | --- | --- | --- |
+   | The same meaning has a new IRI | `renamed` | `{"from": "<old IRI>", "to": "<new IRI>"}` |
+   | Another term is to be used instead, but its meaning differs | `replaced` | `{"from": "<old IRI>", "to": "<other IRI>"}` |
+   | The same IRI is now declared by another module | `moved` | `{"iri": "<IRI>", "to": "<module>"}` |
+   | There is no successor | `retired` | `{"iri": "<IRI>"}` |
+
+   Write full IRIs. Use `replaced`, not `renamed`, if a person has to look at each
+   use: a program may apply `renamed` by itself. Both names in `renamed` must be
+   the same kind of term. The new term must be one that a module declares now, or
+   a class of the pinned `Brick.ttl` that is neither retired nor an alias.
+4. Run `pins --write-extension` as in [the README](../README.md#contribute-a-class).
+   It sets the record's own `from` and `to`, sorts the lists and leaves out the
+   entries of the last release. Do not set those two versions by hand.
+
+Added terms need no entry. The command and the gate compare with the last release,
+so they find every removed term. They refuse a missing entry, a second one for the
+same term, and one for a term that was not removed. Each message names the term and
+the list. A refusal writes nothing, so your entries stay as you wrote them.
+
+A module that does not differ from the last release keeps that release's record,
+byte for byte. Between two releases, all changes of a module go into one record.
+
 ## Add a module
 
 `core` keeps its revision 1 rules. Every other module is checked beside
@@ -78,7 +121,9 @@ takes it through these same steps in a test tree. One pull request adds:
    [`modules.rs`](../tools/check/src/bin/pins/extension/modules.rs): a constant
    like `SYNTHETIC`, added to `MODULES` after `CORE`.
    - `name` is `<module>`, `iri` the header's IRI, `source` the file of step 1
-     and `output` `dist/<module>.nt`. `namespace` is `iri!(oco, "")`.
+     and `output` `dist/<module>.nt`. `namespace` is `iri!(oco, "")`. The name is
+     lowercase words joined by hyphens, because Pages publishes `<module>.ttl`. It
+     is not `brick`, `brick-extension` or `open-control`, which other files use.
    - `parents`, `domains` and `ranges` list the upstream classes that the module
      needs in each role, and no others. Its own classes and those of `core` need
      no entry.
@@ -97,12 +142,12 @@ takes it through these same steps in a test tree. One pull request adds:
      case. `expected/declarations.json` is the one for the module's own classes,
      which must conform.
 4. **The tracked files** in [the gate](../.agents/gate.sh), in the list that
-   starts with `pins/upstream.json`: the source, the consumer file, its checksum
-   and the fixtures.
+   starts with `pins/upstream.json`: the source, the consumer file, its checksum,
+   `dist/<module>.migration.json` and the fixtures.
 5. **A changelog [fragment](../changelog.d/README.md)**.
 
-Then generate the consumer file, its checksum and the manifest, stage everything
-and run the gate:
+Then generate the consumer file, its checksum, its first migration record, the
+union and the manifest. Stage everything and run the gate:
 
 ```bash
 git fetch --tags origin +main:refs/remotes/origin/main
@@ -204,9 +249,12 @@ QUDT, `core` and itself. The run stops at the first problem:
    cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
    ```
 
-   Only `release` should change. Stage the manifest, the changelog and the
-   fragment deletions. Run the full gate and merge the preparation PR into
-   `development`.
+   Only `release` should change. The [migration records](#migration-records) do
+   not: each was written when its module changed. Read the records whose module has
+   a new version, and check that `### Migration notes` tells people the same.
+
+   Stage the manifest, the changelog and the fragment deletions. Run the full gate
+   and merge the preparation PR into `development`.
 3. Fetch `origin`. Check `git merge-base --is-ancestor origin/main origin/development`.
    If it fails, follow the [sync procedure](../AGENTS.md#release) first.
    Open the release PR from `development` to `main`. Use a merge commit
@@ -251,12 +299,22 @@ QUDT, `core` and itself. The run stops at the first problem:
 
    GitHub reruns a run for 30 days. A new push to the branch works in any case.
 6. Pushing the annotated release tag triggers [Pages](../.github/workflows/pages.yml).
-   The workflow checks the tag's commit against `origin/main`, the tag
-   against `release` in `dist/modules.json` and the N-Triples checksum before
-   publishing the authored Turtle.
-   After deployment, verify HTTP 200 and `content-type: text/turtle; charset=utf-8`:
+   The workflow checks the tag's commit against `origin/main` and the tag
+   against `release` in `dist/modules.json`. It checks the N-Triples checksums and
+   compares the union with the files of its modules. It builds nothing from the tag.
+   Then it publishes:
+
+   | File | Content |
+   | --- | --- |
+   | `open-control.ttl` | The union, `dist/open-control.nt`. N-Triples is also Turtle |
+   | `brick.ttl` | The authored Turtle of `core` |
+   | `<module>.ttl` | The authored Turtle of each other module in the manifest |
+
+   After deployment, verify HTTP 200 and `content-type: text/turtle; charset=utf-8`
+   for each file:
 
    ```bash
+   curl -sI -H 'Accept: text/turtle' https://jscott3201.github.io/open-control-ontology/open-control.ttl
    curl -sI -H 'Accept: text/turtle' https://jscott3201.github.io/open-control-ontology/brick.ttl
    ```
 

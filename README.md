@@ -35,7 +35,7 @@ Running the graph requires no ontology download.
 | Task | Use |
 | --- | --- |
 | Identify a class | Expand `oco:` to `https://w3id.org/open-control/brick#`. The namespace identifies terms even while [redirect registration is pending](https://github.com/jscott3201/open-control-ontology/issues/10). |
-| Read the vocabulary | [Published Turtle](https://jscott3201.github.io/open-control-ontology/brick.ttl) is the human-readable source served by GitHub Pages. |
+| Read the vocabulary | [Published Turtle](https://jscott3201.github.io/open-control-ontology/brick.ttl) is the human-readable source served by GitHub Pages. From the release after `v0.1.0`, Pages also serves `open-control.ttl`: every `oco:` module in one file, for readers and not for pins. |
 | Reproduce a binding | Pin the [v0.1.0 commit](https://github.com/jscott3201/open-control-ontology/tree/v0.1.0), its `dist/brick-extension.nt` and the SHA-256 below. The sorted N-Triples and Turtle have different bytes. |
 
 The [library's v0.3.0 pin record](https://github.com/jscott3201/open-control-library/blob/v0.3.0/routines/ontology/ontology-pins.json#L46-L56)
@@ -67,6 +67,48 @@ your own pins. A module's `owl:versionInfo` changes only when its triples do,
 so two releases can carry the same module version. Read the manifest from a
 release tag: on `development` it names the last release, not the next one.
 
+These releases also carry:
+
+| File | Use |
+| --- | --- |
+| `dist/open-control.nt` and `.sha256` | The triples of all `oco:` modules in one file, for readers. Do not pin it: pin each module's own file. The manifest does not list it. |
+| `dist/<module>.migration.json` | The terms that the module no longer declares, for a site that stores their IRIs. The manifest has its path and SHA-256 in `migration`. |
+
+## Advance your pin
+
+Your data holds `oco:` IRIs, and a later release can rename or remove some. Read
+each module's migration record when you advance:
+
+1. Take the module's `version` in the manifest of your old tag and of the new one.
+   If they are equal, stop: no term of that module changed. `v0.1.0` has no
+   manifest; its only module is `core` 0.1.0.
+2. Read the record at the new tag. It covers one step, `from` one version `to` the
+   next. If `from` is not your version, read the records at the release tags
+   between, until one starts at your version. Apply them oldest first.
+3. Apply the lists. Terms that are not listed stay as they are.
+
+| List | What to do |
+| --- | --- |
+| `renamed` | Replace the IRI `from` with `to`. The meaning is the same. |
+| `replaced` | Look at each use of `from`, and use `to` where it fits. The meaning differs. |
+| `moved` | Change no data. The module in `to` now declares the term, so load that module. |
+| `retired` | Find each use of `iri` and decide. There is no successor. |
+
+**Brick's own changes are not in these records.** If `upstream_sha256` differs
+between the two tags, compare the Brick `version` in `pins/upstream.json` at each.
+Then look up your Brick and REC classes in the new `Brick.ttl`. In the pinned
+Brick 1.5.0:
+
+- `owl:deprecated true` marks a retired term. There are 250: 227 of Brick's and 23
+  of REC's.
+- `brick:isReplacedBy` names one replacement for 243 of them. No replacement is
+  itself retired. Four others have only a message, in
+  `brick:deprecationMitigationMessage`, and `brick:Photovoltaic_Array` has neither.
+- `brick:deprecation` is used for the last two, `brick:powerComplexity` and
+  `brick:powerFlow`. It holds a message and a SHACL rule that rewrites the relation.
+- `brick:aliasOf` is not a deprecation. It links 106 classes to the primary class
+  of the same meaning. Check that class too: five of them are retired.
+
 ## Scope and upstream data
 
 The first release covers the Brick extension. Separate RealEstateCore work
@@ -87,7 +129,9 @@ Edit [the Turtle source](extensions/brick_extension_oco.ttl). If its triples
 now differ from the last release, its `owl:versionInfo` must be higher than
 the one released; if they don't, it must be the same
 ([module versions](docs/ci.md#module-versions)). From the repository root,
-fetch the release tags, then regenerate the consumer files and the manifest:
+fetch the release tags, then regenerate the files in `dist/`. If you removed or
+renamed a term, add an entry to its module's
+[migration record](docs/ci.md#migration-records) first:
 
 ```sh
 git fetch --tags origin +main:refs/remotes/origin/main
@@ -96,8 +140,8 @@ cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extens
 ```
 
 `pins --check-extension` runs in the gate. Both modes verify the pins first,
-refuse a module version that breaks the rule and use the same parsed Brick
-triples. The checker reads at most 1 MiB of
+refuse a module version or a migration record that breaks its rule, and use the
+same parsed Brick triples. The checker reads at most 1 MiB of
 source, accepts up to 32,768 distinct triples and bounds expanded N-Triples
 at 8 MiB including repeats. It sorts distinct UTF-8 lines by byte, including
 one LF per line. The gate compares every file against fresh bytes in memory.
