@@ -149,7 +149,7 @@ pub(super) enum Lint {
     )]
     Target(String),
     #[error(
-        "{0}: expected a class of this module, of the one it imports or of the pinned Brick.ttl; sh:node, sh:not and sh:qualifiedValueShape also take a shape"
+        "{0}: expected a class of this module, of the one it imports or one that the pinned Brick.ttl declares, not only uses; sh:node, sh:not and sh:qualifiedValueShape also take a shape"
     )]
     Unknown(String),
     #[error("expected a parent path to a declared Brick class")]

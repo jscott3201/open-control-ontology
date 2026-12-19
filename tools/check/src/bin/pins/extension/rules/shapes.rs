@@ -12,6 +12,11 @@ fn terms() -> String {
         + &property("Object", "oco:Thing", "oco:Phase")
         + &property("Datatype", "oco:Thing", "xsd:integer").replace("oco:probe", "oco:number")
         + &holder("Named", "NodeShape", "sh:nodeKind sh:IRI")
+        + &holder(
+            "Sized",
+            "PropertyShape ; sh:path brick:hasPart",
+            "sh:maxCount 1",
+        )
 }
 
 fn holder(name: &str, kind: &str, more: &str) -> String {
@@ -151,12 +156,18 @@ fn a_class_that_a_shape_names_exists_and_is_not_retired() {
                 unknown(p, "<https://w3id.org/rec#NoSuch>".into()),
             ),
             ("<urn:site:class>", unknown(p, "<urn:site:class>".into())),
+            // A class that `Brick.ttl` uses but does not declare.
+            (
+                "<http://qudt.org/schema/qudt/QuantityKind>",
+                unknown(p, "<http://qudt.org/schema/qudt/QuantityKind>".into()),
+            ),
             (
                 "\"brick:Equipment\"",
                 unknown(p, "\"brick:Equipment\"".into()),
             ),
             // Shapes that are no class.
             ("oco:Named", class_only(oco("Named"))),
+            ("oco:Sized", class_only(oco("Sized"))),
             ("bsh:AreaShape", class_only(area.into())),
         ] {
             for body in holders(&format!("sh:{p} {value}")) {

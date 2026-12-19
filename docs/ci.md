@@ -122,8 +122,10 @@ bash .agents/gate.sh full
 | Class that a shape names, as in `sh:class` | Not checked | A class of the pinned `Brick.ttl`, of its own or of `core` |
 
 A listed class, and one that a shape names, must exist in the pinned
-`Brick.ttl`, which includes REC, and may be neither retired nor an alias. In
-every module the checks for labels, definitions, name suffixes, datatypes,
+`Brick.ttl`, which includes REC, and may be neither retired nor an alias.
+`Brick.ttl` also uses some classes that it does not declare, such as
+`qudt:QuantityKind` and `qudt:Unit`. A shape cannot name those yet; open an issue
+if your module needs one. In every module the checks for labels, definitions, name suffixes, datatypes,
 cycles, disjoint classes and blank nodes are the same.
 
 Two modules may not declare the same name, and a module may not use a term of
