@@ -58,6 +58,52 @@ higher version, in each affected module.
 version heading in `CHANGELOG.md`, so on `development` it names the last
 release until the next one is assembled.
 
+## Add a module
+
+`core` keeps its revision 1 rules. Every other module is checked beside
+`core` under rules of its own, which its entry in
+[`modules.rs`](../tools/check/src/bin/pins/extension/modules.rs) holds as data.
+The [module design](design/modules.md#5-checks-and-migration-records) has the
+reasons. One pull request adds all of this:
+
+1. **The source**, `extensions/<module>.ttl`. Its one header has the module's
+   ontology IRI, `owl:versionInfo "0.1.0"` and one import,
+   `https://w3id.org/open-control/brick`. Every term has one
+   `rdfs:isDefinedBy` link to the module's IRI.
+2. **The entry** in `MODULES`, with the names of its files, its rules and
+   its fixtures. List only the upstream classes that the module needs.
+3. **The fixtures**, in the directory that the entry names, such as
+   `tests/<module>`. `expected/` needs a report for every case and for
+   `declarations`. Every class of the module must be used in an instance
+   fixture that conforms, and a SHACL component that neither Brick nor `core`
+   uses must fail in one. Both validators run on Brick, QUDT, `core` and the
+   module.
+4. **The tracked files** in [the gate](../.agents/gate.sh): the source, the
+   consumer file, its checksum and the fixtures.
+
+Then generate the consumer file with `pins --write-extension`, as in
+[the README](../README.md#contribute-a-class).
+
+| Rule | `core` | Another module |
+| --- | --- | --- |
+| Parent or domain | Any live Brick class, or a class of `core` | An upstream class that its rules list for that role, or a class of its own or of `core` |
+| Range of a relation | `brick:Class`, or a class of `core` | As for a parent or domain |
+| Individuals | Of `oco:DerivationFunction` | Of one class that the module itself declares |
+| Brick tags | On every class but a registry under `brick:Class` | Below `brick:Point` and `brick:Equipment`; optional elsewhere |
+| Names that Brick uses | Refused for classes | Refused for every term |
+
+A listed class must exist in the pinned `Brick.ttl`, and may be neither retired
+nor an alias. In every module the checks for labels, definitions, name
+suffixes, datatypes, cycles, disjoint classes and blank nodes are the same.
+
+Two modules may not declare the same name, and a module may not use a term of
+any module but `core`. A need for that is a sign that the term belongs in
+`core`, or that the two are one module.
+
+The [synthetic module](../tools/check/tests/modules/synthetic/extension.ttl) is
+an example with each kind of term. It is never shipped. The gate adds it to a
+test tree and takes it through the same steps.
+
 ## Release
 
 1. From an up-to-date `development` with full history, create a release

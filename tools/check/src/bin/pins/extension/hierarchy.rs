@@ -114,14 +114,24 @@ impl Brick {
         }
     }
 
-    pub(super) fn live(&self, s: &str) -> Result<(), Lint> {
+    /// A class of the pinned `Brick.ttl`, whatever its namespace, that is neither
+    /// retired nor an alias.
+    pub(super) fn usable(&self, s: &str) -> Result<(), Lint> {
         if self.retired.contains(s) {
             return Err(Lint::Deprecated);
         }
         if self.aliases.contains(s) {
             return Err(Lint::Alias);
         }
-        if !s.starts_with(iri!(brick, "")) || !self.classes.contains(s) {
+        if !self.classes.contains(s) {
+            return Err(Lint::Parent);
+        }
+        Ok(())
+    }
+
+    pub(super) fn live(&self, s: &str) -> Result<(), Lint> {
+        self.usable(s)?;
+        if !s.starts_with(iri!(brick, "")) {
             return Err(Lint::Parent);
         }
         Ok(())
@@ -172,16 +182,18 @@ fn ancestors(start: &str, edges: &Edges) -> Names {
 // Each entry requires a domain rationale here in review. The valve edge is deferred.
 const REVIEWED: &[(&str, &str)] = &[];
 
-pub(super) fn validate(graph: &Graph, brick: &Brick) -> Result<Edges, Error> {
-    check(graph, brick, REVIEWED)
+pub(super) fn validate(scope: &Scope) -> Result<Edges, Error> {
+    check(scope, REVIEWED)
 }
 
-pub(super) fn check(
-    graph: &Graph,
-    brick: &Brick,
-    reviewed: &[(&str, &str)],
-) -> Result<Edges, Error> {
+pub(super) fn check(scope: &Scope, reviewed: &[(&str, &str)]) -> Result<Edges, Error> {
+    let (graph, brick) = (scope.own, scope.brick);
     let mut edges = brick.parents.clone();
+    // The imported module was checked under its own rules.
+    for (s, node) in scope.imported.into_iter().flatten() {
+        let parents = node.values(PARENT).filter_map(named).map(str::to_owned);
+        edges.entry(s.clone()).or_default().extend(parents);
+    }
     let mut additions = Vec::new();
     for (s, node) in graph {
         if s.starts_with(iri!(brick, "")) {
@@ -240,7 +252,7 @@ pub(super) fn check(
                 return fail(s, Lint::Parent);
             };
             if !graph.get(p).is_some_and(|n| n.is(iri!(owl, "Class"))) {
-                brick.live(p).map_err(|e| Error::Lint(p.into(), e))?;
+                scope.allow(s, "parent", &scope.module.rules.parents, p)?;
             } else {
                 children.entry(p.into()).or_default().insert(s.clone());
             }
@@ -288,7 +300,7 @@ pub(super) fn check(
         if brick.conflicts(&all) {
             return fail(&s, Lint::Disjoint);
         }
-        terms::class_rules(&s, &all, graph, brick)?;
+        terms::class_rules(&s, &all, scope)?;
         // Retain local ancestors only when used for a domain or derivation.
         if s == iri!(oco, "DerivedSignal")
             || s == iri!(oco, "SoftwareSignal")

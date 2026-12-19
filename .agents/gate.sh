@@ -62,7 +62,9 @@ git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements
   tests/instances/demand-override{,-multiple-values}.ttl \
   tests/expected/demand-override{,-multiple-values}.json \
   tests/instances/{valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.ttl \
-  tests/expected/{declarations,metadata,invalid,valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.json >/dev/null
+  tests/expected/{declarations,metadata,invalid,valid,wrong-unit,orphan,quantity,disjoint,decks,sparql}.json \
+  tools/check/tests/modules/synthetic/{extension,declarations/incomplete,instances/{open,wrong}-event}.ttl \
+  tools/check/tests/modules/synthetic/expected/{declarations,incomplete,{open,wrong}-event}.json >/dev/null
 (
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
@@ -70,8 +72,15 @@ git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements
   export PATH="$scratch/venv/bin:$PATH"
   python -m pip install --disable-pip-version-check -q --require-hashes --only-binary=:all: -r tools/requirements.txt
   "$root/tools/target/debug/pins" --qualify "$scratch/pairs"
+  # The tests that need pySHACL: a synthetic module beside core, in a test tree.
+  cargo test --locked --manifest-path "$root/tools/Cargo.toml" --bin pins -- --ignored |
+    tee "$scratch/ignored.log"
+  if ! grep -q '^test result: ok. [1-9]' "$scratch/ignored.log"; then
+    echo 'The synthetic module was not tested' >&2
+    exit 1
+  fi
 )
 (
   source .github/scripts/test-pins.sh
 )
-echo "Gate OK ($mode): tracked-file scan, changelog, fmt, clippy, tests, workflows, Turtle, upstream pins, extension, module versions, release manifest and SHACL parity."
+echo "Gate OK ($mode): tracked-file scan, changelog, fmt, clippy, tests, workflows, Turtle, upstream pins, extension, module rules and versions, release manifest and SHACL parity."

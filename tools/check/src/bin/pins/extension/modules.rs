@@ -1,6 +1,7 @@
 //! Each module's version follows its own triples. `dist/modules.json` joins
 //! the modules of one release. See docs/design/modules.md, section 3.
 
+use super::rules::{Classes, Individuals, Rules, Tags};
 use super::{Document, Error, MAX_OUTPUT, document, parse};
 use crate::read_file;
 use semver::Version;
@@ -22,34 +23,88 @@ const NEW_MODULE: Version = Version::new(0, 1, 0);
 
 #[derive(Debug)]
 pub(crate) struct Module {
-    pub(super) name: &'static str,
+    pub(crate) name: &'static str,
     pub(super) iri: &'static str,
-    pub(super) namespace: &'static str,
-    pub(super) source: &'static str,
+    pub(crate) namespace: &'static str,
+    pub(crate) source: &'static str,
     pub(super) output: &'static str,
+    pub(crate) rules: Rules,
+    pub(crate) fixtures: Fixtures,
 }
 
-const CORE: Module = Module {
+/// The qualification cases, each with a report in `<dir>/expected/<case>.json`.
+/// `invalid`, `bounds` and `out-of-bounds` name cases of `core` that also get
+/// targets in `qualification.rs`.
+#[derive(Debug)]
+pub(crate) struct Fixtures {
+    pub(crate) dir: &'static str,
+    /// `<dir>/declarations/<case>.ttl`: more declarations, checked as classes.
+    pub(crate) declarations: &'static [&'static str],
+    /// `<dir>/instances/<case>.ttl`: a small site. The conforming ones must use
+    /// every class of the module.
+    pub(crate) instances: &'static [&'static str],
+}
+
+/// Revision 1, unchanged: docs/design/brick-extension.md.
+pub(super) const CORE: Module = Module {
     name: "core",
     iri: "https://w3id.org/open-control/brick",
     namespace: iri!(oco, ""),
     source: "extensions/brick_extension_oco.ttl",
     output: "dist/brick-extension.nt",
+    rules: Rules {
+        import: "https://brickschema.org/schema/1.5/Brick",
+        parents: Classes::Brick,
+        domains: Classes::Brick,
+        ranges: Classes::Listed(&[iri!(brick, "Class")]),
+        individuals: Individuals::Of(iri!(oco, "DerivationFunction")),
+        tags: Tags::ExceptRegistries,
+        shape: "urn:oco:check:Class",
+    },
+    fixtures: Fixtures {
+        dir: "tests",
+        declarations: &["derived", "metadata", "invalid"],
+        instances: &[
+            "reading-value",
+            "reading-time",
+            "bounds",
+            "out-of-bounds",
+            "valid",
+            "signals",
+            "measured",
+            "equipment",
+            "wrong-observation",
+            "demand-override",
+            "demand-override-multiple-values",
+            "wrong-unit",
+            "orphan",
+            "quantity",
+            "disjoint",
+            "decks",
+            "sparql",
+        ],
+    },
 };
 
-/// Every shipped module. Also list a new one's source, consumer file and
-/// sidecar among the tracked files in `.agents/gate.sh`.
+/// Every shipped module. Also list a new one's source, consumer file, sidecar
+/// and fixtures among the tracked files in `.agents/gate.sh`.
 pub(crate) const MODULES: &[Module] = &[CORE];
 
 #[derive(Debug)]
 pub(crate) struct Built {
-    pub(super) module: &'static Module,
+    pub(crate) module: &'static Module,
     pub(super) document: Document,
 }
 
 impl Built {
     pub(crate) fn bytes(&self) -> &[u8] {
         &self.document.bytes
+    }
+
+    /// The module that this one's header imports, if it is one of `built`.
+    pub(crate) fn imported<'a>(&self, built: &'a [Built]) -> Option<&'a Built> {
+        let import = self.module.rules.import;
+        built.iter().find(|b| b.module.iri == import)
     }
 }
 

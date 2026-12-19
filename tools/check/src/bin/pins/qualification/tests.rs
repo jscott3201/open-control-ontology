@@ -1,5 +1,9 @@
 use super::*;
+use extension::synthetic::{BOTH, SYNTHETIC, tree};
+use extension::tests::brick;
 use oxrdf::NamedNodeRef;
+
+const OCO: &str = "https://w3id.org/open-control/brick#";
 
 fn types_for<'a>(g: &'a Graph, iri: &str) -> BTreeSet<&'a str> {
     instance_types(g, NamedNodeRef::new(iri).unwrap().into())
@@ -381,7 +385,7 @@ fn shipped_classes_have_exact_direct_semantics() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let declarations =
         graph(&std::fs::read(root.join("extensions/brick_extension_oco.ttl")).unwrap()).unwrap();
-    let mut remaining = local_classes(&declarations);
+    let mut remaining = local_classes(&declarations, OCO);
     let plain = cases
         .into_iter()
         .map(|(name, parent, tags, quantity, substance)| {
@@ -754,10 +758,11 @@ fn only_local_classes_are_targeted_and_positive_coverage_needs_conformance() {
         <{OCO}B> a sh:NodeShape ."
     ));
     let mut coverage = Coverage {
-        classes: local_classes(&g),
+        classes: local_classes(&g, OCO),
         ..Coverage::default()
     };
-    let shapes = graph(&targets(b"", &coverage.classes, false).unwrap()).unwrap();
+    let shapes =
+        graph(&targets(b"", "urn:oco:check:Class", &coverage.classes, false).unwrap()).unwrap();
     assert_eq!(shapes.triples_for_predicate(SH_TARGET_NODE).count(), 1);
     coverage.inventory(&ttl("<urn:s> sh:class <urn:c> ; sh:minCount 1 ."));
     let instance = ttl(&format!("<urn:x> a <{OCO}A> ."));
@@ -785,6 +790,53 @@ fn only_local_classes_are_targeted_and_positive_coverage_needs_conformance() {
         None,
     );
     coverage.finish().unwrap();
+}
+
+/// The graphs of a module's passes, and what its own fixtures have to show.
+#[test]
+fn a_module_is_qualified_beside_core_on_its_own_classes_and_new_components() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let sources = super::super::verify(&root).unwrap().sources;
+    let checks = std::fs::read(root.join("checks/classes.ttl")).unwrap();
+    let repo = tree();
+    let path = repo.root.join(SYNTHETIC.source);
+    let source = std::fs::read_to_string(&path).unwrap();
+    let subjects = |more: &str| {
+        std::fs::write(&path, format!("{source}{more}")).unwrap();
+        let built = extension::load(&repo.root, brick(), BOTH).unwrap();
+        [0, 1].map(|i| subject(&sources, &checks, &built, &built[i]).unwrap())
+    };
+    let declares = |graph: &[u8], name: &str| {
+        let line = format!("\n<{OCO}{name}> {RDF_TYPE} {OWL_CLASS} .\n");
+        String::from_utf8_lossy(graph).contains(&line)
+    };
+    let names = |subject: &Subject| subject.coverage.inventory.clone();
+
+    let [core, synthetic] = subjects("");
+    for (subject, own) in [(&core, false), (&synthetic, true)] {
+        for graph in [&subject.shapes, &subject.data.data()] {
+            assert!(declares(graph, "SoftwareSignal"));
+            assert_eq!(declares(graph, "Sample_Event"), own);
+        }
+    }
+    let all = names(&core);
+    assert!(all.contains("SPARQL") && !all.contains("Disjoint"));
+    let classes = ["Sample_Event", "Sample_Event_Count", "Sample_Phase"];
+    assert!(
+        core.coverage
+            .classes
+            .contains(&format!("<{OCO}SoftwareSignal>"))
+    );
+    assert_eq!(
+        synthetic.coverage.classes,
+        classes.map(|name| format!("<{OCO}{name}>")).into()
+    );
+    assert_eq!(names(&synthetic), Names::new());
+
+    // Nothing has compared the validators on a component that is new here.
+    let [core, synthetic] = subjects("oco:samplePhaseShape sh:disjoint brick:hasPart .");
+    assert_eq!(names(&core), all);
+    assert_eq!(names(&synthetic), Names::from(["Disjoint".into()]));
 }
 
 #[test]

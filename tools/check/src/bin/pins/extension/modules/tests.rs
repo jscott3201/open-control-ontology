@@ -1,8 +1,9 @@
 //! Run the version rule and the manifest on synthetic modules in real repositories.
 
 use super::*;
+use crate::extension::synthetic::SYNTHETIC;
 use crate::extension::tests::{PROPERTY, brick, class, header_fixture, measured};
-use crate::extension::{Mode, load, run_modules};
+use crate::extension::{Mode, load, run};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
@@ -13,6 +14,7 @@ const OPERATIONS: Module = Module {
     namespace: iri!(oco, ""),
     source: "extensions/operations.ttl",
     output: "dist/operations.nt",
+    ..SYNTHETIC
 };
 const ONE: &[Module] = &[CORE];
 const TWO: &[Module] = &[CORE, OPERATIONS];
@@ -32,7 +34,7 @@ impl Repo {
         repo
     }
 
-    fn empty() -> Self {
+    pub(crate) fn empty() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
             "ontology-modules-{}-{}",
@@ -74,12 +76,13 @@ impl Repo {
     fn source(&self, module: &Module, version: &str, label: &str) {
         let text = header_fixture()
             .replace(&format!("<{}>", CORE.iri), &format!("<{}>", module.iri))
+            .replace(CORE.rules.import, module.rules.import)
             .replace("\"0.1.0\"", &format!("\"{version}\""))
             .replace("\"Test\"", &format!("\"{label}\""));
         self.write(module.source, &text);
     }
 
-    fn git(&self, args: &[&str]) {
+    pub(crate) fn git(&self, args: &[&str]) {
         let output = Command::new("git")
             .arg("-C")
             .arg(&self.root)
@@ -105,7 +108,7 @@ impl Repo {
     }
 
     /// Release the working tree: the changelog and any manifest name the tag.
-    fn release(&self, tag: &str) {
+    pub(crate) fn release(&self, tag: &str) {
         let version = tag.strip_prefix('v').unwrap();
         self.changelog(&format!("## [Unreleased]\n\n## [{version}] - 2027-01-02\n"));
         let key = "\"release\": \"";
@@ -119,7 +122,7 @@ impl Repo {
     }
 
     fn run(&self, mode: Mode, modules: &'static [Module]) -> Result<Vec<Built>, Error> {
-        run_modules(&self.root, brick(), mode, modules)
+        run(&self.root, brick(), mode, modules)
     }
 
     /// Both modules released with a manifest: `core` 0.1.0 and `operations` 0.1.0.

@@ -1,0 +1,74 @@
+# Never shipped. One term of each kind that a module outside `core` may declare.
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://w3id.org/open-control/synthetic> a owl:Ontology ;
+    owl:imports <https://w3id.org/open-control/brick> ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:label "Synthetic module"@en ;
+    dcterms:creator "Open Control contributors" ;
+    dcterms:description "A test module beside core."@en ;
+    dcterms:license <https://spdx.org/licenses/MIT.html>,
+        <https://spdx.org/licenses/Apache-2.0.html> .
+
+# An enumeration class and its individuals.
+oco:Sample_Phase a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entity ;
+    rdfs:label "Sample Phase"@en ;
+    skos:definition "Where a sample event stands."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .
+
+oco:SampleOpen a owl:NamedIndividual, oco:Sample_Phase ;
+    rdfs:label "Open"@en ;
+    skos:definition "The event has not ended."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .
+
+oco:SampleClosed a owl:NamedIndividual, oco:Sample_Phase ;
+    rdfs:label "Closed"@en ;
+    skos:definition "The event has ended."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .
+
+# A class under REC, with a property shape that has its own IRI.
+oco:Sample_Event a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf rec:Event ;
+    rdfs:label "Sample Event"@en ;
+    skos:definition "An event on one equipment."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> ;
+    sh:property oco:samplePhaseShape .
+
+oco:samplePhaseShape a sh:PropertyShape ;
+    sh:path oco:samplePhase ;
+    sh:class oco:Sample_Phase ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .
+
+# Relations to the enumeration and to an upstream class.
+oco:samplePhase a owl:ObjectProperty ;
+    rdfs:domain oco:Sample_Event ;
+    rdfs:range oco:Sample_Phase ;
+    rdfs:label "sample phase"@en ;
+    skos:definition "The phase of the event."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .
+
+oco:sampleSubject a owl:ObjectProperty ;
+    rdfs:domain oco:Sample_Event ;
+    rdfs:range brick:Equipment ;
+    rdfs:label "sample subject"@en ;
+    skos:definition "The equipment that the event is about."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .
+
+# A class under a term of `core`. It is a point, so it needs a tag.
+oco:Sample_Event_Count a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:SoftwareSignal ;
+    rdfs:label "Sample Event Count"@en ;
+    skos:definition "The number of open sample events."@en ;
+    brick:hasAssociatedTag tag:Point ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/synthetic> .

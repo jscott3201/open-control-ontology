@@ -266,13 +266,9 @@ fn run() -> Result<(), qualification::Error> {
     };
     let verified = verify(root)?;
     if let Some(mode) = mode {
-        let modules = extension::run(root, &verified.brick, mode)?;
+        let built = extension::run(root, &verified.brick, mode, extension::MODULES)?;
         if let Some(dir) = scratch {
-            // `core` is the only module. A second one fails here, where the
-            // directory must be new, until each module is qualified beside `core`.
-            for module in &modules {
-                qualification::run(&dir, &verified.sources, module.bytes())?;
-            }
+            qualification::run(root, &dir, &verified.sources, &built)?;
         }
     }
     Ok(())

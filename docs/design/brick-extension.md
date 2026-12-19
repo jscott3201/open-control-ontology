@@ -127,6 +127,9 @@ and quantity-kind graphs, E the extension. Disable network imports; exclude
 | Declarations | B + E | `checks/classes.ttl`, explicitly targeting each local class |
 | Instances | B + E + one fixture | Brick + E minus all `sh:rule` links |
 
+For another module, E is `core` and that module, and only the module's own
+classes are targeted, against the shape for [its rules](modules.md#5-checks-and-migration-records).
+
 Parse each document independently without a base, rejecting BASE directives
 even in checks and fixtures. Scope blank labels by document and encounter
 order; sort and deduplicate N-Triples lines. This is deterministic for the

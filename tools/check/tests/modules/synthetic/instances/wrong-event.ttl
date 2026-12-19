@@ -1,0 +1,8 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+
+# No phase, a phase of the wrong class, and REC's own rule on rec:start.
+<urn:test:none> a oco:Sample_Event .
+<urn:test:wrong> a oco:Sample_Event ;
+    oco:samplePhase oco:MaximumValue ;
+    rec:start "noon" .

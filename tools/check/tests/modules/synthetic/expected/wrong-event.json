@@ -1,0 +1,29 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<urn:test:none>",
+      "path": "<https://w3id.org/open-control/brick#samplePhase>",
+      "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#samplePhaseShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:wrong>",
+      "path": "<https://w3id.org/open-control/brick#samplePhase>",
+      "component": "http://www.w3.org/ns/shacl#ClassConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#samplePhaseShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<https://w3id.org/open-control/brick#MaximumValue>"
+    },
+    {
+      "focus": "<urn:test:wrong>",
+      "path": "<https://w3id.org/rec#start>",
+      "component": "http://www.w3.org/ns/shacl#DatatypeConstraintComponent",
+      "shape": "<https://w3id.org/rec#Event> [<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape>; <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#dateTime>; <http://www.w3.org/ns/shacl#maxCount> \"1\"^^<http://www.w3.org/2001/XMLSchema#integer>; <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#start>]",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"noon\""
+    }
+  ]
+}
