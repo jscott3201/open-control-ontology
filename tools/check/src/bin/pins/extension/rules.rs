@@ -2,11 +2,15 @@
 //! module's own values are in its entry in `modules.rs`.
 
 use super::modules::{CORE, Module};
-use super::{Brick, Error, Graph, Lint, Node, fail};
+use super::terms::{CLASS, DATA, OBJECT, PROPERTY_SHAPE, SHAPE};
+use super::{Brick, Error, Graph, Lint, Node, fail, named};
 
 #[cfg(test)]
 #[path = "rules/probes.rs"]
 mod probes;
+#[cfg(test)]
+#[path = "rules/shapes.rs"]
+mod shapes;
 #[cfg(test)]
 #[path = "rules/tests.rs"]
 mod tests;
@@ -45,10 +49,7 @@ pub(super) enum Individuals {
     /// Of this class only, once the module declares it.
     Of(&'static str),
     /// Of any class the module itself declares.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "for the first module beside core")
-    )]
+    #[allow(dead_code, reason = "no shipped module has to use it")]
     OwnClasses,
 }
 
@@ -68,10 +69,7 @@ pub(super) enum Tags {
     /// point, equipment, location, measurable or collection.
     ExceptRegistries,
     /// Below `brick:Point` and `brick:Equipment`.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "for the first module beside core")
-    )]
+    #[allow(dead_code, reason = "no shipped module has to use it")]
     PointsAndEquipment,
 }
 
@@ -93,7 +91,7 @@ impl<'a> Scope<'a> {
 
     /// A class of this module or of the one it imports.
     pub(super) fn declares_class(&self, iri: &str) -> bool {
-        self.get(iri).is_some_and(|n| n.is(iri!(owl, "Class")))
+        self.get(iri).is_some_and(|n| n.is(CLASS))
     }
 
     /// `role` is the use of `class` by `subject`, for the message.
@@ -140,9 +138,9 @@ pub(super) fn separate(graphs: &[(&'static Module, &Graph)]) -> Result<(), Error
             }
             for (s, n) in *graph {
                 for (p, values) in &n.0 {
-                    let named = values.iter().filter_map(super::named);
+                    let objects = values.iter().filter_map(named);
                     if let Some(term) = std::iter::once(p.as_str())
-                        .chain(named)
+                        .chain(objects)
                         .find(|iri| declares(other, theirs, iri))
                     {
                         let lint = Lint::Foreign(module.name, term.into(), other.name);
@@ -155,8 +153,8 @@ pub(super) fn separate(graphs: &[(&'static Module, &Graph)]) -> Result<(), Error
     Ok(())
 }
 
-/// The rules on a term's own IRI that apply outside `core`, whose bytes and
-/// revision 1 rules stay as they are.
+/// The rules that apply to each term outside `core`, whose bytes and revision 1
+/// rules stay as they are.
 pub(super) fn outside_core(scope: &Scope, s: &str, name: &str, n: &Node) -> Result<(), Error> {
     let module = scope.module;
     if module.iri == CORE.iri {
@@ -165,8 +163,48 @@ pub(super) fn outside_core(scope: &Scope, s: &str, name: &str, n: &Node) -> Resu
     if scope.brick.collision(name) {
         return fail(s, Lint::Repeated(module.name, "Brick"));
     }
-    if n.one(iri!(rdfs, "isDefinedBy")).and_then(super::named) != Some(module.iri) {
+    if n.one(iri!(rdfs, "isDefinedBy")).and_then(named) != Some(module.iri) {
         return fail(s, Lint::DefinedBy(module.iri));
+    }
+    shape(scope, s, n)
+}
+
+/// What a shape targets and which classes it names. A target is a class or a
+/// relation that the module declares, so loading the module cannot make a graph
+/// invalid that uses none of its terms. A class that is a shape too is an implicit
+/// target, and `terms::validate` takes declarations in the module's own names only.
+fn shape(scope: &Scope, s: &str, n: &Node) -> Result<(), Error> {
+    let own = |iri: &str, types: &[&str]| {
+        let term = scope.own.get(iri);
+        term.is_some_and(|n| types.iter().any(|ty| n.is(ty)))
+    };
+    let is_shape = |n: &Node| n.is(SHAPE) || n.is(PROPERTY_SHAPE);
+    for (p, values) in &n.0 {
+        let Some(p) = p.strip_prefix(iri!(sh, "")) else {
+            continue;
+        };
+        for value in values {
+            let iri = named(value).unwrap_or_default();
+            let found = match p {
+                "targetClass" if own(iri, &[CLASS]) => Ok(()),
+                "targetSubjectsOf" | "targetObjectsOf" if own(iri, &[OBJECT, DATA]) => Ok(()),
+                _ if p.starts_with("target") => {
+                    return fail(s, Lint::Target(format!("sh:{p} {value}")));
+                }
+                "class" if scope.declares_class(iri) => Ok(()),
+                "class" => scope.brick.usable(iri),
+                "node" | "not" | "qualifiedValueShape" if scope.get(iri).is_some_and(is_shape) => {
+                    Ok(())
+                }
+                "node" | "not" | "qualifiedValueShape" => scope.brick.shape(iri),
+                _ if scope.brick.has_class(iri) => scope.brick.usable(iri),
+                _ => Ok(()),
+            };
+            found.map_err(|lint| match lint {
+                Lint::Parent => Error::Lint(s.into(), Lint::Unknown(format!("sh:{p} {value}"))),
+                lint => Error::Lint(iri.into(), lint),
+            })?;
+        }
     }
     Ok(())
 }

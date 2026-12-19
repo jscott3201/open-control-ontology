@@ -2,8 +2,10 @@
 //! It stands for every module beside `core`, and has no bearing on their terms.
 
 use super::Mode;
-use super::modules::{CORE, Fixtures, Module, tests::Repo};
+use super::modules::tests::{ONE, Repo};
+use super::modules::{CORE, Fixtures, Module};
 use super::rules::{Classes, Individuals, Rules, Tags};
+use super::tests::brick;
 use crate::qualification;
 use std::fs;
 use std::path::Path;
@@ -48,44 +50,40 @@ pub(crate) const SYNTHETIC: Module = Module {
 };
 pub(crate) const BOTH: &[Module] = &[CORE, SYNTHETIC];
 
-fn copy(from: &Path, to: &Path) {
-    if from.is_dir() {
-        fs::create_dir_all(to).unwrap();
-        for entry in fs::read_dir(from).unwrap() {
-            let entry = entry.unwrap();
-            copy(&entry.path(), &to.join(entry.file_name()));
-        }
-    } else {
-        fs::copy(from, to).unwrap();
-    }
-}
-
-/// This repository's own files with the module beside `core`, as a pull request
-/// that adds a module leaves them.
+/// `core` as this repository has it, through the two kinds of release there are,
+/// and then the module beside it, as a pull request that adds one leaves the
+/// files. No other shipped module is in the tree.
 pub(crate) fn tree() -> Repo {
     let package = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let repo = Repo::empty();
-    repo.git(&["init", "-q"]);
+    let root = package.join("../..");
+    let repo = Repo::unreleased();
     let tree = &repo.root;
+    fs::create_dir(tree.join("checks")).unwrap();
+    fs::create_dir(tree.join("third_party")).unwrap();
     for name in [
-        "CHANGELOG.md",
-        "checks",
-        "dist",
-        "extensions",
-        "pins",
-        "tests",
-        "third_party",
+        CORE.source,
+        "checks/classes.ttl",
+        "pins/upstream.json",
+        "third_party/Brick.ttl",
+        "third_party/quantitykind.ttl",
+        "third_party/unit.ttl",
     ] {
-        copy(&package.join("../..").join(name), &tree.join(name));
+        fs::copy(root.join(name), tree.join(name)).unwrap();
     }
+    repo.first_release();
+    super::run(tree, brick(), Mode::Write, ONE).unwrap();
     repo.release("v1.2.3");
+
     let files = package.join("tests/modules/synthetic");
-    copy(&files, &tree.join(SYNTHETIC.fixtures.dir));
-    fs::rename(
-        tree.join("tests/synthetic/extension.ttl"),
-        tree.join(SYNTHETIC.source),
-    )
-    .unwrap();
+    fs::copy(files.join("extension.ttl"), tree.join(SYNTHETIC.source)).unwrap();
+    for part in ["declarations", "instances", "expected"] {
+        let to = tree.join(SYNTHETIC.fixtures.dir).join(part);
+        fs::create_dir_all(&to).unwrap();
+        for file in fs::read_dir(files.join(part)).unwrap() {
+            let file = file.unwrap();
+            fs::copy(file.path(), to.join(file.file_name())).unwrap();
+        }
+    }
     repo
 }
 

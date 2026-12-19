@@ -144,6 +144,14 @@ pub(super) enum Lint {
         "{0} {1} is no class of this module or of the one it imports, and the module's rules do not list it"
     )]
     Unlisted(&'static str, String),
+    #[error(
+        "{0}: a shape may target only classes and relations that its own module declares, with sh:targetClass, sh:targetSubjectsOf or sh:targetObjectsOf"
+    )]
+    Target(String),
+    #[error(
+        "{0}: expected a class of this module, of the one it imports or of the pinned Brick.ttl; sh:node, sh:not and sh:qualifiedValueShape also take a shape"
+    )]
+    Unknown(String),
     #[error("expected a parent path to a declared Brick class")]
     Parent,
     #[error("deprecated Brick class")]

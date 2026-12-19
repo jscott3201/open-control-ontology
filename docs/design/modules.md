@@ -324,6 +324,11 @@ not Shifty or pySHACL.
   required below `brick:Point` and `brick:Equipment` and become optional elsewhere,
   because Brick has no tag for a case, a claim or a program. This changes the
   checker's class rules; `core` keeps today's.
+- **Shapes.** A shape may target only what its own module declares: a class, by
+  `sh:targetClass` or because the class is a shape itself, or a relation, by
+  `sh:targetSubjectsOf` or `sh:targetObjectsOf`. Every other target is refused,
+  so that loading a module never makes a graph invalid that does not use the
+  module's terms.
 - **Header.** Each module has one header, with its own IRI and version, and the
   import of §3.
 - **`core` is loaded** when a module's declarations are checked, so that a module

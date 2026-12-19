@@ -2,10 +2,10 @@
 //! row of the note, with the result for `core` and for a module.
 
 use super::tests::{DECLARATION, TAG, Why, class, core, expect, individual, module, property};
-use crate::extension::modules::CORE;
+use crate::extension::modules::{CORE, tests::ONE};
 use crate::extension::synthetic::tree;
 use crate::extension::tests::{SHIPPED, brick};
-use crate::extension::{MODULES, Mode, build, run};
+use crate::extension::{Mode, build, run};
 use std::fs;
 
 const NOTE: &str = include_str!("../../../../../../../docs/design/modules.md");
@@ -207,7 +207,7 @@ fn another_version_of_the_same_core_is_refused_by_the_version_rule() {
     build(vec![(&CORE, changed.clone().into_bytes())], brick()).unwrap();
     fs::write(repo.root.join(CORE.source), changed).unwrap();
     expect(
-        run(&repo.root, brick(), Mode::Check, MODULES),
+        run(&repo.root, brick(), Mode::Check, ONE),
         Some("module core: same triples as v1.2.3: expected owl:versionInfo "),
         "core 99.0.0",
     );

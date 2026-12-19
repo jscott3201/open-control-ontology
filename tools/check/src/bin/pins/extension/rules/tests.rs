@@ -39,7 +39,7 @@ pub(super) fn module(body: &str) -> Checked {
     beside(&SYNTHETIC, body)
 }
 
-fn lint(checked: Checked) -> Option<Lint> {
+pub(super) fn lint(checked: Checked) -> Option<Lint> {
     match checked {
         Ok(_) => None,
         Err(Error::In(_, error)) => lint(Err(*error)),
@@ -99,7 +99,7 @@ fn synthetic_module_is_accepted_beside_core_only() {
     );
 }
 
-fn oco(name: &str) -> String {
+pub(super) fn oco(name: &str) -> String {
     format!("{}{name}", iri!(oco, ""))
 }
 

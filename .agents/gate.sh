@@ -72,11 +72,13 @@ git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements
   export PATH="$scratch/venv/bin:$PATH"
   python -m pip install --disable-pip-version-check -q --require-hashes --only-binary=:all: -r tools/requirements.txt
   "$root/tools/target/debug/pins" --qualify "$scratch/pairs"
-  # The tests that need pySHACL: a synthetic module beside core, in a test tree.
+  # A synthetic module beside core, in a test tree. It is ignored elsewhere,
+  # because it needs pySHACL.
+  synthetic=extension::synthetic::synthetic_module_passes_the_gate
   cargo test --locked --manifest-path "$root/tools/Cargo.toml" --bin pins -- --ignored |
     tee "$scratch/ignored.log"
-  if ! grep -q '^test result: ok. [1-9]' "$scratch/ignored.log"; then
-    echo 'The synthetic module was not tested' >&2
+  if ! grep -Fxq "test $synthetic ... ok" "$scratch/ignored.log"; then
+    echo "The synthetic module was not tested: expected $synthetic to pass" >&2
     exit 1
   fi
 )

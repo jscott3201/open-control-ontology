@@ -86,8 +86,7 @@ pub(super) const CORE: Module = Module {
     },
 };
 
-/// Every shipped module. Also list a new one's source, consumer file, sidecar
-/// and fixtures among the tracked files in `.agents/gate.sh`.
+/// Every shipped module. docs/ci.md, "Add a module", has the steps for another.
 pub(crate) const MODULES: &[Module] = &[CORE];
 
 #[derive(Debug)]

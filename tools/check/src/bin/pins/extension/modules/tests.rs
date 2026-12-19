@@ -16,7 +16,8 @@ const OPERATIONS: Module = Module {
     output: "dist/operations.nt",
     ..SYNTHETIC
 };
-const ONE: &[Module] = &[CORE];
+/// For tests of one module's files, whatever else is shipped.
+pub(crate) const ONE: &[Module] = &[CORE];
 const TWO: &[Module] = &[CORE, OPERATIONS];
 
 /// A repository whose `origin/main` holds an annotated `v0.1.0` with a `core`
@@ -28,13 +29,17 @@ pub(crate) struct Repo {
 impl Repo {
     pub(crate) fn new() -> Self {
         let repo = Self::unreleased();
-        let built = load(&repo.root, brick(), ONE).unwrap();
-        fs::write(repo.root.join(CORE.output), built[0].bytes()).unwrap();
-        repo.release("v0.1.0");
+        repo.first_release();
         repo
     }
 
-    pub(crate) fn empty() -> Self {
+    pub(crate) fn first_release(&self) {
+        let built = load(&self.root, brick(), ONE).unwrap();
+        fs::write(self.root.join(CORE.output), built[0].bytes()).unwrap();
+        self.release("v0.1.0");
+    }
+
+    fn empty() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
             "ontology-modules-{}-{}",
@@ -52,7 +57,7 @@ impl Repo {
         clone
     }
 
-    fn unreleased() -> Self {
+    pub(crate) fn unreleased() -> Self {
         let repo = Self::empty();
         for dir in ["extensions", "dist", "pins"] {
             fs::create_dir(repo.root.join(dir)).unwrap();
@@ -82,7 +87,7 @@ impl Repo {
         self.write(module.source, &text);
     }
 
-    pub(crate) fn git(&self, args: &[&str]) {
+    fn git(&self, args: &[&str]) {
         let output = Command::new("git")
             .arg("-C")
             .arg(&self.root)

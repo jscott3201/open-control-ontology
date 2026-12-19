@@ -3,10 +3,11 @@
 use super::rules::{Individuals, Tags};
 use super::*;
 
-const CLASS: &str = iri!(owl, "Class");
-const SHAPE: &str = iri!(sh, "NodeShape");
-const OBJECT: &str = iri!(owl, "ObjectProperty");
-const DATA: &str = iri!(owl, "DatatypeProperty");
+pub(super) const CLASS: &str = iri!(owl, "Class");
+pub(super) const SHAPE: &str = iri!(sh, "NodeShape");
+pub(super) const PROPERTY_SHAPE: &str = iri!(sh, "PropertyShape");
+pub(super) const OBJECT: &str = iri!(owl, "ObjectProperty");
+pub(super) const DATA: &str = iri!(owl, "DatatypeProperty");
 const INDIVIDUAL: &str = iri!(owl, "NamedIndividual");
 const FUNCTION: &str = iri!(oco, "DerivationFunction");
 const INPUT: &str = iri!(oco, "inputClass");
@@ -117,7 +118,7 @@ fn declaration(s: &str, name: &str, n: &Node, scope: &Scope) -> Result<(), Error
         .filter_map(named)
         .filter(|ty| instance_of(ty))
         .collect();
-    let roles = [CLASS, OBJECT, DATA, INDIVIDUAL, iri!(sh, "PropertyShape")];
+    let roles = [CLASS, OBJECT, DATA, INDIVIDUAL, PROPERTY_SHAPE];
     let count = roles.iter().filter(|ty| n.is(ty)).count();
     if count > 1 || (n.is(SHAPE) && !n.is(CLASS) && count > 0) {
         return fail(s, Lint::ConflictingTypes);
@@ -156,7 +157,7 @@ fn declaration(s: &str, name: &str, n: &Node, scope: &Scope) -> Result<(), Error
             return fail(s, individuals.lint());
         }
         metadata(s, n)?;
-    } else if !n.is(SHAPE) && !n.is(iri!(sh, "PropertyShape")) {
+    } else if !n.is(SHAPE) && !n.is(PROPERTY_SHAPE) {
         return fail(s, Lint::Declaration);
     }
     if n.values(TYPE).any(|t| {
@@ -250,7 +251,7 @@ fn references(s: &str, n: &Node, scope: &Scope, resolved: &hierarchy::Edges) -> 
         .contains(&p.as_str())
             && !(n.is(CLASS) && [PARENT, TAG].contains(&p.as_str()))
             && !((n.is(OBJECT) || n.is(DATA)) && [DOMAIN, RANGE].contains(&p.as_str()))
-            && !((n.is(SHAPE) || n.is(iri!(sh, "PropertyShape"))) && p.starts_with(iri!(sh, "")))
+            && !((n.is(SHAPE) || n.is(PROPERTY_SHAPE)) && p.starts_with(iri!(sh, "")))
         {
             return fail(s, Lint::Declaration);
         }

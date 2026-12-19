@@ -10,6 +10,7 @@ pub(super) type Edges = BTreeMap<String, Names>;
 pub(crate) struct Brick {
     occupied: Names,
     classes: Names,
+    shapes: Names,
     aliases: Names,
     retired: Names,
     retired_quantities: Names,
@@ -72,6 +73,8 @@ impl Brick {
                 self.disjoint_sets.insert(s.into());
             } else if o == Some(iri!(owl, "Class")) || o == Some(iri!(rdfs, "Class")) {
                 self.classes.insert(s.into());
+            } else if o == Some(terms::SHAPE) {
+                self.shapes.insert(s.into());
             } else if o == Some(iri!(brick, "Tag")) {
                 self.tags.insert(s.into());
             } else if o == Some(iri!(brick, "Substance")) && !self.retired.contains(s) {
@@ -127,6 +130,19 @@ impl Brick {
             return Err(Lint::Parent);
         }
         Ok(())
+    }
+
+    pub(super) fn has_class(&self, s: &str) -> bool {
+        self.classes.contains(s)
+    }
+
+    /// A node shape of the pinned `Brick.ttl`. If it is a class too, as most are,
+    /// it must be usable.
+    pub(super) fn shape(&self, s: &str) -> Result<(), Lint> {
+        if self.shapes.contains(s) && !self.has_class(s) {
+            return Ok(());
+        }
+        self.usable(s)
     }
 
     pub(super) fn live(&self, s: &str) -> Result<(), Lint> {
