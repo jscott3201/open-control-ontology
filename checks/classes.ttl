@@ -1,4 +1,5 @@
-# pins adds sh:targetNode for each local class. Never shipped with the extension.
+# pins adds sh:targetNode for each local class, to the shape that the module's
+# rules name. Never shipped with the extension.
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix check: <urn:oco:check:> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -7,10 +8,17 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix brick: <https://brickschema.org/schema/Brick#> .
 
+# Revision 1, for `core`.
 check:Class a sh:NodeShape ;
     sh:nodeKind sh:IRI ;
     sh:or ( check:Tagged check:Registry ) ;
     sh:property check:Types, check:Label, check:Definition, check:Tags, check:Parents .
+
+# For the modules that import `core`: docs/design/modules.md, section 5.
+check:ModuleClass a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:or ( check:Tagged check:TagOptional ) ;
+    sh:property check:Types, check:Label, check:Definition, check:Tags, check:ModuleParents .
 
 check:Types a sh:PropertyShape ; sh:path rdf:type ;
     sh:hasValue owl:Class, sh:NodeShape .
@@ -37,3 +45,12 @@ check:Tags a sh:PropertyShape ; sh:path brick:hasAssociatedTag ;
     sh:nodeKind sh:IRI ; sh:class brick:Tag .
 check:Parents a sh:PropertyShape ; sh:path rdfs:subClassOf ;
     sh:minCount 1 ; sh:nodeKind sh:IRI ; sh:class owl:Class .
+check:TagOptional a sh:NodeShape ;
+    sh:property [
+        sh:path [ sh:oneOrMorePath rdfs:subClassOf ] ;
+        sh:not [ sh:in ( brick:Point brick:Equipment ) ]
+    ] .
+# REC declares its classes as rdfs:Class only.
+check:ModuleParents a sh:PropertyShape ; sh:path rdfs:subClassOf ;
+    sh:minCount 1 ; sh:nodeKind sh:IRI ;
+    sh:or ( [ sh:class owl:Class ] [ sh:class rdfs:Class ] ) .

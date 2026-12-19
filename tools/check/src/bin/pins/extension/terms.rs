@@ -1,11 +1,13 @@
 //! Declaration roles, metadata, references and measured versus computed points.
 
+use super::rules::{Individuals, Tags};
 use super::*;
 
-const CLASS: &str = iri!(owl, "Class");
-const SHAPE: &str = iri!(sh, "NodeShape");
-const OBJECT: &str = iri!(owl, "ObjectProperty");
-const DATA: &str = iri!(owl, "DatatypeProperty");
+pub(super) const CLASS: &str = iri!(owl, "Class");
+pub(super) const SHAPE: &str = iri!(sh, "NodeShape");
+pub(super) const PROPERTY_SHAPE: &str = iri!(sh, "PropertyShape");
+pub(super) const OBJECT: &str = iri!(owl, "ObjectProperty");
+pub(super) const DATA: &str = iri!(owl, "DatatypeProperty");
 const INDIVIDUAL: &str = iri!(owl, "NamedIndividual");
 const FUNCTION: &str = iri!(oco, "DerivationFunction");
 const INPUT: &str = iri!(oco, "inputClass");
@@ -22,8 +24,8 @@ const LINK_TYPES: [&str; 4] = [
     iri!(brick, "Relationship"),
 ];
 
-fn class(graph: &Graph, brick: &Brick, s: &str) -> bool {
-    graph.get(s).is_some_and(|n| n.is(CLASS)) || brick.live(s).is_ok()
+fn class(scope: &Scope, s: &str) -> bool {
+    scope.declares_class(s) || scope.brick.live(s).is_ok()
 }
 
 fn metadata(s: &str, n: &Node) -> Result<(), Error> {
@@ -52,23 +54,21 @@ fn class_name(s: &str, name: &str, brick: &Brick) -> Result<(), Error> {
     Ok(())
 }
 
-fn property(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
-    if !n
-        .one(DOMAIN)
-        .and_then(named)
-        .is_some_and(|d| class(graph, brick, d))
-    {
+fn property(s: &str, n: &Node, scope: &Scope) -> Result<(), Error> {
+    let rules = &scope.module.rules;
+    let Some(domain) = n.one(DOMAIN).and_then(named) else {
         return fail(s, Lint::Domain);
-    }
+    };
+    scope
+        .allow(s, "domain", &rules.domains, domain)
+        .or_else(|e| revision_1(scope, s, Lint::Domain, e))?;
     let Some(range) = n.one(RANGE).and_then(named) else {
         return fail(s, Lint::Range);
     };
     if n.is(OBJECT) {
-        if range != iri!(brick, "Class")
-            && !(range.starts_with(iri!(oco, "")) && class(graph, brick, range))
-        {
-            return fail(s, Lint::Range);
-        }
+        scope
+            .allow(s, "range", &rules.ranges, range)
+            .or_else(|e| revision_1(scope, s, Lint::Range, e))?;
     } else if !range
         .strip_prefix("http://www.w3.org/2001/XMLSchema#")
         .is_some_and(|x| {
@@ -96,8 +96,29 @@ fn property(s: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error
     Ok(())
 }
 
-fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> Result<(), Error> {
-    let roles = [CLASS, OBJECT, DATA, INDIVIDUAL, iri!(sh, "PropertyShape")];
+/// `core` keeps its revision 1 messages. The others name the class at fault.
+fn revision_1(scope: &Scope, s: &str, lint: Lint, error: Error) -> Result<(), Error> {
+    if scope.module.iri == modules::CORE.iri {
+        return fail(s, lint);
+    }
+    Err(error)
+}
+
+fn declaration(s: &str, name: &str, n: &Node, scope: &Scope) -> Result<(), Error> {
+    let brick = scope.brick;
+    // The types that make a term an individual. Whether this module declares
+    // the class is checked below, so that a term with another gets its message.
+    let individuals = &scope.module.rules.individuals;
+    let instance_of = |ty: &str| match individuals {
+        Individuals::Of(class) => ty == *class,
+        Individuals::OwnClasses => scope.declares_class(ty),
+    };
+    let classes: Vec<_> = n
+        .values(TYPE)
+        .filter_map(named)
+        .filter(|ty| instance_of(ty))
+        .collect();
+    let roles = [CLASS, OBJECT, DATA, INDIVIDUAL, PROPERTY_SHAPE];
     let count = roles.iter().filter(|ty| n.is(ty)).count();
     if count > 1 || (n.is(SHAPE) && !n.is(CLASS) && count > 0) {
         return fail(s, Lint::ConflictingTypes);
@@ -127,21 +148,21 @@ fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> R
         }
     } else if n.is(OBJECT) || n.is(DATA) {
         metadata(s, n)?;
-        property(s, n, graph, brick)?;
-    } else if n.is(INDIVIDUAL) || n.is(FUNCTION) {
-        if !n.is(INDIVIDUAL)
-            || !n.is(FUNCTION)
-            || !graph.get(FUNCTION).is_some_and(|ty| ty.is(CLASS))
-        {
-            return fail(s, Lint::FunctionType);
+        property(s, n, scope)?;
+    } else if n.is(INDIVIDUAL) || !classes.is_empty() {
+        let [class] = classes[..] else {
+            return fail(s, individuals.lint());
+        };
+        if !n.is(INDIVIDUAL) || !scope.own.get(class).is_some_and(|ty| ty.is(CLASS)) {
+            return fail(s, individuals.lint());
         }
         metadata(s, n)?;
-    } else if !n.is(SHAPE) && !n.is(iri!(sh, "PropertyShape")) {
+    } else if !n.is(SHAPE) && !n.is(PROPERTY_SHAPE) {
         return fail(s, Lint::Declaration);
     }
     if n.values(TYPE).any(|t| {
         !named(t).is_some_and(|ty| {
-            roles.contains(&ty) || ty == SHAPE || (ty == FUNCTION && n.is(INDIVIDUAL))
+            roles.contains(&ty) || ty == SHAPE || (classes.contains(&ty) && n.is(INDIVIDUAL))
         })
     }) {
         return fail(s, Lint::ConflictingTypes);
@@ -149,16 +170,12 @@ fn declaration(s: &str, name: &str, n: &Node, graph: &Graph, brick: &Brick) -> R
     Ok(())
 }
 
-fn references(
-    s: &str,
-    n: &Node,
-    graph: &Graph,
-    brick: &Brick,
-    resolved: &hierarchy::Edges,
-) -> Result<(), Error> {
+fn references(s: &str, n: &Node, scope: &Scope, resolved: &hierarchy::Edges) -> Result<(), Error> {
+    let brick = scope.brick;
+    let local = scope.module.namespace;
     for (p, values) in &n.0 {
-        if p.starts_with(iri!(oco, "")) {
-            let Some(prop) = graph.get(p) else {
+        if p.starts_with(local) {
+            let Some(prop) = scope.get(p) else {
                 return fail(p, Lint::Dangling);
             };
             if [INPUT, USES].contains(&p.as_str()) {
@@ -198,10 +215,10 @@ fn references(
                     Term::NamedNode(o) => {
                         prop.is(OBJECT)
                             && if range == iri!(brick, "Class") {
-                                class(graph, brick, o.as_str())
+                                class(scope, o.as_str())
                             } else {
-                                o.as_str().starts_with(iri!(oco, ""))
-                                    && graph.get(o.as_str()).is_some_and(|target| {
+                                o.as_str().starts_with(local)
+                                    && scope.get(o.as_str()).is_some_and(|target| {
                                         target.is(INDIVIDUAL) && target.is(range)
                                     })
                             }
@@ -234,12 +251,12 @@ fn references(
         .contains(&p.as_str())
             && !(n.is(CLASS) && [PARENT, TAG].contains(&p.as_str()))
             && !((n.is(OBJECT) || n.is(DATA)) && [DOMAIN, RANGE].contains(&p.as_str()))
-            && !((n.is(SHAPE) || n.is(iri!(sh, "PropertyShape"))) && p.starts_with(iri!(sh, "")))
+            && !((n.is(SHAPE) || n.is(PROPERTY_SHAPE)) && p.starts_with(iri!(sh, "")))
         {
             return fail(s, Lint::Declaration);
         }
         for o in values.iter().filter_map(named) {
-            if o.starts_with(iri!(oco, "")) && !graph.contains_key(o) {
+            if o.starts_with(local) && scope.get(o).is_none() {
                 return fail(o, Lint::Dangling);
             }
         }
@@ -250,8 +267,7 @@ fn references(
 pub(super) fn class_rules(
     s: &str,
     ancestors: &BTreeSet<String>,
-    graph: &Graph,
-    brick: &Brick,
+    scope: &Scope,
 ) -> Result<(), Error> {
     const KINDS: [&str; 7] = [
         "Sensor",
@@ -267,12 +283,17 @@ pub(super) fn class_rules(
         .map(|(_, kind)| kind)
         .filter(|kind| KINDS.contains(kind));
     let inherits = |kind: &str| ancestors.contains(&format!("{}{kind}", iri!(brick, "")));
-    let n = &graph[s];
-    let registry = inherits("Class")
-        && !["Point", "Equipment", "Location", "Measurable", "Collection"]
-            .into_iter()
-            .any(inherits);
-    if !registry && !n.0.contains_key(TAG) {
+    let n = &scope.own[s];
+    let tagged = match scope.module.rules.tags {
+        Tags::ExceptRegistries => {
+            !inherits("Class")
+                || ["Point", "Equipment", "Location", "Measurable", "Collection"]
+                    .into_iter()
+                    .any(inherits)
+        }
+        Tags::PointsAndEquipment => ["Point", "Equipment"].into_iter().any(inherits),
+    };
+    if tagged && !n.0.contains_key(TAG) {
         return fail(s, Lint::Tag);
     }
     if s == iri!(oco, "SoftwareSignal") || ancestors.contains(iri!(oco, "SoftwareSignal")) {
@@ -290,7 +311,7 @@ pub(super) fn class_rules(
         if (concrete && !n.0.contains_key(INPUT))
             || !n
                 .values(INPUT)
-                .all(|i| named(i).is_some_and(|id| class(graph, brick, id)))
+                .all(|i| named(i).is_some_and(|id| class(scope, id)))
         {
             return fail(s, Lint::Inputs);
         }
@@ -298,7 +319,7 @@ pub(super) fn class_rules(
             && !n
                 .one(USES)
                 .and_then(named)
-                .and_then(|id| graph.get(id))
+                .and_then(|id| scope.get(id))
                 .is_some_and(|f| f.is(FUNCTION) && f.is(INDIVIDUAL))
         {
             return fail(s, Lint::Function);
@@ -307,23 +328,22 @@ pub(super) fn class_rules(
     Ok(())
 }
 
-pub(super) fn validate(graph: &Graph, brick: &Brick, ontology: &str) -> Result<(), Error> {
-    for (s, n) in graph {
-        if s == ontology || s.starts_with(iri!(brick, "")) {
+pub(super) fn validate(scope: &Scope) -> Result<(), Error> {
+    let local = scope.module.namespace;
+    for (s, n) in scope.own {
+        if s == scope.module.iri || s.starts_with(iri!(brick, "")) {
             continue;
         }
-        let Some(name) = s
-            .strip_prefix(iri!(oco, ""))
-            .filter(|name| !name.is_empty())
-        else {
+        let Some(name) = s.strip_prefix(local).filter(|name| !name.is_empty()) else {
             return fail(s, Lint::Declaration);
         };
-        declaration(s, name, n, graph, brick)?;
+        rules::outside_core(scope, s, name, n)?;
+        declaration(s, name, n, scope)?;
     }
-    let resolved = hierarchy::validate(graph, brick)?;
-    for (s, n) in graph {
-        if s.starts_with(iri!(oco, "")) {
-            references(s, n, graph, brick, &resolved)?;
+    let resolved = hierarchy::validate(scope)?;
+    for (s, n) in scope.own {
+        if s.starts_with(local) {
+            references(s, n, scope, &resolved)?;
         }
     }
     Ok(())

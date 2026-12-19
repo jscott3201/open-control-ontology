@@ -1,0 +1,35 @@
+# Outside `core` a tag is needed only below brick:Point and brick:Equipment, and
+# a parent can be an rdfs:Class.
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix tag: <https://brickschema.org/schema/BrickTag#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# These three conform.
+oco:Sample_Group a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Automation_Collection ;
+    rdfs:label "Group"@en ; skos:definition "No tag."@en .
+oco:Sample_Agent a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf rec:Agent ;
+    rdfs:label "Agent"@en ; skos:definition "No tag."@en .
+oco:Sample_Unit a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Equipment ; brick:hasAssociatedTag tag:Equipment ;
+    rdfs:label "Unit"@en ; skos:definition "Tagged."@en .
+
+# These four do not.
+oco:Untagged_Point a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf oco:SoftwareSignal ;
+    rdfs:label "Point"@en ; skos:definition "No tag."@en .
+oco:Untagged_Unit a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Unit"@en ; skos:definition "No tag."@en .
+oco:Unknown_Tag a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entity ; brick:hasAssociatedTag <urn:test:unknown> ;
+    rdfs:label "Tag"@en ; skos:definition "Unknown tag."@en .
+oco:Unknown_Parent a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf <urn:test:unknown> ;
+    rdfs:label "Parent"@en ; skos:definition "Unknown parent."@en .

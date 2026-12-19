@@ -1,8 +1,9 @@
 //! Run the version rule and the manifest on synthetic modules in real repositories.
 
 use super::*;
+use crate::extension::synthetic::SYNTHETIC;
 use crate::extension::tests::{PROPERTY, brick, class, header_fixture, measured};
-use crate::extension::{Mode, load, run_modules};
+use crate::extension::{Mode, load, run};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
@@ -13,8 +14,10 @@ const OPERATIONS: Module = Module {
     namespace: iri!(oco, ""),
     source: "extensions/operations.ttl",
     output: "dist/operations.nt",
+    ..SYNTHETIC
 };
-const ONE: &[Module] = &[CORE];
+/// For tests of one module's files, whatever else is shipped.
+pub(crate) const ONE: &[Module] = &[CORE];
 const TWO: &[Module] = &[CORE, OPERATIONS];
 
 /// A repository whose `origin/main` holds an annotated `v0.1.0` with a `core`
@@ -26,10 +29,14 @@ pub(crate) struct Repo {
 impl Repo {
     pub(crate) fn new() -> Self {
         let repo = Self::unreleased();
-        let built = load(&repo.root, brick(), ONE).unwrap();
-        fs::write(repo.root.join(CORE.output), built[0].bytes()).unwrap();
-        repo.release("v0.1.0");
+        repo.first_release();
         repo
+    }
+
+    pub(crate) fn first_release(&self) {
+        let built = load(&self.root, brick(), ONE).unwrap();
+        fs::write(self.root.join(CORE.output), built[0].bytes()).unwrap();
+        self.release("v0.1.0");
     }
 
     fn empty() -> Self {
@@ -50,7 +57,7 @@ impl Repo {
         clone
     }
 
-    fn unreleased() -> Self {
+    pub(crate) fn unreleased() -> Self {
         let repo = Self::empty();
         for dir in ["extensions", "dist", "pins"] {
             fs::create_dir(repo.root.join(dir)).unwrap();
@@ -74,6 +81,7 @@ impl Repo {
     fn source(&self, module: &Module, version: &str, label: &str) {
         let text = header_fixture()
             .replace(&format!("<{}>", CORE.iri), &format!("<{}>", module.iri))
+            .replace(CORE.rules.import, module.rules.import)
             .replace("\"0.1.0\"", &format!("\"{version}\""))
             .replace("\"Test\"", &format!("\"{label}\""));
         self.write(module.source, &text);
@@ -105,7 +113,7 @@ impl Repo {
     }
 
     /// Release the working tree: the changelog and any manifest name the tag.
-    fn release(&self, tag: &str) {
+    pub(crate) fn release(&self, tag: &str) {
         let version = tag.strip_prefix('v').unwrap();
         self.changelog(&format!("## [Unreleased]\n\n## [{version}] - 2027-01-02\n"));
         let key = "\"release\": \"";
@@ -119,7 +127,7 @@ impl Repo {
     }
 
     fn run(&self, mode: Mode, modules: &'static [Module]) -> Result<Vec<Built>, Error> {
-        run_modules(&self.root, brick(), mode, modules)
+        run(&self.root, brick(), mode, modules)
     }
 
     /// Both modules released with a manifest: `core` 0.1.0 and `operations` 0.1.0.

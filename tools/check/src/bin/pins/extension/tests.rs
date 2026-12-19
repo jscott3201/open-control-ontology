@@ -1,9 +1,8 @@
 //! Exercise the full parser and lints. Only synthetic edge cases use a miniature Brick.
 
+use super::modules::CORE;
 use super::*;
 use std::sync::OnceLock;
-
-const ONTOLOGY: &str = "https://w3id.org/open-control/brick";
 
 const PREFIXES: &str = r#"
 @prefix oco: <https://w3id.org/open-control/brick#> .
@@ -44,7 +43,21 @@ pub(crate) fn brick() -> &'static Brick {
 }
 
 fn build(source: &[u8], brick: &Brick) -> Result<Vec<u8>, Error> {
-    super::build(source, brick, ONTOLOGY).map(|document| document.bytes)
+    match super::build(vec![(&CORE, source.to_vec())], brick) {
+        Ok(built) => Ok(built[0].document.bytes.clone()),
+        Err(Error::In(_, error)) => Err(*error),
+        Err(error) => Err(error),
+    }
+}
+
+/// `core` alone, as the hierarchy and term rules see it.
+fn scope<'a>(own: &'a Graph, brick: &'a Brick) -> Scope<'a> {
+    Scope {
+        module: &CORE,
+        own,
+        imported: None,
+        brick,
+    }
 }
 
 fn check(body: &str) -> Result<Vec<u8>, Error> {
@@ -106,15 +119,26 @@ fn missing_ontology() {
     ));
 }
 
+#[test]
+fn core_imports_exactly_brick_1_5() {
+    for import in [
+        "<urn:other>",
+        "<https://brickschema.org/schema/1.5/Brick>, <urn:other>",
+    ] {
+        let input = format!("{PREFIXES}{HEADER}")
+            .replace("<https://brickschema.org/schema/1.5/Brick>", import);
+        let error = build(input.as_bytes(), brick()).unwrap_err().to_string();
+        assert!(error.contains("owl:imports, https://brickschema.org/schema/1.5/Brick"));
+    }
+}
+
 macro_rules! header_case {
     ($test:ident,$from:literal,$to:literal,$reason:literal) => {
         #[test]
         fn $test() {
             let input = format!("{PREFIXES}{}", HEADER.replace($from, $to));
-            assert!(matches!(
-                build(input.as_bytes(), brick()),
-                Err(Error::Header($reason))
-            ));
+            let found = build(input.as_bytes(), brick());
+            assert!(matches!(found, Err(Error::Header($reason))), "{found:?}");
         }
     };
 }
@@ -123,18 +147,6 @@ header_case!(
     "owl:Ontology",
     "owl:Class",
     "owl:Ontology"
-);
-header_case!(
-    wrong_import,
-    "1.5/Brick",
-    "1.4/Brick",
-    "expected exactly the Brick 1.5 import"
-);
-header_case!(
-    multiple_imports,
-    "1.5/Brick>",
-    "1.5/Brick>, <urn:other>",
-    "expected exactly the Brick 1.5 import"
 );
 header_case!(wrong_licence, "MIT.html", "other", "MIT OR Apache-2.0");
 header_case!(missing_creator, "dc:creator \"Creator\" ;", "", "metadata");
@@ -449,7 +461,7 @@ fn reviewed_edges_need_live_endpoints_and_new_information() {
         let base = fixture_brick(&format!(
             "brick:A a owl:Class . brick:B a owl:Class . {extra}"
         ));
-        hierarchy::check(&edge, &base, &[(a, b)])
+        hierarchy::check(&scope(&edge, &base), &[(a, b)])
     };
     verify("").unwrap();
     verify("brick:A owl:equivalentClass brick:A_Alias .").unwrap();
@@ -556,7 +568,8 @@ fn typed_property_values_and_dangling_links() {
     );
 }
 
-const SHIPPED: &str = include_str!("../../../../../../extensions/brick_extension_oco.ttl");
+pub(crate) const SHIPPED: &str =
+    include_str!("../../../../../../extensions/brick_extension_oco.ttl");
 const DERIVED: &str = include_str!("../../../../../../tests/declarations/derived.ttl");
 
 #[test]
@@ -716,7 +729,7 @@ fn registry_members_require_both_metadata_fields() {
         let member = iri!(oco, "MaximumValue");
         graph.get_mut(member).unwrap().0.remove(field);
         assert!(
-            matches!(terms::validate(&graph, brick(), ONTOLOGY), Err(Error::Lint(s, actual)) if s == member && actual == expected)
+            matches!(terms::validate(&scope(&graph, brick())), Err(Error::Lint(s, actual)) if s == member && actual == expected)
         );
     }
 }
@@ -947,8 +960,7 @@ fn equivalence_cannot_reuse_the_reviewed_edge() {
             .unwrap()
             .0;
     hierarchy::check(
-        &edge,
-        brick(),
+        &scope(&edge, brick()),
         &[(iri!(brick, "Air_Handling_Unit"), iri!(brick, "Fan"))],
     )
     .unwrap();

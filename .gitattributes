@@ -1,4 +1,3 @@
 third_party/** linguist-vendored
 third_party/*.ttl -text
-dist/brick-extension.nt text eol=lf
-dist/brick-extension.nt.sha256 text eol=lf
+dist/* text eol=lf

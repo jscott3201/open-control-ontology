@@ -136,11 +136,10 @@ fn shifty(data: &Loaded, shapes: &Loaded) -> Result<Report, Error> {
     )
 }
 
-fn read(path: &str) -> Result<Vec<u8>, Error> {
-    Ok(read_file(Path::new(path), 1024 * 1024, None)?)
+fn read(root: &Path, path: &str) -> Result<Vec<u8>, Error> {
+    Ok(read_file(&root.join(path), 1024 * 1024, None)?)
 }
 
-const OCO: &str = "https://w3id.org/open-control/brick#";
 const SH: &str = "http://www.w3.org/ns/shacl#";
 type Names = BTreeSet<String>;
 
@@ -160,10 +159,12 @@ fn instance_types<'a>(g: &'a Graph, instance: NamedOrBlankNodeRef<'_>) -> BTreeS
     types
 }
 
-fn local_classes(g: &Graph) -> Names {
+fn local_classes(g: &Graph, namespace: &str) -> Names {
     g.subjects_for_predicate_object(RDF_TYPE, OWL_CLASS)
         .filter_map(|n| match n {
-            NamedOrBlankNodeRef::NamedNode(n) if n.as_str().starts_with(OCO) => Some(n.to_string()),
+            NamedOrBlankNodeRef::NamedNode(n) if n.as_str().starts_with(namespace) => {
+                Some(n.to_string())
+            }
             _ => None,
         })
         .collect()
@@ -237,7 +238,7 @@ impl Coverage {
                 .collect::<Vec<_>>()
         );
         println!(
-            "Positive oco: classes: {}/{}; missing: {:?}",
+            "Positive local classes: {}/{}; missing: {:?}",
             self.positive.len(),
             self.classes.len(),
             self.classes.difference(&self.positive).collect::<Vec<_>>()
@@ -259,7 +260,13 @@ impl Coverage {
     }
 }
 
-fn compare(dir: &Path, case: &str, inputs: &Inputs, shapes: &[u8]) -> Result<Report, Error> {
+fn compare(
+    dir: &Path,
+    case: &str,
+    inputs: &Inputs,
+    shapes: &[u8],
+    expected: &[u8],
+) -> Result<Report, Error> {
     // The gate creates a private temporary directory and trusts processes
     // running as the same user not to replace files while pySHACL reads them.
     let data = inputs.data();
@@ -294,7 +301,7 @@ fn compare(dir: &Path, case: &str, inputs: &Inputs, shapes: &[u8]) -> Result<Rep
             format!("Shifty {candidate:?}; authoritative pySHACL {oracle:?}"),
         ));
     }
-    let expected: Report = serde_json::from_slice(&read(&format!("tests/expected/{case}.json"))?)?;
+    let expected: Report = serde_json::from_slice(expected)?;
     if oracle != expected {
         return Err(Error::Comparison(
             case.into(),
@@ -309,7 +316,7 @@ fn compare(dir: &Path, case: &str, inputs: &Inputs, shapes: &[u8]) -> Result<Rep
     Ok(oracle)
 }
 
-fn targets(checks: &[u8], classes: &Names, invalid: bool) -> Result<Vec<u8>, Error> {
+fn targets(checks: &[u8], shape: &str, classes: &Names, invalid: bool) -> Result<Vec<u8>, Error> {
     let mut shapes = Inputs::default();
     shapes.add(checks)?;
     if invalid {
@@ -318,7 +325,7 @@ fn targets(checks: &[u8], classes: &Names, invalid: bool) -> Result<Vec<u8>, Err
             .add(format!("<urn:oco:check:English> {SH_TARGET_NODE} \"Exemple\"@fr .").as_bytes())?;
     }
     for class in classes {
-        shapes.add(format!("<urn:oco:check:Class> {SH_TARGET_NODE} {class} .").as_bytes())?;
+        shapes.add(format!("<{shape}> {SH_TARGET_NODE} {class} .").as_bytes())?;
     }
     Ok(shapes.shapes())
 }
@@ -343,71 +350,115 @@ fn boundary_targets(shapes: &[u8]) -> Result<Vec<u8>, Error> {
     Ok(targeted)
 }
 
-pub(super) fn run(dir: &Path, sources: &[Vec<u8>; 3], extension: &[u8]) -> Result<(), Error> {
+/// Qualify each module in a directory of its own below the new `dir`.
+pub(super) fn run(
+    root: &Path,
+    dir: &Path,
+    sources: &[Vec<u8>; 3],
+    built: &[extension::Built],
+) -> Result<(), Error> {
     std::fs::create_dir(dir)?;
-    let mut base = Inputs::default();
-    base.add(&sources[0])?;
-    base.add(extension)?;
-    let shapes = base.shapes();
-    for input in &sources[1..] {
-        base.add(input)?;
+    for one in built {
+        module(root, &dir.join(one.module.name), sources, built, one)?;
     }
-    let checks = read("checks/classes.ttl")?;
+    Ok(())
+}
+
+/// The inputs of one module's passes, and what its fixtures have to show.
+struct Subject {
+    /// Brick, the module it imports, itself and QUDT.
+    data: Inputs,
+    /// The same without QUDT, whose graphs hold no shapes.
+    shapes: Vec<u8>,
+    coverage: Coverage,
+}
+
+fn subject(
+    [brick, unit, quantity]: &[Vec<u8>; 3],
+    checks: &[u8],
+    built: &[extension::Built],
+    one: &extension::Built,
+) -> Result<Subject, Error> {
+    let mut data = Inputs::default();
     let mut coverage = Coverage {
-        classes: local_classes(&graph(extension)?),
+        classes: local_classes(&graph(one.bytes())?, one.module.namespace),
         ..Coverage::default()
     };
+    // The components belong to the validators. What the imported module's own
+    // passes have shown for Brick, for it and for the checks needs no repeat.
+    let mut shown = Coverage::default();
+    data.add(brick)?;
+    if let Some(imported) = one.imported(built) {
+        data.add(imported.bytes())?;
+        shown.inventory(&graph(&data.shapes())?);
+        shown.inventory(&graph(checks)?);
+    }
+    data.add(one.bytes())?;
+    let shapes = data.shapes();
     coverage.inventory(&graph(&shapes)?);
-    coverage.inventory(&graph(&checks)?);
-    for case in ["declarations", "derived", "metadata", "invalid"] {
+    coverage.inventory(&graph(checks)?);
+    coverage.inventory.retain(|c| !shown.inventory.contains(c));
+    data.add(unit)?;
+    data.add(quantity)?;
+    Ok(Subject {
+        data,
+        shapes,
+        coverage,
+    })
+}
+
+/// Compare both validators on every fixture of one module, in the new `dir`.
+pub(super) fn module(
+    root: &Path,
+    dir: &Path,
+    sources: &[Vec<u8>; 3],
+    built: &[extension::Built],
+    one: &extension::Built,
+) -> Result<(), Error> {
+    std::fs::create_dir(dir)?;
+    let extension::Module {
+        name,
+        namespace,
+        rules,
+        fixtures,
+        ..
+    } = one.module;
+    let checks = read(root, "checks/classes.ttl")?;
+    let Subject {
+        data: base,
+        shapes,
+        mut coverage,
+    } = subject(sources, &checks, built, one)?;
+    let compare = |case: &str, inputs: &Inputs, shapes: &[u8]| {
+        let expected = read(root, &format!("{}/expected/{case}.json", fixtures.dir))?;
+        compare(dir, &format!("{name}/{case}"), inputs, shapes, &expected)
+    };
+    for case in ["declarations"].iter().chain(fixtures.declarations) {
         let mut data = base.clone();
         let mut classes = coverage.classes.clone();
-        if case != "declarations" {
-            let extra = read(&format!("tests/declarations/{case}.ttl"))?;
+        if *case != "declarations" {
+            let extra = read(root, &format!("{}/declarations/{case}.ttl", fixtures.dir))?;
             data.add(&extra)?;
-            classes.extend(local_classes(&graph(&extra)?));
-            if case == "invalid" {
-                classes.insert(format!("<{OCO}Untyped>"));
+            classes.extend(local_classes(&graph(&extra)?, namespace));
+            if *case == "invalid" {
+                classes.insert(format!("<{namespace}Untyped>"));
                 classes.insert("\"literal target\"".into());
             }
         }
-        let report = compare(
-            dir,
-            case,
-            &data,
-            &targets(&checks, &classes, case == "invalid")?,
-        )?;
+        let shapes = targets(&checks, rules.shape, &classes, *case == "invalid")?;
+        let report = compare(case, &data, &shapes)?;
         coverage.record(&report, None);
     }
-    let targeted = boundary_targets(&shapes)?;
-    for case in [
-        "reading-value",
-        "reading-time",
-        "bounds",
-        "out-of-bounds",
-        "valid",
-        "signals",
-        "measured",
-        "equipment",
-        "wrong-observation",
-        "demand-override",
-        "demand-override-multiple-values",
-        "wrong-unit",
-        "orphan",
-        "quantity",
-        "disjoint",
-        "decks",
-        "sparql",
-    ] {
-        let fixture = read(&format!("tests/instances/{case}.ttl"))?;
+    for case in fixtures.instances {
+        let path = format!("{}/instances/{case}.ttl", fixtures.dir);
+        let fixture = read(root, &path)?;
         let mut data = base.clone();
         data.add(&fixture)?;
-        let active = if matches!(case, "bounds" | "out-of-bounds") {
-            &targeted
+        let report = if matches!(*case, "bounds" | "out-of-bounds") {
+            compare(case, &data, &boundary_targets(&shapes)?)?
         } else {
-            &shapes
+            compare(case, &data, &shapes)?
         };
-        let report = compare(dir, case, &data, active)?;
         coverage.record(&report, Some(&graph(&fixture)?));
     }
     coverage.finish()

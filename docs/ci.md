@@ -58,6 +58,126 @@ higher version, in each affected module.
 version heading in `CHANGELOG.md`, so on `development` it names the last
 release until the next one is assembled.
 
+## Add a module
+
+`core` keeps its revision 1 rules. Every other module is checked beside
+`core` under rules of its own; the
+[module design](design/modules.md#5-checks-and-migration-records) has the
+reasons. The synthetic module is a complete example that is never shipped:
+[its entry](../tools/check/src/bin/pins/extension/synthetic.rs),
+[its source and fixtures](../tools/check/tests/modules/synthetic). The gate
+takes it through these same steps in a test tree. One pull request adds:
+
+1. **The source**, `extensions/<module>.ttl`. Copy the synthetic header and
+   change its IRI, label and description. It keeps `owl:versionInfo "0.1.0"`,
+   the import of `https://w3id.org/open-control/brick`, the creator and both
+   licences, and takes no other property. Every term has one `rdfs:isDefinedBy`
+   link to the header's IRI. Classes, relations and individuals also have an
+   English `rdfs:label` and `skos:definition`.
+2. **The entry** in
+   [`modules.rs`](../tools/check/src/bin/pins/extension/modules.rs): a constant
+   like `SYNTHETIC`, added to `MODULES` after `CORE`.
+   - `name` is `<module>`, `iri` the header's IRI, `source` the file of step 1
+     and `output` `dist/<module>.nt`. `namespace` is `iri!(oco, "")`.
+   - `parents`, `domains` and `ranges` list the upstream classes that the module
+     needs in each role, and no others. Its own classes and those of `core` need
+     no entry.
+   - `import`, `individuals`, `tags` and `shape` are as in `SYNTHETIC` for every
+     module that imports `core`. `shape` is `"urn:oco:check:ModuleClass"`, the
+     shape in [`checks/classes.ttl`](../checks/classes.ttl) for such a module.
+   - `fixtures` has the directory, `tests/<module>`, and the names of the cases
+     of step 3 without `.ttl`.
+3. **The fixtures**, in that directory:
+   - `instances/<case>.ttl` is a small site. Each class of the module needs an
+     instance in a case that conforms. Add cases that break its shapes: a SHACL
+     component that neither Brick nor `core` uses must fail in one.
+   - `declarations/<case>.ttl` is optional. It holds more classes, to show what
+     `shape` refuses.
+   - `expected/<case>.json` is the [expected report](#expected-reports) of each
+     case. `expected/declarations.json` is the one for the module's own classes,
+     which must conform.
+4. **The tracked files** in [the gate](../.agents/gate.sh), in the list that
+   starts with `pins/upstream.json`: the source, the consumer file, its checksum
+   and the fixtures.
+5. **A changelog [fragment](../changelog.d/README.md)**.
+
+Then generate the consumer file, its checksum and the manifest, stage everything
+and run the gate:
+
+```bash
+git fetch --tags origin +main:refs/remotes/origin/main
+cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
+git add .agents changelog.d dist extensions tests tools
+bash .agents/gate.sh full
+```
+
+| Rule | `core` | Another module |
+| --- | --- | --- |
+| Parent or domain | Any live Brick class, or a class of `core` | An upstream class that its rules list for that role, or a class of its own or of `core` |
+| Range of a relation | `brick:Class`, or a class of `core` | As for a parent or domain |
+| Individuals | Of `oco:DerivationFunction` | Of one class that the module itself declares |
+| Brick tags | On every class but a registry under `brick:Class` | Below `brick:Point` and `brick:Equipment`; optional elsewhere |
+| Names that Brick uses | Refused for classes | Refused for every term |
+| Target of a shape | Not restricted | A class or relation that the module itself declares; never `sh:targetNode` or `sh:target` |
+| Class that a shape names, as in `sh:class` | Not checked | A class of the pinned `Brick.ttl`, of its own or of `core` |
+
+A listed class, and one that a shape names, must exist in the pinned
+`Brick.ttl`, which includes REC, and may be neither retired nor an alias.
+`Brick.ttl` also uses some classes that it does not declare, such as
+`qudt:QuantityKind` and `qudt:Unit`. A shape cannot name those yet; open an issue
+if your module needs one. In every module the checks for labels, definitions, name suffixes, datatypes,
+cycles, disjoint classes and blank nodes are the same.
+
+Two modules may not declare the same name, and a module may not use a term of
+any module but `core`. A need for that is a sign that the term belongs in
+`core`, or that the two are one module.
+
+### Expected reports
+
+Write down what a fixture should cause before you run it. A case that conforms:
+
+```json
+{
+  "conforms": true,
+  "results": []
+}
+```
+
+Otherwise `conforms` is `false` and `results` has one object for each failure,
+sorted by its fields in this order. The synthetic module has
+[an example](../tools/check/tests/modules/synthetic/expected/wrong-event.json).
+
+| Field | Value |
+| --- | --- |
+| `focus` | The node that fails, `<IRI>` |
+| `path` | The property, `<IRI>`, or `null` if the shape is no property shape |
+| `component` | `http://www.w3.org/ns/shacl#` and the component, such as `MinCountConstraintComponent`, without brackets |
+| `shape` | The shape, `<IRI>`. One without an IRI is the class it belongs to and its content; copy that from the message |
+| `severity` | `http://www.w3.org/ns/shacl#Violation` |
+| `value` | The value that fails, as in N-Triples, or `null` if the component reports none, such as a missing value |
+
+The gate runs both validators on these files. To run only that part, put the
+pinned pySHACL on PATH, with the Python in `tools/.python-version`:
+
+```bash
+scratch=$(mktemp -d)
+python3 -m venv "$scratch/venv"
+export PATH="$scratch/venv/bin:$PATH"
+python -m pip install -q --require-hashes --only-binary=:all: -r tools/requirements.txt
+cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --qualify "$scratch/first"
+```
+
+The last argument is a directory that does not exist yet, so take a new name for
+each run. `core` goes first, for 4 to 5 minutes, and then each module on Brick,
+QUDT, `core` and itself. The run stops at the first problem:
+
+| Message | What to do |
+| --- | --- |
+| `<module>/<case>: expected …; both reported …` | The validators agree and the expected file does not. If the report is right, correct the file: `None` is `null`, and `Some("…")` is the string. If it is wrong, correct the fixture or the shape |
+| `<module>/<case>: Shifty …; authoritative pySHACL …` | The validators disagree. No expected file can settle that: state the constraint in another way, or open an issue |
+| `positive fixture coverage differs from declared classes` | Add an instance of each class it names to a case that conforms |
+| `missing top-level component failures` | Add a case in which each component it names fails |
+
 ## Release
 
 1. From an up-to-date `development` with full history, create a release

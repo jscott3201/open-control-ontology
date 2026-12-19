@@ -1,7 +1,7 @@
 //! Run the verifier against isolated, miniature copies of the closure.
 
 use super::*;
-use extension::modules::tests::Repo;
+use extension::modules::tests::{ONE, Repo};
 use serde_json::Value;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -57,6 +57,7 @@ fn extension_fixture() -> Repo {
         &repo.root,
         &extension::Brick::default(),
         extension::Mode::Write,
+        ONE,
     )
     .unwrap();
     repo
@@ -71,6 +72,7 @@ fn stale_temporary_file_reports_recovery_and_preserves_output() {
         &f.root,
         &extension::Brick::default(),
         extension::Mode::Write,
+        ONE,
     )
     .unwrap_err();
     assert!(matches!(&err,extension::Error::Temporary(p) if *p==tmp));
@@ -79,6 +81,7 @@ fn stale_temporary_file_reports_recovery_and_preserves_output() {
         &f.root,
         &extension::Brick::default(),
         extension::Mode::Check,
+        ONE,
     )
     .unwrap();
     fs::remove_file(tmp).unwrap();
@@ -86,6 +89,7 @@ fn stale_temporary_file_reports_recovery_and_preserves_output() {
         &f.root,
         &extension::Brick::default(),
         extension::Mode::Write,
+        ONE,
     )
     .unwrap();
 }
@@ -103,6 +107,7 @@ fn stale_consumer_digest_and_manifest_fail_independently() {
                 &f.root,
                 &extension::Brick::default(),
                 extension::Mode::Check,
+                ONE,
             )
         };
         check().unwrap();
@@ -128,7 +133,7 @@ fn extension_files_must_be_regular() {
         fs::rename(&path, &target).unwrap();
         std::os::unix::fs::symlink(target, &path).unwrap();
         assert!(
-            matches!(extension::run(&f.root,&extension::Brick::default(),extension::Mode::Check),
+            matches!(extension::run(&f.root,&extension::Brick::default(),extension::Mode::Check,ONE),
             Err(extension::Error::File(PinError::NotRegular(p))) if p==path)
         );
     }
@@ -146,7 +151,8 @@ fn oversized_source_is_refused_before_parsing() {
         extension::run(
             &f.root,
             &extension::Brick::default(),
-            extension::Mode::Check
+            extension::Mode::Check,
+            ONE
         ),
         Err(extension::Error::File(PinError::Oversized(..)))
     ));

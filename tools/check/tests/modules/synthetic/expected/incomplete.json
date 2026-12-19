@@ -1,0 +1,37 @@
+{
+  "conforms": false,
+  "results": [
+    {
+      "focus": "<https://w3id.org/open-control/brick#Unknown_Parent>",
+      "path": "<http://www.w3.org/2000/01/rdf-schema#subClassOf>",
+      "component": "http://www.w3.org/ns/shacl#OrConstraintComponent",
+      "shape": "<urn:oco:check:ModuleParents>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:unknown>"
+    },
+    {
+      "focus": "<https://w3id.org/open-control/brick#Unknown_Tag>",
+      "path": "<https://brickschema.org/schema/Brick#hasAssociatedTag>",
+      "component": "http://www.w3.org/ns/shacl#ClassConstraintComponent",
+      "shape": "<urn:oco:check:Tags>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:unknown>"
+    },
+    {
+      "focus": "<https://w3id.org/open-control/brick#Untagged_Point>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#OrConstraintComponent",
+      "shape": "<urn:oco:check:ModuleClass>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<https://w3id.org/open-control/brick#Untagged_Point>"
+    },
+    {
+      "focus": "<https://w3id.org/open-control/brick#Untagged_Unit>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#OrConstraintComponent",
+      "shape": "<urn:oco:check:ModuleClass>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<https://w3id.org/open-control/brick#Untagged_Unit>"
+    }
+  ]
+}

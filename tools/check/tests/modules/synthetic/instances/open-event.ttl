@@ -1,0 +1,14 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:test:event> a oco:Sample_Event ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    oco:samplePhase oco:SampleOpen ;
+    oco:sampleSubject <urn:test:ahu> .
+<urn:test:ahu> a brick:Air_Handling_Unit ;
+    brick:hasPoint <urn:test:count> .
+<urn:test:count> a oco:Sample_Event_Count .
+# A site states its own phase as an individual of the class.
+<urn:test:phase> a oco:Sample_Phase .

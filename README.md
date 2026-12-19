@@ -104,10 +104,12 @@ one LF per line. The gate compares every file against fresh bytes in memory.
 The checksum sidecar lets consumers verify `brick-extension.nt` with standard
 tools without changing the upstream pin manifest.
 
-The [revision 1 rules](docs/design/brick-extension.md) apply to the extension
-only. Shifty and pySHACL validate declarations against the
-[checking shapes](checks/classes.ttl) outside the digest and instance
-fixtures against Brick and the extension, without inference.
+This extension is the module `core`, which follows the
+[revision 1 rules](docs/design/brick-extension.md). A term that no library
+rule reads belongs in [another module](docs/design/modules.md#1-which-module-holds-a-term),
+whose [rules differ](docs/ci.md#add-a-module). Shifty and pySHACL validate
+declarations against the [checking shapes](checks/classes.ttl) outside the
+digest and instance fixtures against Brick and the extension, without inference.
 
 - Measured points require `_Sensor`, `_Status`, `_Setpoint`, `_Command`,
   `_Parameter`, `_Alarm` or `_Limit`, with the corresponding `brick:Sensor`,

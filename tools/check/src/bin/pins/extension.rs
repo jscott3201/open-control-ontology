@@ -37,14 +37,19 @@ macro_rules! iri {
 mod hierarchy;
 #[path = "extension/modules.rs"]
 pub(super) mod modules;
+#[path = "extension/rules.rs"]
+mod rules;
+#[cfg(test)]
+#[path = "extension/synthetic.rs"]
+pub(super) mod synthetic;
 #[path = "extension/terms.rs"]
 mod terms;
 #[cfg(test)]
 #[path = "extension/tests.rs"]
 pub(super) mod tests;
 pub(super) use hierarchy::Brick;
-pub(super) use modules::MODULES;
-use modules::{Built, Module};
+pub(super) use modules::{Built, MODULES, Module};
+use rules::Scope;
 
 const VERSION: &str = iri!(owl, "versionInfo");
 const TYPE: &str = iri!(rdf, "type");
@@ -71,6 +76,8 @@ pub(super) enum Error {
     Limit,
     #[error("invalid ontology header: {0}")]
     Header(&'static str),
+    #[error("invalid ontology header: expected exactly one owl:imports, {0}")]
+    Import(&'static str),
     #[error("invalid ontology header: owl:versionInfo {0:?} is not SemVer: {1}")]
     SemVer(String, #[source] semver::Error),
     #[error("{0}: {1}")]
@@ -125,6 +132,26 @@ pub(super) enum Lint {
     Length,
     #[error("name already used by Brick")]
     Collision,
+    #[error("declared by both {0} and {1}; a name belongs to one of them")]
+    Repeated(&'static str, &'static str),
+    #[error(
+        "module {0} uses {1}, a term of module {2}; it may name only its own terms and those of the module it imports"
+    )]
+    Foreign(&'static str, String, &'static str),
+    #[error("expected exactly one rdfs:isDefinedBy, {0}")]
+    DefinedBy(&'static str),
+    #[error(
+        "{0} {1} is no class of this module or of the one it imports, and the module's rules do not list it"
+    )]
+    Unlisted(&'static str, String),
+    #[error(
+        "{0}: a shape may target only classes and relations that its own module declares, with sh:targetClass, sh:targetSubjectsOf or sh:targetObjectsOf"
+    )]
+    Target(String),
+    #[error(
+        "{0}: expected a class of this module, of the one it imports or one that the pinned Brick.ttl declares, not only uses; sh:node, sh:not and sh:qualifiedValueShape also take a shape"
+    )]
+    Unknown(String),
     #[error("expected a parent path to a declared Brick class")]
     Parent,
     #[error("deprecated Brick class")]
@@ -161,6 +188,8 @@ pub(super) enum Lint {
     Value,
     #[error("expected a named individual of the declared oco:DerivationFunction class")]
     FunctionType,
+    #[error("expected an owl:NamedIndividual of exactly one class, declared by the same module")]
+    Individual,
     #[error("expected one or more resolvable oco:inputClass links")]
     Inputs,
     #[error("expected exactly one declared oco:derivationFunction")]
@@ -228,15 +257,15 @@ impl Node {
     }
 }
 
-fn header(graph: &Graph, iri: &str) -> Result<(), Error> {
-    let h = graph.get(iri).ok_or(Error::Header("missing ontology"))?;
+fn header(graph: &Graph, module: &Module) -> Result<(), Error> {
+    let h = graph
+        .get(module.iri)
+        .ok_or(Error::Header("missing ontology"))?;
     if h.one(TYPE).and_then(named) != Some(iri!(owl, "Ontology")) {
         return Err(Error::Header("owl:Ontology"));
     }
-    if h.one(iri!(owl, "imports")).and_then(named)
-        != Some("https://brickschema.org/schema/1.5/Brick")
-    {
-        return Err(Error::Header("expected exactly the Brick 1.5 import"));
+    if h.one(iri!(owl, "imports")).and_then(named) != Some(module.rules.import) {
+        return Err(Error::Import(module.rules.import));
     }
     let license = iri!(dc, "license");
     if h.values(license).count() != 2
@@ -358,13 +387,6 @@ fn document(mut graph: Graph, bytes: Vec<u8>, iri: &str) -> Result<Document, Err
     })
 }
 
-fn build(source: &[u8], brick: &Brick, iri: &str) -> Result<Document, Error> {
-    let (graph, bytes) = parse(source)?;
-    header(&graph, iri)?;
-    terms::validate(&graph, brick, iri)?;
-    document(graph, bytes, iri)
-}
-
 #[derive(Clone, Copy)]
 pub(super) enum Mode {
     Check,
@@ -403,20 +425,48 @@ pub(super) fn load(
     brick: &Brick,
     modules: &'static [Module],
 ) -> Result<Vec<Built>, Error> {
-    let build = |module: &'static Module| {
-        let source = read_file(&root.join(module.source), 1024 * 1024, None)?;
-        let document = build(&source, brick, module.iri)
-            .map_err(|e| Error::In(module.source.into(), Box::new(e)))?;
-        Ok(Built { module, document })
+    let read = |module: &'static Module| {
+        Ok((
+            module,
+            read_file(&root.join(module.source), 1024 * 1024, None)?,
+        ))
     };
-    modules.iter().map(build).collect()
+    build(
+        modules.iter().map(read).collect::<Result<_, Error>>()?,
+        brick,
+    )
 }
 
-pub(super) fn run(root: &Path, brick: &Brick, mode: Mode) -> Result<Vec<Built>, Error> {
-    run_modules(root, brick, mode, MODULES)
+/// Check each module under its own rules, beside the module it imports.
+fn build(sources: Vec<(&'static Module, Vec<u8>)>, brick: &Brick) -> Result<Vec<Built>, Error> {
+    let within = |module: &Module, e| Error::In(module.source.into(), Box::new(e));
+    let mut parsed = Vec::new();
+    for (module, source) in sources {
+        let (graph, bytes) = parse(&source).map_err(|e| within(module, e))?;
+        parsed.push((module, graph, bytes));
+    }
+    let graphs: Vec<_> = parsed.iter().map(|(m, graph, _)| (*m, graph)).collect();
+    rules::separate(&graphs)?;
+    for &(module, own) in &graphs {
+        let imported = graphs.iter().find(|(m, _)| m.iri == module.rules.import);
+        let scope = Scope {
+            module,
+            own,
+            imported: imported.map(|(_, graph)| *graph),
+            brick,
+        };
+        header(own, module)
+            .and_then(|()| terms::validate(&scope))
+            .map_err(|e| within(module, e))?;
+    }
+    let built = parsed.into_iter().map(|(module, graph, bytes)| {
+        let document = document(graph, bytes, module.iri).map_err(|e| within(module, e))?;
+        Ok(Built { module, document })
+    });
+    built.collect()
 }
 
-fn run_modules(
+pub(super) fn run(
     root: &Path,
     brick: &Brick,
     mode: Mode,
