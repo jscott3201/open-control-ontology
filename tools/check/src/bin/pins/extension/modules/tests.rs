@@ -3,7 +3,7 @@
 use super::*;
 use crate::extension::synthetic::SYNTHETIC;
 use crate::extension::tests::{PROPERTY, brick, class, header_fixture, measured};
-use crate::extension::{Mode, load, run};
+use crate::extension::{Mode, TYPE, load, run};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
@@ -19,6 +19,22 @@ const OPERATIONS: Module = Module {
 /// For tests of one module's files, whatever else is shipped.
 pub(crate) const ONE: &[Module] = &[CORE];
 const TWO: &[Module] = &[CORE, OPERATIONS];
+/// Not in the `oco:` namespace.
+const BINDING: Module = Module {
+    name: "binding",
+    iri: "https://w3id.org/open-control/binding",
+    namespace: "https://w3id.org/open-control/binding#",
+    source: "extensions/binding.ttl",
+    output: "dist/binding.nt",
+    ..SYNTHETIC
+};
+
+pub(crate) fn header(module: &Module, version: &str) -> String {
+    header_fixture()
+        .replace(&format!("<{}>", CORE.iri), &format!("<{}>", module.iri))
+        .replace(CORE.rules.import, module.rules.import)
+        .replace("\"0.1.0\"", &format!("\"{version}\""))
+}
 
 /// A repository whose `origin/main` holds an annotated `v0.1.0` with a `core`
 /// consumer file and no manifest.
@@ -69,7 +85,7 @@ impl Repo {
         repo
     }
 
-    fn write(&self, path: &str, text: &str) {
+    pub(crate) fn write(&self, path: &str, text: &str) {
         fs::write(self.root.join(path), text).unwrap();
     }
 
@@ -79,11 +95,7 @@ impl Repo {
 
     /// A module that is only a header, with the given version and label.
     fn source(&self, module: &Module, version: &str, label: &str) {
-        let text = header_fixture()
-            .replace(&format!("<{}>", CORE.iri), &format!("<{}>", module.iri))
-            .replace(CORE.rules.import, module.rules.import)
-            .replace("\"0.1.0\"", &format!("\"{version}\""))
-            .replace("\"Test\"", &format!("\"{label}\""));
+        let text = header(module, version).replace("\"Test\"", &format!("\"{label}\""));
         self.write(module.source, &text);
     }
 
@@ -126,7 +138,7 @@ impl Repo {
         self.tag_main(tag);
     }
 
-    fn run(&self, mode: Mode, modules: &'static [Module]) -> Result<Vec<Built>, Error> {
+    pub(crate) fn run(&self, mode: Mode, modules: &'static [Module]) -> Result<Vec<Built>, Error> {
         run(&self.root, brick(), mode, modules)
     }
 
@@ -139,12 +151,12 @@ impl Repo {
         repo
     }
 
-    fn accept(&self, modules: &'static [Module]) {
+    pub(crate) fn accept(&self, modules: &'static [Module]) {
         self.run(Mode::Write, modules).unwrap();
         self.run(Mode::Check, modules).unwrap();
     }
 
-    fn refuse(&self, modules: &'static [Module], message: &str) {
+    pub(crate) fn refuse(&self, modules: &'static [Module], message: &str) {
         let error = self.run(Mode::Check, modules).unwrap_err().to_string();
         assert!(
             error.contains(message),
@@ -165,12 +177,13 @@ fn manifest_bytes_are_fixed() {
     repo.source(&OPERATIONS, "0.1.0", "Test");
     repo.changelog("## [Unreleased]\n\n## [0.2.0] - 2027-01-02\n\n## [0.1.0] - 2026-12-13\n");
     let built = repo.run(Mode::Write, TWO).unwrap();
-    let [core, operations] = [0, 1].map(|i| {
-        format!(
-            "{:x}",
-            Sha256::digest(fs::read(repo.root.join(built[i].module.output)).unwrap())
-        )
-    });
+    let digest = |path: &str| {
+        let bytes = fs::read(repo.root.join(path)).unwrap();
+        format!("{:x}", Sha256::digest(bytes))
+    };
+    let [core, operations] = [0, 1].map(|i| digest(built[i].module.output));
+    let [core_record, operations_record] =
+        ["core", "operations"].map(|name| digest(&format!("dist/{name}.migration.json")));
     let expected = format!(
         r#"{{
   "revision": 1,
@@ -182,14 +195,22 @@ fn manifest_bytes_are_fixed() {
       "namespace": "https://w3id.org/open-control/brick#",
       "version": "0.1.0",
       "path": "dist/brick-extension.nt",
-      "sha256": "{core}"
+      "sha256": "{core}",
+      "migration": {{
+        "path": "dist/core.migration.json",
+        "sha256": "{core_record}"
+      }}
     }},
     "operations": {{
       "iri": "https://w3id.org/open-control/operations",
       "namespace": "https://w3id.org/open-control/brick#",
       "version": "0.1.0",
       "path": "dist/operations.nt",
-      "sha256": "{operations}"
+      "sha256": "{operations}",
+      "migration": {{
+        "path": "dist/operations.migration.json",
+        "sha256": "{operations_record}"
+      }}
     }}
   }},
   "alignments": {{}}
@@ -204,6 +225,80 @@ fn manifest_bytes_are_fixed() {
         fs::read_to_string(repo.root.join("dist/operations.nt.sha256")).unwrap(),
         format!("{operations}  operations.nt\n")
     );
+}
+
+/// Pages finds a module's files by its name alone, and publishes `<name>.ttl`
+/// beside the union and `core`: `.github/workflows/pages.yml`.
+#[test]
+fn module_files_follow_its_name() {
+    let others = MODULES.iter().filter(|m| m.iri != CORE.iri);
+    for Module {
+        name,
+        source,
+        output,
+        ..
+    } in others.chain([&SYNTHETIC])
+    {
+        let word =
+            |w: &str| !w.is_empty() && w.bytes().all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9'));
+        assert!(name.split('-').all(word) && name.starts_with(|c: char| c.is_ascii_lowercase()));
+        assert!(!["core", "brick", "brick-extension", "open-control"].contains(name));
+        assert_eq!(*source, format!("extensions/{name}.ttl"));
+        assert_eq!(*output, format!("dist/{name}.nt"));
+    }
+}
+
+#[test]
+fn union_of_one_module_is_that_module() {
+    let repo = Repo::new();
+    repo.accept(ONE);
+    let read = |path: &str| fs::read_to_string(repo.root.join(path)).unwrap();
+    assert_eq!(read(UNION), read(CORE.output));
+    assert_eq!(
+        read("dist/open-control.nt.sha256"),
+        read("dist/brick-extension.nt.sha256").replace("brick-extension.nt", "open-control.nt")
+    );
+}
+
+#[test]
+fn union_holds_every_oco_module_and_no_other() {
+    const THREE: &[Module] = &[BINDING, CORE, OPERATIONS];
+    let repo = Repo::new();
+    repo.source(&OPERATIONS, "0.1.0", "Operations");
+    repo.source(&BINDING, "0.1.0", "Binding");
+    repo.accept(THREE);
+    let read = |path: &str| fs::read_to_string(repo.root.join(path)).unwrap();
+    let union = read(UNION);
+    let both = read(CORE.output) + &read(OPERATIONS.output);
+    let lines: BTreeSet<_> = both.split_inclusive('\n').collect();
+    assert!(union.split_inclusive('\n').eq(lines));
+    let ontologies = [CORE.iri, OPERATIONS.iri]
+        .map(|iri| format!("<{iri}> <{TYPE}> <{}> .\n", iri!(owl, "Ontology")));
+    for header in ontologies {
+        assert_eq!(union.matches(&header).count(), 1, "{header}");
+    }
+    assert!(!union.contains("binding") && !union.contains("Binding"));
+    assert!(read(BINDING.output).contains("\"Binding\"@en"));
+    assert!(!read(MANIFEST).contains("open-control.nt"));
+}
+
+/// Two modules cannot declare one term, but both may add one triple about a
+/// Brick class.
+#[test]
+fn union_holds_a_shared_triple_once_and_is_sorted_by_byte() {
+    let built = |module, lines: &str| {
+        let graph = header(module, "0.1.0").into_bytes();
+        let (graph, _) = parse(&graph).unwrap();
+        let document = document(graph, lines.into(), module.iri).unwrap();
+        Built { module, document }
+    };
+    let shared = "<urn:b> <urn:p> \"\u{e9}\" .\n";
+    let built = [
+        built(&CORE, &format!("<urn:a> <urn:p> \"1\" .\n{shared}")),
+        built(&OPERATIONS, &format!("<urn:B> <urn:p> \"2\" .\n{shared}")),
+    ];
+    let expected = format!("<urn:B> <urn:p> \"2\" .\n<urn:a> <urn:p> \"1\" .\n{shared}");
+    assert_eq!(String::from_utf8(union(&built)).unwrap(), expected);
 }
 
 #[test]
@@ -240,17 +335,26 @@ fn each_triple_of_a_term_counts() {
     repo.accept(ONE);
     repo.release("v0.2.0");
     repo.accept(ONE);
-    for changed in [
-        released.replace("\"Label\"", "\"Changed\""),
-        released.replace("brick:Overridden_Status", "brick:Status"),
-        released.replace("\"Note\"@en", "\"Note\""),
-        released.replace("tag:Point", "tag:Point, tag:Status"),
-        format!("{released}oco:Sample_Status rdfs:comment \"More\"@en ."),
-        released.replace(note, ""),
-        released.replace("\"Limit value\"", "\"Changed\""),
-        released.replace(PROPERTY, ""),
-        released.clone() + &class("Other_Status", "brick:Status"),
-        String::new(),
+    for (changed, retired) in [
+        (released.replace("\"Label\"", "\"Changed\""), &[][..]),
+        (
+            released.replace("brick:Overridden_Status", "brick:Status"),
+            &[],
+        ),
+        (released.replace("\"Note\"@en", "\"Note\""), &[]),
+        (released.replace("tag:Point", "tag:Point, tag:Status"), &[]),
+        (
+            format!("{released}oco:Sample_Status rdfs:comment \"More\"@en ."),
+            &[],
+        ),
+        (released.replace(note, ""), &[]),
+        (released.replace("\"Limit value\"", "\"Changed\""), &[]),
+        (released.replace(PROPERTY, ""), &["limit"]),
+        (
+            released.clone() + &class("Other_Status", "brick:Status"),
+            &[],
+        ),
+        (String::new(), &["limit", "Sample_Status"]),
     ] {
         assert_ne!(changed, released);
         core("0.1.1", &changed);
@@ -259,6 +363,13 @@ fn each_triple_of_a_term_counts() {
             "module core: triples differ from v0.2.0: expected owl:versionInfo higher than 0.1.1, found 0.1.1",
         );
         core("0.1.2", &changed);
+        let entry = |name: &&str| serde_json::json!({"iri": format!("{}{name}", CORE.namespace)});
+        let retired: Vec<_> = retired.iter().map(entry).collect();
+        let record = serde_json::json!({
+            "revision": 1, "module": "core", "from": "0.1.1", "to": "0.1.2",
+            "renamed": [], "replaced": [], "moved": [], "retired": retired,
+        });
+        repo.write("dist/core.migration.json", &record.to_string());
         repo.accept(ONE);
     }
 }
@@ -392,7 +503,13 @@ fn base_is_the_highest_release_on_main() {
 #[test]
 fn base_is_read_from_the_tag_and_not_the_working_tree() {
     let repo = Repo::with_operations();
-    for path in [CORE.output, OPERATIONS.output, MANIFEST] {
+    for path in [
+        CORE.output,
+        OPERATIONS.output,
+        MANIFEST,
+        "dist/core.migration.json",
+        "dist/operations.migration.json",
+    ] {
         fs::remove_file(repo.root.join(path)).unwrap();
     }
     repo.accept(TWO);
@@ -509,6 +626,11 @@ fn unreadable_base_manifest_is_refused() {
             "invalid release manifest: missing field `path`",
         ),
         (
+            "v0.5.1",
+            manifest.replace("\"migration\"", "\"record\""),
+            "invalid release manifest: missing field `migration`",
+        ),
+        (
             "v0.6.0",
             manifest.replace("\"revision\": 1", "\"revision\": 2"),
             "unsupported release manifest revision 2",
@@ -532,8 +654,10 @@ fn base_manifest_needs_only_what_the_rule_reads() {
         MANIFEST,
         &format!(
             r#"{{"revision": 1, "release": "0.3.0", "later": {{}}, "modules": {{
-            "core": {{"iri": "{}", "path": "{}", "migration": {{}}}},
-            "operations": {{"iri": "{}", "path": "dist/moved.nt"}}}}}}"#,
+            "core": {{"iri": "{}", "path": "{}", "later": {{}},
+                "migration": {{"path": "dist/core.migration.json", "later": {{}}}}}},
+            "operations": {{"iri": "{}", "path": "dist/moved.nt",
+                "migration": {{"path": "dist/operations.migration.json"}}}}}}}}"#,
             CORE.iri, CORE.output, OPERATIONS.iri
         ),
     );

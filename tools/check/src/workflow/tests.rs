@@ -59,10 +59,17 @@ fn pages_requires_the_verified_tag_and_exact_artifact() {
     for command in [
         "git merge-base --is-ancestor",
         "git cat-file -t",
-        "sha256sum -c",
         "jq -es",
         "[[ -f $manifest",
-        "cmp \"$source\"",
+        "export LC_ALL=C\n          fail",
+        "(cd dist && sha256sum",
+        "verify \"$union\"",
+        "[[ $name =~",
+        "verify \"$triples\"",
+        "[[ ! -e _site/$2 ]]",
+        "cmp \"$1\" \"_site/$2\"",
+        "[[ -f _site/brick.ttl ]]",
+        "sort -u",
     ] {
         reject(PAGES, command, &format!("# {command}"), "Verify release");
     }
@@ -75,7 +82,7 @@ fn pages_requires_the_verified_tag_and_exact_artifact() {
 }
 
 #[test]
-fn pages_publishes_only_the_two_site_files() {
+fn pages_publishes_only_the_staged_files() {
     reject(
         PAGES,
         "touch _site/.nojekyll",

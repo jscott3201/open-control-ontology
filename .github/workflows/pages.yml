@@ -43,6 +43,7 @@ jobs:
       # Shell and the runner's jq only: nothing from the tag is built or run here.
       - name: Verify release and stage Turtle
         run: |
+          export LC_ALL=C
           fail() { echo "$1" >&2; exit 1; }
           ref="refs/tags/$TAG"
           [[ $(git cat-file -t "$ref") == tag ]] || fail 'Expected an annotated tag'
@@ -56,16 +57,40 @@ jobs:
           [[ -f $manifest && ! -L $manifest ]] || fail 'Release has no manifest'
           jq -es --arg release "${TAG#v}" 'length == 1 and .[0].release == $release' "$manifest" > /dev/null ||
             fail 'The manifest release must match the tag'
-          (
-            cd dist
-            sha256sum -c brick-extension.nt.sha256
-            sha256sum brick-extension.nt | cmp - brick-extension.nt.sha256
-          )
-          source=extensions/brick_extension_oco.ttl
-          [[ -f $source && ! -L $source ]] || fail 'Expected a regular Turtle file'
+          # A file of triples and the sidecar that repeats its SHA-256.
+          verify() {
+            for file in "$1" "$1.sha256"; do
+              [[ -f $file && ! -L $file ]] || fail "Release has no $file"
+            done
+            (cd dist && sha256sum "${1#dist/}") | cmp - "$1.sha256" || fail "$1 does not match its checksum"
+          }
+          publish() {
+            [[ -f $1 && ! -L $1 ]] || fail "Release has no $1"
+            [[ ! -e _site/$2 ]] || fail "Two sources for $2"
+            git show "$commit:$1" > "_site/$2"
+            cmp "$1" "_site/$2"
+          }
+          union=dist/open-control.nt
+          verify "$union"
           mkdir _site
-          git show "$commit:$source" > _site/brick.ttl
-          cmp "$source" _site/brick.ttl
+          # N-Triples is Turtle.
+          publish "$union" open-control.ttl
+          modules=$(jq -r '.modules | to_entries[] | [.key, .value.namespace] | @tsv' "$manifest") ||
+            fail 'The manifest lists no modules'
+          parts=(/dev/null)
+          while IFS=$'\t' read -r name namespace; do
+            # The name becomes part of a path.
+            [[ $name =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] || fail "Bad module name in the manifest: $name"
+            triples=dist/$name.nt source=extensions/$name.ttl page=$name.ttl
+            if [[ $name == core ]]; then
+              triples=dist/brick-extension.nt source=extensions/brick_extension_oco.ttl page=brick.ttl
+            fi
+            verify "$triples"
+            publish "$source" "$page"
+            if [[ $namespace == 'https://w3id.org/open-control/brick#' ]]; then parts+=("$triples"); fi
+          done <<< "$modules"
+          [[ -f _site/brick.ttl ]] || fail 'The manifest has no core module'
+          sort -u "${parts[@]}" | cmp - "$union" || fail "$union is not the union of its modules"
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

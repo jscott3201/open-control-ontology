@@ -95,10 +95,12 @@ fn stale_temporary_file_reports_recovery_and_preserves_output() {
 }
 
 #[test]
-fn stale_consumer_digest_and_manifest_fail_independently() {
+fn stale_or_missing_output_fails_independently() {
     for name in [
         "dist/brick-extension.nt",
         "dist/brick-extension.nt.sha256",
+        "dist/open-control.nt",
+        "dist/open-control.nt.sha256",
         "dist/modules.json",
     ] {
         let f = extension_fixture();
@@ -113,6 +115,10 @@ fn stale_consumer_digest_and_manifest_fail_independently() {
         check().unwrap();
         fs::write(f.root.join(name), "stale").unwrap();
         assert!(matches!(check(),Err(extension::Error::Drift(p)) if p==name));
+        fs::remove_file(f.root.join(name)).unwrap();
+        assert!(
+            matches!(check(),Err(extension::Error::File(PinError::Io(p, _))) if p==f.root.join(name))
+        );
     }
 }
 
@@ -123,6 +129,9 @@ fn extension_files_must_be_regular() {
         "extensions/brick_extension_oco.ttl",
         "dist/brick-extension.nt",
         "dist/brick-extension.nt.sha256",
+        "dist/open-control.nt",
+        "dist/open-control.nt.sha256",
+        "dist/core.migration.json",
         "dist/modules.json",
         "pins/upstream.json",
         "CHANGELOG.md",

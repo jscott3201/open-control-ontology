@@ -12,9 +12,10 @@ It extends the [revision 1 design](brick-extension.md), which stays in force for
   becomes the union file (§2).
 
 **Settled** marks an owner decision; §9 lists them all. **Proposed** marks the
-rest of the design, which review of this note approves. **Open** is left to the
-issue named beside it. Facts were checked at ontology [`69f4feb0`][onto],
-library [`86cc2ac7`][lib] and engine [`707105d9`][eng].
+rest of the design, which review of this note approves. **Built** marks a part
+that an issue has added since. **Open** is left to the issue named beside it.
+Facts were checked at ontology [`69f4feb0`][onto], library [`86cc2ac7`][lib] and
+engine [`707105d9`][eng].
 
 The base decision: the extension widens beyond rule inputs, as modules in this
 repository, each with its own digest. Brick 1.5.0 with REC 4.0 and QUDT 3.3.0
@@ -68,8 +69,9 @@ Two of its vocabularies are settled:
 **A term can move.** When a library row needs an `operations` term, the term
 moves to `core` in the next `core` release. It takes with it every module term
 its declaration uses: parent, domain, range and individuals. Its IRI does not
-change (§2). Both modules get a new version in the same release, and both
-record the move (§5). A term is declared in exactly one module at any tag.
+change (§2). Both modules get a new version in the same release, and the one that
+the term leaves records the move (§5). A term is declared in exactly one module
+at any tag.
 
 **Reuse before adding.** Read in the pinned `Brick.ttl`:
 
@@ -126,10 +128,13 @@ publishes one generated union of the `oco:` modules for readers, and the owner
 submits the redirect once. Nobody pins the union. A host may use the IRIs before
 they resolve, because they do not change.
 
-**Proposed: the union file.** `dist/open-control.nt` holds the distinct triples of
-every `oco:` module, headers included, in the revision 1 serializer, with a
-SHA-256 sidecar. It is committed, and the gate regenerates and compares it.
-Pages then publishes:
+**Built: the union file**
+([#42](https://github.com/jscott3201/open-control-ontology/issues/42)).
+`dist/open-control.nt` holds the distinct triples of every `oco:` module, headers
+included, in the revision 1 serializer, with a SHA-256 sidecar. The namespace
+decides which modules are in it, so `binding` is not. It is committed, and the
+gate regenerates and compares it. The manifest (§3) does not list it, because
+nobody pins it. Pages publishes:
 
 | Address | Content | For |
 | --- | --- | --- |
@@ -142,13 +147,15 @@ Pages then publishes:
   rule prepared in #10 names `brick.ttl` and is written again for this.
 - **`binding` is not in that submission**, because a redirect has to point at a
   file that exists. Its one line is added when `binding` is released.
-- **Pages publishes the whole site from one tag.** Once the union exists, it
-  refuses a tag without one. Publishing `v0.1.0` again would otherwise remove the
-  redirect's target.
+- **Pages publishes the whole site from one tag.** It refuses a tag without the
+  union, and one whose union is not the merge of its modules' files. Publishing
+  `v0.1.0` again would otherwise remove the redirect's target.
 
 ## 3. Files, versions and digests
 
-**Proposed.**
+**Built** ([#40](https://github.com/jscott3201/open-control-ontology/issues/40),
+and [#34](https://github.com/jscott3201/open-control-ontology/issues/34) for
+`migration`). `alignments` stays empty until §7 is built.
 
 | Module | Source | Consumer file |
 | --- | --- | --- |
@@ -226,6 +233,8 @@ release steps already write. Pages checks the tag against it, not against the
 
 - `upstream_sha256` is the digest of `pins/upstream.json`. A host compares it for
   equality; the versions of Brick and QUDT are in that file.
+- `migration` is the module's record (§5). It is outside the digest that a
+  consumer pins.
 - `alignments` lists the optional graphs of §7 by path, version and digest. Each
   has its own header and follows the same version rule.
 - There is one `core` digest, in the `core` entry. The gate checks every module
@@ -309,7 +318,9 @@ review comment of 2026-12-19 on #36. Neither `rec:Space` nor the deprecated
 `brick:Location` can be its domain. These probes ran the declaration checks only,
 not Shifty or pySHACL.
 
-**Proposed rules, per module and never for `core`:**
+**Built: rules per module, never for `core`**
+([#41](https://github.com/jscott3201/open-control-ontology/issues/41)).
+`binding`'s rule set comes with that module.
 
 - **Parents, domains and ranges.** Each module lists the upstream classes it may
   extend or point at: `ref:ExternalReference` for `references`; named `rec:` and
@@ -350,12 +361,46 @@ other choice is one relation for each, with `rec:Space` as an allowed domain.
 extends nothing. A module that needs a term from another is a sign that the term
 belongs in `core` or that the two are one module.
 
-**Migration records** ([#34](https://github.com/jscott3201/open-control-ontology/issues/34)):
-one `dist/<module>.migration.json` per module, outside the pinned digest, with
-its own checksum in the manifest. Beside renamed, replaced and retired it lists
-**moved**: same IRI, other module. The gate finds added and removed terms by
-comparing with the last release (§3) across all modules, so a move is not
-reported as a retirement.
+**Built: migration records**
+([#34](https://github.com/jscott3201/open-control-ontology/issues/34)). One
+`dist/<module>.migration.json` per module, outside the pinned digest, with its
+own checksum in the manifest. It tells a site that stores our IRIs what to change
+when it advances its pin. The lead decided these rules on 2026-12-19:
+
+- **A record belongs to a module version, not to a release.** It covers one step:
+  `from` is the module's version in the release before the change, and `to` is its
+  version now. A module that does not differ from the last release carries that
+  release's record, byte for byte. Tagging a release therefore cannot make
+  `development` fail. A module's first version has `from: null` and empty lists.
+  So does `core` 0.1.0, because `v0.1.0` has no records.
+- **It has four lists**, always present and sorted:
+
+  | List | Entry | Meaning |
+  | --- | --- | --- |
+  | `renamed` | `from`, `to` | The same meaning under a new IRI, and the same kind of term. A program can replace the IRI |
+  | `replaced` | `from`, `to` | Another term to use instead. Its meaning differs, so a person checks each use |
+  | `moved` | `iri`, `to` (a module's name) | The same IRI, now declared by that module. No stored data changes |
+  | `retired` | `iri` | No successor |
+
+- **They cover every term that a module declares:** classes, relations and
+  individuals. Shapes do not count, because a site's data does not name a shape.
+- **The gate finds the removed terms** by comparing with the last release (§3)
+  across all modules. Each needs exactly one entry, in the record of the module
+  that it left, and any other entry is refused. The target of `renamed` and
+  `replaced` must exist now: a term of a module, or a class of the pinned
+  `Brick.ttl` that is neither retired nor an alias. A moved term must be declared
+  by the module that the entry names. Added terms are not listed: they need no
+  action.
+- **A term keeps its kind.** The gate refuses a released IRI that is now another
+  kind of term, in any module: the new term needs a new IRI.
+- **An author writes the entries.** The write command sets `from`, `to` and the
+  order, and leaves out the last release's entries when a new step starts. It
+  refuses any other wrong entry instead of removing it. The
+  [steps](../ci.md#migration-records) say how to write one.
+- **Brick's own changes stay out.** `upstream_sha256` shows that the Brick pin
+  moved, and `pins/upstream.json` at each tag names the Brick version. The
+  [README](../../README.md#advance-your-pin) says how to follow Brick's own
+  deprecations.
 
 ## 6. Moving the library's vocabulary into `binding`
 
@@ -434,7 +479,7 @@ is one issue or more, cut once this note merges.
 
 | # | Where | Issue | Needs |
 | --- | --- | --- | --- |
-| 1 | Ontology | The groundwork, with no new terms, in four pull requests: (a) module versions, `dist/modules.json`, Pages and the release steps; (b) rules, fixtures and qualification per module; (c) the union file; (d) migration records (#34) | This note |
+| 1 | Ontology | The groundwork, with no new terms, in four pull requests: (a) module versions, `dist/modules.json`, Pages and the release steps; (b) rules, fixtures and qualification per module; (c) the union file; (d) migration records (#34). Built in #40, #41, #42 and #34 | This note |
 | 2 | Ontology | `operations`, first part: fault case, schedule and the governing relation (#36), then command claim | 1a, 1b |
 | 3 | Ontology | Submit the redirect (#10), by the owner | 1c and 2, released |
 | 4 | Ontology | One `core` release: #35, scheduled occupancy, time to next occupancy | 1 and 2, released |

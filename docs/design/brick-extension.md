@@ -27,8 +27,8 @@ resolve the redirect at build time.
 
 **Superseded, 2026-12-19:** the redirect's target. By the
 [module design](modules.md#2-namespaces) it becomes a generated union of the
-`oco:` modules, and the rule is submitted once, after a release contains that
-file. `brick.ttl` stays the authored Turtle of `core`.
+`oco:` modules, `dist/open-control.nt`, and the rule is submitted once, after a
+release contains that file. `brick.ttl` stays the authored Turtle of `core`.
 
 ## 2. What do we write and ship?
 

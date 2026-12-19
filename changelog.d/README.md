@@ -40,7 +40,9 @@ data. Start the bullet with the relevant marker:
 
 Leave general entries unmarked. For every breaking change also add
 `<issue>-<slug>-migration.md` under `Migration notes`, explaining who is
-affected and what to replace or revalidate.
+affected and what to replace or revalidate. The fragment is for people. A removed
+or renamed term also needs an entry in its module's
+[migration record](../docs/ci.md#migration-records), which programs read.
 
 ## Check and preview
 

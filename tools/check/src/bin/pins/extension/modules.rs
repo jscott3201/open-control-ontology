@@ -2,12 +2,12 @@
 //! the modules of one release. See docs/design/modules.md, section 3.
 
 use super::rules::{Classes, Individuals, Rules, Tags};
-use super::{Document, Error, MAX_OUTPUT, document, parse};
+use super::{Document, Error, MAX_OUTPUT, document, migration, parse};
 use crate::read_file;
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
 
@@ -16,8 +16,11 @@ use std::process::Command;
 pub(crate) mod tests;
 
 pub(super) const MANIFEST: &str = "dist/modules.json";
+/// For readers: the target of the redirect from the modules' IRIs. The manifest
+/// does not list it, because nobody pins it.
+pub(super) const UNION: &str = "dist/open-control.nt";
 const REVISION: u32 = 1;
-/// The only release without a manifest. It holds `core` alone.
+/// The only release without a manifest. It holds `core` alone, with no record.
 const BEFORE_MANIFEST: &str = "v0.1.0";
 const NEW_MODULE: Version = Version::new(0, 1, 0);
 
@@ -125,9 +128,16 @@ struct Entry {
     version: String,
     path: String,
     sha256: String,
+    migration: File,
 }
 
-/// What the version rule reads from the last release's manifest, and no more:
+#[derive(Serialize)]
+struct File {
+    path: String,
+    sha256: String,
+}
+
+/// What is read from the last release's manifest, and no more:
 /// until 1.0 the other fields can be renamed in place, and the release before
 /// that change must stay readable.
 #[derive(Deserialize)]
@@ -141,9 +151,32 @@ struct Base {
 struct BaseModule {
     iri: String,
     path: String,
+    migration: BaseFile,
 }
 
-pub(super) fn manifest(root: &Path, built: &[Built]) -> Result<Vec<u8>, Error> {
+#[derive(Deserialize)]
+struct BaseFile {
+    path: String,
+}
+
+/// The distinct triples of every module in the `oco:` namespace, in the order of
+/// the modules' own files.
+pub(super) fn union(built: &[Built]) -> Vec<u8> {
+    let modules = built
+        .iter()
+        .filter(|b| b.module.namespace == CORE.namespace);
+    let lines: BTreeSet<_> = modules
+        .flat_map(|b| b.bytes().split_inclusive(|byte| *byte == b'\n'))
+        .collect();
+    lines.into_iter().flatten().copied().collect()
+}
+
+/// `records` are the modules' migration records, in the order of `built`.
+pub(super) fn manifest(
+    root: &Path,
+    built: &[Built],
+    records: &[Vec<u8>],
+) -> Result<Vec<u8>, Error> {
     let changelog = read_file(&root.join("CHANGELOG.md"), 4 * 1024 * 1024, None)?;
     let upstream = read_file(&root.join("pins/upstream.json"), 64 * 1024, None)?;
     let manifest = Manifest {
@@ -152,20 +185,29 @@ pub(super) fn manifest(root: &Path, built: &[Built]) -> Result<Vec<u8>, Error> {
         upstream_sha256: format!("{:x}", Sha256::digest(upstream)),
         modules: built
             .iter()
-            .map(|Built { module, document }| {
+            .zip(records)
+            .map(|(Built { module, document }, record)| {
                 let entry = Entry {
                     iri: module.iri.into(),
                     namespace: module.namespace.into(),
                     version: document.version.to_string(),
                     path: module.output.into(),
                     sha256: format!("{:x}", Sha256::digest(&document.bytes)),
+                    migration: File {
+                        path: migration::path(module),
+                        sha256: format!("{:x}", Sha256::digest(record)),
+                    },
                 };
                 (module.name.into(), entry)
             })
             .collect(),
         alignments: serde_json::Map::new(),
     };
-    let mut bytes = serde_json::to_vec_pretty(&manifest).map_err(Error::Manifest)?;
+    json(&manifest).map_err(Error::Manifest)
+}
+
+pub(super) fn json(value: &impl Serialize) -> serde_json::Result<Vec<u8>> {
+    let mut bytes = serde_json::to_vec_pretty(value)?;
     bytes.push(b'\n');
     Ok(bytes)
 }
@@ -200,20 +242,20 @@ fn newest_release(changelog: &str) -> Result<Version, Error> {
 
 /// Compare every module with the last release, header text included and only
 /// the version itself left out.
-pub(super) fn check_versions(root: &Path, built: &[Built]) -> Result<(), Error> {
-    let Released { tag, modules } = last_release(root)?;
-    for (name, base) in &modules {
+pub(super) fn check_versions(last: &Released, built: &[Built]) -> Result<(), Error> {
+    let Released { tag, modules } = last;
+    for (name, base) in modules {
         if !built.iter().any(|b| b.module.name == name) {
             let why = format!(
                 "released as {} in {tag}; a released module cannot be removed",
-                base.version
+                base.document.version
             );
             return Err(Error::Version(name.clone(), why));
         }
     }
     for Built { module, document } in built {
         let found = &document.version;
-        let base = modules.get(module.name);
+        let base = modules.get(module.name).map(|m| &m.document);
         let (why, expected, accepted) = match base {
             None => ("not in", NEW_MODULE.to_string(), *found == NEW_MODULE),
             Some(base) if document.graph == base.graph => (
@@ -246,16 +288,22 @@ pub(super) fn check_versions(root: &Path, built: &[Built]) -> Result<(), Error> 
     Ok(())
 }
 
-/// Each document holds the released file's own bytes.
-struct Released {
-    tag: String,
-    modules: BTreeMap<String, Document>,
+pub(super) struct Released {
+    pub(super) tag: String,
+    pub(super) modules: BTreeMap<String, ReleasedModule>,
+}
+
+/// Both hold the released files' own bytes.
+pub(super) struct ReleasedModule {
+    pub(super) document: Document,
+    /// None only in `BEFORE_MANIFEST`.
+    pub(super) record: Option<Vec<u8>>,
 }
 
 /// The highest release tag on `origin/main`, read from the local object
 /// database. `development` lacks a release commit until it is synced, so the
 /// nearest tag behind HEAD can be an older one.
-fn last_release(root: &Path) -> Result<Released, Error> {
+pub(super) fn last_release(root: &Path) -> Result<Released, Error> {
     let none = |why: String| {
         // A clone of one branch has no `origin/main`, and a shallow one may cut
         // the history between main and the tag.
@@ -289,7 +337,7 @@ fn last_release(root: &Path) -> Result<Released, Error> {
 
     let sources: Vec<_> = match file_at(root, &tag, MANIFEST)? {
         None if tag == BEFORE_MANIFEST => {
-            vec![(CORE.name.into(), CORE.iri.into(), CORE.output.into())]
+            vec![(CORE.name.into(), CORE.iri.into(), CORE.output.into(), None)]
         }
         None => return Err(wrong(format!("has no {MANIFEST}"))),
         Some(bytes) => {
@@ -302,21 +350,26 @@ fn last_release(root: &Path) -> Result<Released, Error> {
                 return Err(wrong(format!("holds release {:?}", base.release)));
             }
             let modules = base.modules.into_iter();
-            modules.map(|(name, m)| (name, m.iri, m.path)).collect()
+            modules
+                .map(|(name, m)| (name, m.iri, m.path, Some(m.migration.path)))
+                .collect()
         }
     };
+    let read =
+        |path: &str| file_at(root, &tag, path)?.ok_or_else(|| at(&tag, path, Error::Missing));
     let mut modules = BTreeMap::new();
-    for (name, iri, path) in sources {
-        let bytes = file_at(root, &tag, &path)?.ok_or_else(|| at(&tag, &path, Error::Missing))?;
+    for (name, iri, path, record) in sources {
+        let bytes = read(&path)?;
         let document = parse(&bytes)
             .and_then(|(graph, _)| document(graph, bytes, &iri))
             .map_err(|e| at(&tag, &path, e))?;
-        modules.insert(name, document);
+        let record = record.map(|path| read(&path)).transpose()?;
+        modules.insert(name, ReleasedModule { document, record });
     }
     Ok(Released { tag, modules })
 }
 
-fn at(tag: &str, path: &str, error: Error) -> Error {
+pub(super) fn at(tag: &str, path: &str, error: Error) -> Error {
     Error::In(format!("{path} at {tag}"), Box::new(error))
 }
 

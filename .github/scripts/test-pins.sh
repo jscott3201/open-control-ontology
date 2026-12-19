@@ -59,11 +59,29 @@ reject "$differs" --check-extension
 sed 's/"Maximum Value"@en/"Changed"@en/' "$root/$source" > "$source"
 reject "$differs" --check-extension
 cp "$root/$source" "$source"
-for name in dist/{brick-extension.nt,modules.json}; do
+
+# Rename a class of the shipped Turtle under a higher version, and do not say so.
+# With an entry for it, only the generated files are left to write.
+sed 's/Demand_Override_Status/Demand_Event_Status/; s/versionInfo "0.1.0"/versionInfo "0.2.0"/' "$root/$source" > "$source"
+record=dist/core.migration.json
+oco='https://w3id.org/open-control/brick#'
+reject "$record: module core has removed ${oco}Demand_Override_Status since v1.2.3" --write-extension
+git diff --quiet -- dist
+sed "s|\"renamed\": \[\]|\"renamed\": [{\"from\": \"${oco}Demand_Override_Status\", \"to\": \"${oco}Demand_Event_Status\"}]|" \
+  "$root/$record" > "$record"
+"$verifier" --write-extension >/dev/null
+"$verifier" --check-extension >/dev/null
+grep -Fq '"from": "0.1.0"' "$record"
+git restore "$source" dist
+
+for name in dist/{brick-extension.nt,open-control.nt,modules.json}; do
   echo stale >> "$name"
   reject "$name: stale output" --check-extension
   git restore "$name"
 done
+echo stale >> "$record"
+reject "$record: invalid migration record" --check-extension
+git restore "$record"
 
 sed '/"brick": {/a\
     "unexpected": true,
