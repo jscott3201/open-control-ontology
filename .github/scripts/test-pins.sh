@@ -33,11 +33,37 @@ reject() {
   fi
 }
 
-mkdir extensions dist
-cp "$root/extensions/brick_extension_oco.ttl" extensions/
-cp "$root"/dist/brick-extension.nt{,.sha256} dist/
-echo stale >> dist/brick-extension.nt
-reject 'dist/brick-extension.nt: stale output' --check-extension
+cp -R "$root"/{extensions,dist,CHANGELOG.md} .
+reject 'no base release to compare versions with' --check-extension
+
+# Release the files as they stand, under a version that no real tag has.
+printf '## [1.2.3] - 2026-12-19\n' > CHANGELOG.md
+sed 's/^  "release": .*/  "release": "1.2.3",/' "$root/dist/modules.json" > dist/modules.json
+git add .
+git -c user.name=Test -c user.email=test@example.com -c commit.gpgSign=false commit -qm release
+git -c tag.gpgSign=false tag v1.2.3
+git update-ref refs/remotes/origin/main HEAD
+"$verifier" --check-extension >/dev/null
+
+# Change, remove and add one triple of a class in the shipped Turtle, then
+# change one of a term that is not a class.
+source=extensions/brick_extension_oco.ttl
+differs='module core: triples differ from v1.2.3: expected owl:versionInfo higher than'
+sed 's/"Demand Override Status"@en/"Changed"@en/' "$root/$source" > "$source"
+reject "$differs" --check-extension
+sed 's/tag:Demand, tag:Overridden,/tag:Overridden,/' "$root/$source" > "$source"
+reject "$differs" --check-extension
+cp "$root/$source" "$source"
+echo 'oco:Demand_Override_Status rdfs:comment "Added"@en .' >> "$source"
+reject "$differs" --check-extension
+sed 's/"Maximum Value"@en/"Changed"@en/' "$root/$source" > "$source"
+reject "$differs" --check-extension
+cp "$root/$source" "$source"
+for name in dist/{brick-extension.nt,modules.json}; do
+  echo stale >> "$name"
+  reject "$name: stale output" --check-extension
+  git restore "$name"
+done
 
 sed '/"brick": {/a\
     "unexpected": true,

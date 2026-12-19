@@ -3,6 +3,8 @@
 use super::*;
 use std::sync::OnceLock;
 
+const ONTOLOGY: &str = "https://w3id.org/open-control/brick";
+
 const PREFIXES: &str = r#"
 @prefix oco: <https://w3id.org/open-control/brick#> .
 @prefix brick: <https://brickschema.org/schema/Brick#> .
@@ -28,7 +30,7 @@ pub(crate) fn header_fixture() -> String {
     format!("{PREFIXES}{HEADER}")
 }
 
-fn brick() -> &'static Brick {
+pub(crate) fn brick() -> &'static Brick {
     static VERIFIED: OnceLock<Brick> = OnceLock::new();
     VERIFIED.get_or_init(|| {
         super::super::verify(
@@ -39,6 +41,10 @@ fn brick() -> &'static Brick {
         .unwrap()
         .brick
     })
+}
+
+fn build(source: &[u8], brick: &Brick) -> Result<Vec<u8>, Error> {
+    super::build(source, brick, ONTOLOGY).map(|document| document.bytes)
 }
 
 fn check(body: &str) -> Result<Vec<u8>, Error> {
@@ -52,7 +58,7 @@ fn reject(body: &str, why: Lint) {
     }
 }
 
-fn class(name: &str, parent: &str) -> String {
+pub(crate) fn class(name: &str, parent: &str) -> String {
     format!(
         r#"oco:{name} a owl:Class, sh:NodeShape ; rdfs:label "Label"@en ;
         skos:definition "Definition"@en ; brick:hasAssociatedTag tag:Point ;
@@ -61,7 +67,7 @@ fn class(name: &str, parent: &str) -> String {
     )
 }
 
-fn measured() -> String {
+pub(crate) fn measured() -> String {
     class("Sample_Status", "brick:Overridden_Status")
 }
 
@@ -132,14 +138,30 @@ header_case!(
 );
 header_case!(wrong_licence, "MIT.html", "other", "MIT OR Apache-2.0");
 header_case!(missing_creator, "dc:creator \"Creator\" ;", "", "metadata");
-header_case!(wrong_release, "0.1.0", "1.0.0", "metadata");
-header_case!(tagged_version, "\"0.1.0\"", "\"0.1.0\"@en", "metadata");
+header_case!(
+    missing_version,
+    "owl:versionInfo \"0.1.0\" ;",
+    "",
+    "expected one plain owl:versionInfo"
+);
+header_case!(
+    two_versions,
+    "\"0.1.0\"",
+    "\"0.1.0\", \"0.2.0\"",
+    "expected one plain owl:versionInfo"
+);
+header_case!(
+    tagged_version,
+    "\"0.1.0\"",
+    "\"0.1.0\"@en",
+    "expected one plain owl:versionInfo"
+);
 header_case!(tagged_creator, "\"Creator\"", "\"Creator\"@en", "metadata");
 header_case!(
     typed_version,
     "\"0.1.0\"",
     "\"0.1.0\"^^xsd:anyURI",
-    "metadata"
+    "expected one plain owl:versionInfo"
 );
 header_case!(
     typed_creator,
@@ -463,7 +485,7 @@ fn reviewed_edges_need_live_endpoints_and_new_information() {
     );
 }
 
-const PROPERTY: &str = r#"
+pub(crate) const PROPERTY: &str = r#"
 oco:limit a owl:DatatypeProperty ; rdfs:domain brick:Status ; rdfs:range xsd:integer ;
     rdfs:label "Limit"@en ; skos:definition "Limit value"@en .
 "#;
@@ -694,7 +716,7 @@ fn registry_members_require_both_metadata_fields() {
         let member = iri!(oco, "MaximumValue");
         graph.get_mut(member).unwrap().0.remove(field);
         assert!(
-            matches!(terms::validate(&graph, brick()), Err(Error::Lint(s, actual)) if s == member && actual == expected)
+            matches!(terms::validate(&graph, brick(), ONTOLOGY), Err(Error::Lint(s, actual)) if s == member && actual == expected)
         );
     }
 }

@@ -1,0 +1,15 @@
+{
+  "revision": 1,
+  "release": "0.1.0",
+  "upstream_sha256": "dfb1581137c848adb44279575894de342746dbd76ecd87c9a37f189a56634af6",
+  "modules": {
+    "core": {
+      "iri": "https://w3id.org/open-control/brick",
+      "namespace": "https://w3id.org/open-control/brick#",
+      "version": "0.1.0",
+      "path": "dist/brick-extension.nt",
+      "sha256": "7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7"
+    }
+  },
+  "alignments": {}
+}

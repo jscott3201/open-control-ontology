@@ -1,8 +1,9 @@
-//! Revision 1: a closed, blank-node-free extension and deterministic consumer bytes.
+//! Revision 1: closed, blank-node-free modules and deterministic consumer bytes.
 
 use super::{PinError, read_file};
 use oxrdf::{NamedOrBlankNode, Term};
 use oxttl::{NTriplesSerializer, TurtleParser};
+use semver::Version;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::io::{self, Write};
@@ -34,17 +35,18 @@ macro_rules! iri {
 
 #[path = "extension/hierarchy.rs"]
 mod hierarchy;
+#[path = "extension/modules.rs"]
+pub(super) mod modules;
 #[path = "extension/terms.rs"]
 mod terms;
 #[cfg(test)]
 #[path = "extension/tests.rs"]
 pub(super) mod tests;
 pub(super) use hierarchy::Brick;
+pub(super) use modules::MODULES;
+use modules::{Built, Module};
 
-const SOURCE: &str = "extensions/brick_extension_oco.ttl";
-const OUTPUT: &str = "dist/brick-extension.nt";
-const DIGEST: &str = "dist/brick-extension.nt.sha256";
-const ONTOLOGY: &str = "https://w3id.org/open-control/brick";
+const VERSION: &str = iri!(owl, "versionInfo");
 const TYPE: &str = iri!(rdf, "type");
 const PARENT: &str = iri!(rdfs, "subClassOf");
 const LABEL: &str = iri!(rdfs, "label");
@@ -55,26 +57,52 @@ const MAX_OUTPUT: usize = 8 * 1024 * 1024;
 pub(super) enum Error {
     #[error(transparent)]
     File(#[from] PinError),
-    #[error("{SOURCE}: {0}")]
+    #[error("{0}: {1}")]
+    In(String, #[source] Box<Error>),
+    #[error(transparent)]
     Syntax(#[from] oxttl::TurtleSyntaxError),
-    #[error("{SOURCE}: base directives are forbidden")]
+    #[error("base directives are forbidden")]
     Base,
-    #[error("{SOURCE}: blank nodes are forbidden")]
+    #[error("blank nodes are forbidden")]
     Blank,
-    #[error("{SOURCE}: forbidden list, complex path or rule predicate {0}")]
+    #[error("forbidden list, complex path or rule predicate {0}")]
     Forbidden(String),
-    #[error("{SOURCE}: expanded extension exceeds revision 1 limits")]
+    #[error("expanded extension exceeds revision 1 limits")]
     Limit,
-    #[error("{SOURCE}: invalid ontology header: {0}")]
+    #[error("invalid ontology header: {0}")]
     Header(&'static str),
-    #[error("{SOURCE}: {0}: {1}")]
+    #[error("invalid ontology header: owl:versionInfo {0:?} is not SemVer: {1}")]
+    SemVer(String, #[source] semver::Error),
+    #[error("{0}: {1}")]
     Lint(String, Lint),
     #[error("{0}: {1}")]
     Write(PathBuf, #[source] io::Error),
     #[error("{0}: temporary file exists; if no writer is active, remove it and retry")]
     Temporary(PathBuf),
     #[error("{0}: stale output; regenerate with pins --write-extension")]
-    Drift(&'static str),
+    Drift(String),
+    #[error("module {0}: {1}")]
+    Version(String, String),
+    #[error(
+        "no base release to compare versions with: {0}; a plain fetch may not update origin/main, so run git fetch {1}--tags origin +main:refs/remotes/origin/main"
+    )]
+    NoRelease(String, &'static str),
+    #[error(
+        "tag {0} is not a release: its commit {1}. The local tag may be out of date: run git fetch --tags --force origin +main:refs/remotes/origin/main, then check again. Only if this remains, delete the tag with git tag -d {0} and, if origin has it, git push --delete origin refs/tags/{0}; then tag the release commit"
+    )]
+    WrongTag(String, String),
+    #[error("missing")]
+    Missing,
+    #[error("expected a regular file of at most {MAX_OUTPUT} bytes")]
+    NotAFile,
+    #[error("git: {0}")]
+    Git(String),
+    #[error("invalid release manifest: {0}")]
+    Manifest(#[source] serde_json::Error),
+    #[error("unsupported release manifest revision {0}")]
+    Revision(u32),
+    #[error("CHANGELOG.md: {0}")]
+    Changelog(String),
 }
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
@@ -147,7 +175,7 @@ fn fail<T>(subject: &str, lint: Lint) -> Result<T, Error> {
 
 type Graph = BTreeMap<String, Node>;
 
-#[derive(Default)]
+#[derive(Debug, Default, PartialEq)]
 struct Node(BTreeMap<String, HashSet<Term>>);
 
 fn named(term: &Term) -> Option<&str> {
@@ -200,10 +228,8 @@ impl Node {
     }
 }
 
-fn header(graph: &Graph) -> Result<(), Error> {
-    let h = graph
-        .get(ONTOLOGY)
-        .ok_or(Error::Header("missing ontology"))?;
+fn header(graph: &Graph, iri: &str) -> Result<(), Error> {
+    let h = graph.get(iri).ok_or(Error::Header("missing ontology"))?;
     if h.one(TYPE).and_then(named) != Some(iri!(owl, "Ontology")) {
         return Err(Error::Header("owl:Ontology"));
     }
@@ -223,12 +249,11 @@ fn header(graph: &Graph) -> Result<(), Error> {
         || !h.english(iri!(dc, "description"))
         || h.string(iri!(dc, "creator"))
             .is_none_or(|v| v.trim().is_empty())
-        || h.string(iri!(owl, "versionInfo")) != Some("0.1.0")
         || h.0.keys().any(|p| {
             ![
                 TYPE,
                 iri!(owl, "imports"),
-                iri!(owl, "versionInfo"),
+                VERSION,
                 license,
                 LABEL,
                 iri!(dc, "description"),
@@ -284,7 +309,7 @@ fn parse(source: &[u8]) -> Result<(Graph, Vec<u8>), Error> {
         let mut writer = NTriplesSerializer::new().for_writer(Vec::new());
         writer
             .serialize_triple(&t)
-            .map_err(|e| Error::Write(OUTPUT.into(), e))?;
+            .map_err(|e| Error::Write("N-Triples".into(), e))?;
         let line = writer.finish();
         // Count duplicates too: short prefixes can expand into very large IRIs.
         size += line.len();
@@ -306,11 +331,38 @@ fn parse(source: &[u8]) -> Result<(Graph, Vec<u8>), Error> {
     Ok((graph, lines.into_iter().flatten().collect()))
 }
 
-fn build(source: &[u8], brick: &Brick) -> Result<Vec<u8>, Error> {
+/// A module's consumer bytes, its version, and every triple but that version.
+#[derive(Debug)]
+struct Document {
+    bytes: Vec<u8>,
+    version: Version,
+    graph: Graph,
+}
+
+/// Take the version out of the one ontology header, which must be `iri`'s.
+fn document(mut graph: Graph, bytes: Vec<u8>, iri: &str) -> Result<Document, Error> {
+    let ontologies = graph.iter().filter(|(_, n)| n.is(iri!(owl, "Ontology")));
+    if !ontologies.map(|(s, _)| s.as_str()).eq([iri]) {
+        return Err(Error::Header("expected one owl:Ontology, the module's IRI"));
+    }
+    let header = graph.entry(iri.into()).or_default();
+    let value = header
+        .string(VERSION)
+        .ok_or(Error::Header("expected one plain owl:versionInfo"))?;
+    let version = Version::parse(value).map_err(|e| Error::SemVer(value.into(), e))?;
+    header.0.remove(VERSION);
+    Ok(Document {
+        bytes,
+        version,
+        graph,
+    })
+}
+
+fn build(source: &[u8], brick: &Brick, iri: &str) -> Result<Document, Error> {
     let (graph, bytes) = parse(source)?;
-    header(&graph)?;
-    terms::validate(&graph, brick)?;
-    Ok(bytes)
+    header(&graph, iri)?;
+    terms::validate(&graph, brick, iri)?;
+    document(graph, bytes, iri)
 }
 
 #[derive(Clone, Copy)]
@@ -319,12 +371,12 @@ pub(super) enum Mode {
     Write,
 }
 
-fn artifact(root: &Path, name: &'static str, bytes: &[u8], mode: Mode) -> Result<(), Error> {
+fn artifact(root: &Path, name: &str, bytes: &[u8], mode: Mode) -> Result<(), Error> {
     let path = root.join(name);
     match mode {
         Mode::Check => {
             if read_file(&path, MAX_OUTPUT as u64, None)? != bytes {
-                return Err(Error::Drift(name));
+                return Err(Error::Drift(name.into()));
             }
         }
         Mode::Write => {
@@ -345,12 +397,53 @@ fn artifact(root: &Path, name: &'static str, bytes: &[u8], mode: Mode) -> Result
     Ok(())
 }
 
-pub(super) fn run(root: &Path, brick: &Brick, mode: Mode) -> Result<Vec<u8>, Error> {
-    let source = read_file(&root.join(SOURCE), 1024 * 1024, None)?;
-    let bytes = build(&source, brick)?;
-    let digest = format!("{:x}  brick-extension.nt\n", Sha256::digest(&bytes));
-    artifact(root, OUTPUT, &bytes, mode)?;
-    artifact(root, DIGEST, digest.as_bytes(), mode)?;
-    println!("Extension: {} bytes, {}", bytes.len(), digest.trim());
-    Ok(bytes)
+/// Build every module from its source, without reading `dist/` or the history.
+pub(super) fn load(
+    root: &Path,
+    brick: &Brick,
+    modules: &'static [Module],
+) -> Result<Vec<Built>, Error> {
+    let build = |module: &'static Module| {
+        let source = read_file(&root.join(module.source), 1024 * 1024, None)?;
+        let document = build(&source, brick, module.iri)
+            .map_err(|e| Error::In(module.source.into(), Box::new(e)))?;
+        Ok(Built { module, document })
+    };
+    modules.iter().map(build).collect()
+}
+
+pub(super) fn run(root: &Path, brick: &Brick, mode: Mode) -> Result<Vec<Built>, Error> {
+    run_modules(root, brick, mode, MODULES)
+}
+
+fn run_modules(
+    root: &Path,
+    brick: &Brick,
+    mode: Mode,
+    modules: &'static [Module],
+) -> Result<Vec<Built>, Error> {
+    let built = load(root, brick, modules)?;
+    let manifest = modules::manifest(root, &built)?;
+    // Before any output: a refused version leaves no half-written release.
+    modules::check_versions(root, &built)?;
+    for Built { module, document } in &built {
+        let file = module.output.rsplit('/').next().unwrap_or(module.output);
+        let digest = format!("{:x}  {file}\n", Sha256::digest(&document.bytes));
+        artifact(root, module.output, &document.bytes, mode)?;
+        artifact(
+            root,
+            &format!("{}.sha256", module.output),
+            digest.as_bytes(),
+            mode,
+        )?;
+        println!(
+            "Module {} {}: {} bytes, {}",
+            module.name,
+            document.version,
+            document.bytes.len(),
+            digest.trim()
+        );
+    }
+    artifact(root, modules::MANIFEST, &manifest, mode)?;
+    Ok(built)
 }
