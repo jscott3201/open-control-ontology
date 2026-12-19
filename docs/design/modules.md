@@ -2,9 +2,14 @@
 
 **Status: decided, 2026-12-19.**
 [#38](https://github.com/jscott3201/open-control-ontology/issues/38).
-This note changes no term, file or digest. It extends the
-[revision 1 design](brick-extension.md), which stays in force for `core`.
-The issues in §8 make the changes.
+This note changes no term, file or digest. The issues in §8 make the changes.
+It extends the [revision 1 design](brick-extension.md), which stays in force for
+`core` except in two places, to be corrected there when the change lands:
+
+- its §4 puts the release's identity in `owl:versionInfo`. That value becomes
+  the module's own version (§3);
+- its §1 redirects the ontology IRI to the authored `core` Turtle. The target
+  becomes the union file (§2).
 
 **Settled** marks an owner decision; §9 lists them all. **Proposed** marks the
 rest of the design, which review of this note approves. **Open** is left to the
@@ -53,16 +58,18 @@ Two of its vocabularies are settled:
 - **Fault case states** are a small shared set of named individuals: open,
   acknowledged, re-test, closed, dismissed and snoozed. A host with a finer
   lifecycle maps its states onto them. States can be added later; removing one
-  that sites have stored needs a migration.
+  that sites have stored needs a migration. Whether a closed case was verified
+  is a separate fact on the case, not a seventh state (proposed).
 - **Claim levels** are the host's own. The module defines the class of a claim
   level, with its rank and an optional BACnet priority. Each host publishes its
   levels as individuals of that class, in its own namespace. The order of levels
   is a site setting, so this repository names none.
 
-**A term can move.** When a library row first names an `operations` term, the
-term moves to `core` in the next `core` release. Its IRI does not change (§2),
-and the move is recorded (§5). A term is declared in exactly one module at
-any tag.
+**A term can move.** When a library row needs an `operations` term, the term
+moves to `core` in the next `core` release. It takes with it every module term
+its declaration uses: parent, domain, range and individuals. Its IRI does not
+change (§2). Both modules get a new version in the same release, and both
+record the move (§5). A term is declared in exactly one module at any tag.
 
 **Reuse before adding.** Read in the pinned `Brick.ttl`:
 
@@ -81,9 +88,11 @@ any tag.
 | Writable range | `brick:Limit`, `Min_Limit`, `Max_Limit`, which are points | A range that is not itself a point |
 | Protective function | `brick:Freeze_Status`, `Low_Freeze_Protect_Temperature_Parameter` and others name single cases | A mark that covers them all |
 
-**Open, per module issue:** the class names. An `oco:SoftwareSignal` descendant
-may not end in `_Status` or `_Command`. The rule stays, so the schedule and
-demand inputs get names that follow it.
+**Open, per module issue:** the class names. The checker ties a name's ending
+to its Brick ancestor for every `oco:` class: Sensor, Status, Setpoint, Command,
+Parameter, Alarm and Limit. The rule stays. A scheduled occupancy input may not
+end in `_Status` or `_Command`, and the class of fault case states may not end
+in `_Status`.
 
 ## 2. Namespaces
 
@@ -113,10 +122,16 @@ demand inputs get names that follow it.
 the module files. The prepared rule sends `brick` to `brick.ttl`, which holds
 `core` only, so an `operations` IRI would resolve to a file that does not declare
 it. Nothing is registered yet, so the rule can still change. The release
-publishes one generated union of the `oco:` modules for readers. The redirect
-sends `brick` to the union and `binding` to its own file, and the owner submits
-it once. Nobody pins the union. A host may use the IRIs before they resolve,
-because they do not change.
+publishes one generated union of the `oco:` modules for readers, and the owner
+submits the redirect once. Nobody pins the union. A host may use the IRIs before
+they resolve, because they do not change.
+
+**Proposed: the union file.** `dist/open-control.nt` holds the distinct triples of
+every `oco:` module, headers included, in the revision 1 serializer. It is
+committed, and the gate regenerates and compares it. N-Triples is also Turtle,
+so Pages copies the file to `open-control.ttl`. `brick.ttl` stays where it is. The
+redirect sends `brick`, `operations`, `references` and `affordances` to the union,
+so that every `rdfs:isDefinedBy` link resolves, and `binding` to its own file.
 
 ## 3. Files, versions and digests
 
@@ -128,8 +143,9 @@ because they do not change.
 | others | `extensions/<module>.ttl` | `dist/<module>.nt` |
 
 Every module uses the revision 1 serializer: distinct triples, sorted by byte,
-SHA-256 in a sidecar. A module's header imports the `core` ontology IRI. As
-today, no tool follows an import.
+SHA-256 in a sidecar. A module's header imports the `core` ontology IRI, except
+in `binding`, which does not extend `core`. As today, no tool of ours follows an
+import. One that does will reach the union, which contains `core`.
 
 **Each module has its own version.** This has to change first. Today:
 
@@ -138,13 +154,27 @@ today, no tool follows an import.
 - [Pages][pages] refuses a tag whose version differs.
 
 So every ontology release, even one that adds only a Modbus term, would change
-the `core` digest. Instead, a tag `vX.Y.Z` releases the repository, and a
-module's `owl:versionInfo` moves only when its own triples change. The gate
-compares with the previous tag and refuses changed triples with an old version,
-and a new version with no other change.
+the `core` digest. Instead, a tag `vX.Y.Z` releases the repository, and each
+module's version follows its own triples. The gate compares every module with the
+last release:
+
+- **What is compared.** Every triple except the header's `owl:versionInfo`. If any
+  differs, header text included, the version must be greater in SemVer order. If
+  none differs, the version must be the same.
+- **The last release** is the highest release tag merged into `origin/main`,
+  leaving out prereleases. `development` does not contain a release commit until
+  it is synced, so the nearest tag behind `development` can be an older one. The
+  gate fails when it finds no such tag.
+- **A new module** starts at `0.1.0`. Removing a module is refused. `v0.1.0` has no
+  manifest, so `core`'s version there is read from its consumer file.
+
+There are no maintenance branches before 1.0. A fix to a module waits for the
+next release, so a `core` change is not merged while such a fix is wanted.
 
 **A release manifest joins them.** `dist/modules.json`, generated and checked
-by the gate. Pages checks the tag against it, not against the `core` header.
+by the gate. `release` is the newest version heading in `CHANGELOG.md`, which the
+release steps already write. Pages checks the tag against it, not against the
+`core` header.
 
 ```json
 {
@@ -154,30 +184,44 @@ by the gate. Pages checks the tag against it, not against the `core` header.
   "modules": {
     "core": {
       "iri": "https://w3id.org/open-control/brick",
+      "namespace": "https://w3id.org/open-control/brick#",
       "version": "0.1.0",
       "path": "dist/brick-extension.nt",
-      "sha256": "7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7"
+      "sha256": "7a210a0df063cc3592bd677dbee8e8ba16a061a5fd23c2e2b182d798b8933ee7",
+      "migration": {
+        "path": "dist/core.migration.json",
+        "sha256": "<digest of that file>"
+      }
     },
-    "references": {
-      "iri": "https://w3id.org/open-control/references",
+    "operations": {
+      "iri": "https://w3id.org/open-control/operations",
+      "namespace": "https://w3id.org/open-control/brick#",
       "version": "0.1.0",
-      "path": "dist/references.nt",
-      "sha256": "<digest of dist/references.nt>"
+      "path": "dist/operations.nt",
+      "sha256": "<digest of that file>",
+      "migration": {
+        "path": "dist/operations.migration.json",
+        "sha256": "<digest of that file>"
+      }
     }
-  }
+  },
+  "alignments": {}
 }
 ```
 
-- `upstream_sha256` is the digest of `pins/upstream.json`, so one read also
-  gives a host the Brick and QUDT versions to compare.
+- `upstream_sha256` is the digest of `pins/upstream.json`. A host compares it for
+  equality; the versions of Brick and QUDT are in that file.
+- `alignments` lists the optional graphs of §7 by path, version and digest.
 - There is one `core` digest, in the `core` entry. The gate checks every module
   against the `core` of the same commit, so a second copy per module could only
   repeat it or be wrong.
 
 **What to cite.** A graph that uses a module cites the module's ontology IRI and
-its `owl:versionInfo`. The version moves exactly when the triples do, so the pair
-names one set of triples. The digest proves it. The release tag says where the
-file came from; two releases can carry the same module version.
+its `owl:versionInfo`. Across release tags the version moves exactly when the
+triples do, so the pair names one set of triples. Between releases, `development`
+can change a module twice under one new version, so nobody pins an untagged
+commit. The digest proves the triples. The release tag says where the file came
+from; two releases can carry the same module version.
 
 ## 4. The pin rule
 
@@ -193,7 +237,12 @@ file came from; two releases can carry the same module version.
    is not the one its library pin carries. It compares `upstream_sha256` with the
    library's `upstream_manifest_sha256` in the same way.
 4. The `core` digest is in the manifest, not in a module's triples. A `core`
-   release then leaves the digest of an untouched module alone.
+   release then leaves the digest of an untouched module alone. The host records
+   the tag's `core` digest in its own lock, so that a later library pin is
+   checked against it.
+
+`binding` is outside rule 3, because it does not extend `core`. The library's
+tools pin it directly.
 
 **What this does and does not give a host.** While `core` stands still, a host
 can take any new tag with no library or engine release. After `core` changes,
@@ -225,24 +274,40 @@ so the current checker was run on one-term probes appended to the extension:
 | `oco:` class under `brick:Entity`, and a relation with that class as its range | Accepted |
 | Datatype property with a Brick domain | Accepted |
 | Property shape with its own IRI | Accepted |
+| Relation with the domain `brick:Equipment`, `brick:Entity` or `brick:Collection` | Accepted |
+| Class under `brick:Entity` with an `xsd:integer` rank | Accepted |
 | Subclass of `ref:ExternalReference` or `rec:Event` | Refused: a parent must be a `brick:` class |
 | Datatype property with the domain `ref:ExternalReference` | Refused |
-| Relation with the range `brick:Equipment` or `rec:Agent` | Refused |
+| Relation with the range `brick:Equipment`, `brick:Point` or `rec:Agent` | Refused |
+| Relation with the domain `rec:Space`, the deprecated `brick:Location`, or two domains | Refused |
+| Named individual of an `oco:` class that is not `oco:DerivationFunction` | Refused |
+| Class under `brick:Automation_Collection` or `brick:Entity` without a Brick tag | Refused |
+| `xsd:unsignedByte` property | Refused: the datatype list is closed |
 | Class with no parent | Refused |
 | Term outside the `oco:` namespace | Refused |
 | Shape with a blank node | Refused |
-| `core` header with another version | Refused |
+| `core` header with another version, or a header for a second ontology IRI | Refused |
 
-The relation to a schedule class is therefore already allowed, which corrects
-the review comment of 2026-12-19 on #36. These probes ran the declaration
-checks only, not Shifty or pySHACL.
+So the schedule class can already be the range of a relation, which corrects the
+review comment of 2026-12-19 on #36. A space cannot be its domain. These probes
+ran the declaration checks only, not Shifty or pySHACL.
 
 **Proposed rules, per module and never for `core`:**
 
-- **Parents and ranges.** Each module lists the upstream classes it may extend
-  or point at: `ref:ExternalReference` for `references`; named `rec:` and
+- **Parents, domains and ranges.** Each module lists the upstream classes it may
+  extend or point at: `ref:ExternalReference` for `references`; named `rec:` and
   `brick:` classes for `operations`. Alias, retirement, cycle and disjointness
   checks still apply.
+- **Individuals.** A module may declare named individuals of a class it declares
+  itself. Each has a label and a definition, and the check that a value names a
+  declared individual applies to them. The six fault case states need this. A
+  host's claim levels do not: they stay in the host's files.
+- **Tags** are required below `brick:Point` and `brick:Equipment`, as in `core`.
+  Elsewhere they are optional, because Brick has no tag for a case, a claim or
+  a program.
+- **Header.** Each module has one header, with its own IRI, version and import.
+- **`core` is loaded** when a module's declarations are checked, so that a module
+  can use a `core` term as a parent, domain or range.
 - **`binding` has its own rule set.** Its classes have no Brick parent and no
   tags. Labels, definitions, domains and ranges are required as everywhere.
 - **Blank nodes and lists stay banned** in shipped files. `ref:BACnetReference`
@@ -251,13 +316,19 @@ checks only, not Shifty or pySHACL.
   module. Each local class needs a conforming fixture, as now. Shifty is
   [not promoted](brick-extension.md), so both validators run on every module.
 
-**Modules do not depend on each other.** Each extends `core` only. A module that
+**Open, in #36's issue:** how the schedule relation covers spaces and equipment.
+One relation with the domain `brick:Entity` is accepted today, but it would
+type every governed `rec:Space` as a `brick:Entity`, which Brick does not say. The
+other choice is one relation for each, with `rec:Space` as an allowed domain.
+
+**Modules do not depend on each other.** Each extends `core` only, and `binding`
+extends nothing. A module that
 needs a term from another is a sign that the term belongs in `core` or that the
 two are one module.
 
 **Migration records** ([#34](https://github.com/jscott3201/open-control-ontology/issues/34)):
 one `dist/<module>.migration.json` per module, outside the pinned digest, with
-its own checksum. Beside renamed, replaced and retired it lists **moved**: same
+its own checksum in the manifest. Beside renamed, replaced and retired it lists **moved**: same
 IRI, other module. The gate finds added and removed terms by comparing with the
 previous tag across all modules, so a move is not reported as a retirement.
 
@@ -338,10 +409,10 @@ is one issue or more, cut once this note merges.
 
 | # | Where | Issue | Needs |
 | --- | --- | --- | --- |
-| 1 | Ontology | Module versions, `dist/modules.json`, the union file, per-module rules, Pages and release steps; migration records (#34). No new terms | This note |
-| 2 | Ontology | `operations`, first part: fault case, schedule and the governing relation (#36), then command claim | 1 |
-| 3 | Ontology | Submit the redirect (#10), by the owner | 1, released |
-| 4 | Ontology | One `core` release: #35, scheduled occupancy, time to next occupancy | 1 |
+| 1 | Ontology | The groundwork, with no new terms, in four pull requests: (a) module versions, `dist/modules.json`, Pages and the release steps; (b) rules, fixtures and qualification per module; (c) the union file; (d) migration records (#34) | This note |
+| 2 | Ontology | `operations`, first part: fault case, schedule and the governing relation (#36), then command claim | 1a, 1b |
+| 3 | Ontology | Submit the redirect (#10), by the owner | 1c, released |
+| 4 | Ontology | One `core` release: #35, scheduled occupancy, time to next occupancy | 1 and 2, released |
 | 5 | Library and engine | Advance both `core` pins together | 4 |
 | 6 | Ontology | `operations`, second part: control program, demand group and the other demand terms (#37) | 2 |
 | 7 | Ontology | `affordances` | 1 |
@@ -349,9 +420,18 @@ is one issue or more, cut once this note merges.
 | 9 | Ontology, then library | `binding` (§6) | 1 |
 | 10 | Library | Equipment templates from confirmed rows | Confirmed dictionaries |
 
-**Rows 1 and 2 are released before row 4 merges.** That release still carries
-today's `core`, so a host can take `operations` at once. If the new `core` went
-out with it, §4 would make the host wait for the library and engine pins.
+**Rows 1 and 2 are released before row 4 merges**, command claim included. That
+release still carries today's `core`, so a host can take `operations` at once. If
+the new `core` went out with it, §4 would make the host wait for the library and
+engine pins. Nothing mechanical prevents that today, so rows 1 and 2 have this
+acceptance check: `extensions/brick_extension_oco.ttl`, `dist/brick-extension.nt`
+and its sidecar are byte-identical to `v0.1.0`, and the manifest's `core` digest
+is the one in §3. Whatever is released after row 4 carries the new `core`.
+
+**Row 1 also touches** the Pages contract in `tools/check/src/workflow/pages.rs`,
+which mirrors the workflow and changes with it; the header check and its tests;
+the gate's lists of tracked files and its qualification step; `checks/classes.ttl`
+and the fixture trees; `docs/ci.md`; the README; and the revision 1 design.
 
 Modbus references wait for a host that reads Modbus.
 
