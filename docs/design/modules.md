@@ -322,15 +322,15 @@ type every governed `rec:Space` as a `brick:Entity`, which Brick does not say. T
 other choice is one relation for each, with `rec:Space` as an allowed domain.
 
 **Modules do not depend on each other.** Each extends `core` only, and `binding`
-extends nothing. A module that
-needs a term from another is a sign that the term belongs in `core` or that the
-two are one module.
+extends nothing. A module that needs a term from another is a sign that the term
+belongs in `core` or that the two are one module.
 
 **Migration records** ([#34](https://github.com/jscott3201/open-control-ontology/issues/34)):
 one `dist/<module>.migration.json` per module, outside the pinned digest, with
-its own checksum in the manifest. Beside renamed, replaced and retired it lists **moved**: same
-IRI, other module. The gate finds added and removed terms by comparing with the
-previous tag across all modules, so a move is not reported as a retirement.
+its own checksum in the manifest. Beside renamed, replaced and retired it lists
+**moved**: same IRI, other module. The gate finds added and removed terms by
+comparing with the last release (§3) across all modules, so a move is not
+reported as a retirement.
 
 ## 6. Moving the library's vocabulary into `binding`
 
