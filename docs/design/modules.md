@@ -127,11 +127,24 @@ submits the redirect once. Nobody pins the union. A host may use the IRIs before
 they resolve, because they do not change.
 
 **Proposed: the union file.** `dist/open-control.nt` holds the distinct triples of
-every `oco:` module, headers included, in the revision 1 serializer. It is
-committed, and the gate regenerates and compares it. N-Triples is also Turtle,
-so Pages copies the file to `open-control.ttl`. `brick.ttl` stays where it is. The
-redirect sends `brick`, `operations`, `references` and `affordances` to the union,
-so that every `rdfs:isDefinedBy` link resolves, and `binding` to its own file.
+every `oco:` module, headers included, in the revision 1 serializer, with a
+SHA-256 sidecar. It is committed, and the gate regenerates and compares it.
+Pages then publishes:
+
+| Address | Content | For |
+| --- | --- | --- |
+| `open-control.ttl` | The union. N-Triples is also Turtle, so it is a copy | The redirect |
+| `brick.ttl` | The authored `core` Turtle, as today | People |
+| `<module>.ttl` | The authored Turtle of each other module | People |
+
+- **The redirect** sends `brick`, `operations`, `references` and `affordances` to the
+  union, so that every `rdfs:isDefinedBy` link in an `oco:` module resolves. The
+  rule prepared in #10 names `brick.ttl` and is written again for this.
+- **`binding` is not in that submission**, because a redirect has to point at a
+  file that exists. Its one line is added when `binding` is released.
+- **Pages publishes the whole site from one tag.** Once the union exists, it
+  refuses a tag without one. Publishing `v0.1.0` again would otherwise remove the
+  redirect's target.
 
 ## 3. Files, versions and digests
 
@@ -160,7 +173,9 @@ last release:
 
 - **What is compared.** Every triple except the header's `owl:versionInfo`. If any
   differs, header text included, the version must be greater in SemVer order. If
-  none differs, the version must be the same.
+  none differs, the version must be the same, so a pull request that takes a
+  change back also takes the version back. A refusal names the expected version.
+  A value that is not SemVer is refused.
 - **The last release** is the highest release tag merged into `origin/main`,
   leaving out prereleases. `development` does not contain a release commit until
   it is synced, so the nearest tag behind `development` can be an older one. The
@@ -211,7 +226,8 @@ release steps already write. Pages checks the tag against it, not against the
 
 - `upstream_sha256` is the digest of `pins/upstream.json`. A host compares it for
   equality; the versions of Brick and QUDT are in that file.
-- `alignments` lists the optional graphs of §7 by path, version and digest.
+- `alignments` lists the optional graphs of §7 by path, version and digest. Each
+  has its own header and follows the same version rule.
 - There is one `core` digest, in the `core` entry. The gate checks every module
   against the `core` of the same commit, so a second copy per module could only
   repeat it or be wrong.
@@ -275,7 +291,7 @@ so the current checker was run on one-term probes appended to the extension:
 | Datatype property with a Brick domain | Accepted |
 | Property shape with its own IRI | Accepted |
 | Relation with the domain `brick:Equipment`, `brick:Entity` or `brick:Collection` | Accepted |
-| Class under `brick:Entity` with an `xsd:integer` rank | Accepted |
+| Class under `brick:Entity` with a Brick tag and an `xsd:integer` rank | Accepted |
 | Subclass of `ref:ExternalReference` or `rec:Event` | Refused: a parent must be a `brick:` class |
 | Datatype property with the domain `ref:ExternalReference` | Refused |
 | Relation with the range `brick:Equipment`, `brick:Point` or `rec:Agent` | Refused |
@@ -289,8 +305,9 @@ so the current checker was run on one-term probes appended to the extension:
 | `core` header with another version, or a header for a second ontology IRI | Refused |
 
 So the schedule class can already be the range of a relation, which corrects the
-review comment of 2026-12-19 on #36. A space cannot be its domain. These probes
-ran the declaration checks only, not Shifty or pySHACL.
+review comment of 2026-12-19 on #36. Neither
+`rec:Space` nor the deprecated `brick:Location` can be its domain. These probes ran
+the declaration checks only, not Shifty or pySHACL.
 
 **Proposed rules, per module and never for `core`:**
 
@@ -302,10 +319,14 @@ ran the declaration checks only, not Shifty or pySHACL.
   itself. Each has a label and a definition, and the check that a value names a
   declared individual applies to them. The six fault case states need this. A
   host's claim levels do not: they stay in the host's files.
-- **Tags** are required below `brick:Point` and `brick:Equipment`, as in `core`.
-  Elsewhere they are optional, because Brick has no tag for a case, a claim or
-  a program.
-- **Header.** Each module has one header, with its own IRI, version and import.
+- **Tags.** The checker now requires Brick tags on every class, except one directly
+  below `brick:Class` such as `oco:DerivationFunction`. Outside `core` they stay
+  required below
+  `brick:Point` and `brick:Equipment` and become optional elsewhere, because Brick
+  has no tag for a case, a claim or a program. This changes the checker's class
+  rules; `core` keeps today's.
+- **Header.** Each module has one header, with its own IRI and version, and the
+  import of §3.
 - **`core` is loaded** when a module's declarations are checked, so that a module
   can use a `core` term as a parent, domain or range.
 - **`binding` has its own rule set.** Its classes have no Brick parent and no
@@ -411,7 +432,7 @@ is one issue or more, cut once this note merges.
 | --- | --- | --- | --- |
 | 1 | Ontology | The groundwork, with no new terms, in four pull requests: (a) module versions, `dist/modules.json`, Pages and the release steps; (b) rules, fixtures and qualification per module; (c) the union file; (d) migration records (#34) | This note |
 | 2 | Ontology | `operations`, first part: fault case, schedule and the governing relation (#36), then command claim | 1a, 1b |
-| 3 | Ontology | Submit the redirect (#10), by the owner | 1c, released |
+| 3 | Ontology | Submit the redirect (#10), by the owner | 1c and 2, released |
 | 4 | Ontology | One `core` release: #35, scheduled occupancy, time to next occupancy | 1 and 2, released |
 | 5 | Library and engine | Advance both `core` pins together | 4 |
 | 6 | Ontology | `operations`, second part: control program, demand group and the other demand terms (#37) | 2 |
