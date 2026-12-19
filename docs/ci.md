@@ -20,7 +20,9 @@ A module's `owl:versionInfo` follows its own triples, not the release tag.
 The gate compares each module with the last release: the highest `vX.Y.Z`
 tag merged into `origin/main`, prereleases left out. It reads that tag from
 the local clone, so fetch first with `git fetch --tags origin`. Without such
-a tag the gate fails.
+a tag the gate fails and prints the command that also works in a shallow or
+single-branch clone. It fails too when the manifest at that tag names another
+release, because a wrong tag would stay the base and hide later changes.
 
 | Module | `owl:versionInfo` must be |
 | --- | --- |
@@ -31,10 +33,13 @@ a tag the gate fails.
 
 Set the version in the pull request that changes the module, then run
 `pins --write-extension` as in [the README](../README.md#contribute-a-class).
-Later changes before the same release need no further increase. After a
-release, run the gate again on open pull requests that change a module: they
-now compare with the new tag. The [module design](design/modules.md#3-files-versions-and-digests)
+Later changes before the same release need no further increase. A release
+changes the base only when its tag is pushed, so the gate runs again after
+[that step](#release). The [module design](design/modules.md#3-files-versions-and-digests)
 has the full rule.
+
+The gate also refuses equal triples whose generated file differs from the
+released one: the serialization changed, and consumers pin that digest.
 
 `dist/modules.json` is the release manifest. Its `release` is the newest
 version heading in `CHANGELOG.md`, so on `development` it names the last
@@ -83,7 +88,24 @@ release until the next one is assembled.
    python3 scripts/release/changelog_notes.py --version "$version" --max-chars 120000 \
      --full-url "https://github.com/jscott3201/open-control-ontology/blob/v$version/CHANGELOG.md"
    ```
-5. Pushing the annotated release tag triggers [Pages](../.github/workflows/pages.yml).
+5. Tag the release commit promptly after the merge. Until the tag is on
+   `origin`, the gate compares module versions with the release before. Tag
+   only when both hold:
+
+   - `release-gate.yml` reports `CI OK` for the push to `main`.
+   - `git ls-remote --tags origin` lists the previous release. If it does
+     not, the gate compared this release with an older one: push that tag,
+     then run the gate on `main` again.
+
+   After pushing the tag, run the gate again on `development` and on every
+   open pull request, so that each is compared with the new release. A rerun
+   fetches the tags afresh:
+
+   ```bash
+   gh workflow run release-gate.yml --ref development
+   gh run rerun RUN_ID # the last PR gate run of each open pull request
+   ```
+6. Pushing the annotated release tag triggers [Pages](../.github/workflows/pages.yml).
    The workflow checks the tag's commit against `origin/main`, the tag
    against `release` in `dist/modules.json` and the N-Triples checksum before
    publishing the authored Turtle.

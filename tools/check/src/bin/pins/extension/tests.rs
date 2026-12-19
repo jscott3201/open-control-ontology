@@ -30,7 +30,7 @@ pub(crate) fn header_fixture() -> String {
     format!("{PREFIXES}{HEADER}")
 }
 
-fn brick() -> &'static Brick {
+pub(crate) fn brick() -> &'static Brick {
     static VERIFIED: OnceLock<Brick> = OnceLock::new();
     VERIFIED.get_or_init(|| {
         super::super::verify(
@@ -58,7 +58,7 @@ fn reject(body: &str, why: Lint) {
     }
 }
 
-fn class(name: &str, parent: &str) -> String {
+pub(crate) fn class(name: &str, parent: &str) -> String {
     format!(
         r#"oco:{name} a owl:Class, sh:NodeShape ; rdfs:label "Label"@en ;
         skos:definition "Definition"@en ; brick:hasAssociatedTag tag:Point ;
@@ -67,7 +67,7 @@ fn class(name: &str, parent: &str) -> String {
     )
 }
 
-fn measured() -> String {
+pub(crate) fn measured() -> String {
     class("Sample_Status", "brick:Overridden_Status")
 }
 

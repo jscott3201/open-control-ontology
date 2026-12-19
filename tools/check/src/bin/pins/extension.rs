@@ -83,8 +83,14 @@ pub(super) enum Error {
     Drift(String),
     #[error("module {0}: {1}")]
     Version(String, String),
-    #[error("no base release to compare versions with: {0}; run git fetch --tags origin")]
-    NoRelease(String),
+    #[error(
+        "no base release to compare versions with: {0}; run git fetch {1}--tags origin +main:refs/remotes/origin/main"
+    )]
+    NoRelease(String, &'static str),
+    #[error(
+        "tag {0} is not a release: its commit {1}; delete it with git tag -d {0} and git push --delete origin {0}, then tag the release commit"
+    )]
+    WrongTag(String, String),
     #[error("missing")]
     Missing,
     #[error("expected a regular file of at most {MAX_OUTPUT} bytes")]

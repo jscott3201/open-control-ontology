@@ -53,9 +53,7 @@ impl Built {
     }
 }
 
-/// Written from the tree and read back from the last release. Reading skips
-/// unknown fields: a branch can be older than the release it is compared with.
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize)]
 struct Manifest {
     revision: u32,
     release: String,
@@ -66,13 +64,29 @@ struct Manifest {
     alignments: serde_json::Map<String, serde_json::Value>,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize)]
 struct Entry {
     iri: String,
     namespace: String,
     version: String,
     path: String,
     sha256: String,
+}
+
+/// What the version rule reads from the last release's manifest, and no more:
+/// until 1.0 the other fields can be renamed in place, and the release before
+/// that change must stay readable.
+#[derive(Deserialize)]
+struct Base {
+    revision: u32,
+    release: String,
+    modules: BTreeMap<String, BaseModule>,
+}
+
+#[derive(Deserialize)]
+struct BaseModule {
+    iri: String,
+    path: String,
 }
 
 pub(super) fn manifest(root: &Path, built: &[Built]) -> Result<Vec<u8>, Error> {
@@ -145,7 +159,8 @@ pub(super) fn check_versions(root: &Path, built: &[Built]) -> Result<(), Error> 
     }
     for Built { module, document } in built {
         let found = &document.version;
-        let (why, expected, accepted) = match modules.get(module.name) {
+        let base = modules.get(module.name);
+        let (why, expected, accepted) = match base {
             None => ("not in", NEW_MODULE.to_string(), *found == NEW_MODULE),
             Some(base) if document.graph == base.graph => (
                 "same triples as",
@@ -164,10 +179,20 @@ pub(super) fn check_versions(root: &Path, built: &[Built]) -> Result<(), Error> 
                 format!("{why} {tag}: expected owl:versionInfo {expected}, found {found}"),
             ));
         }
+        if base.is_some_and(|b| document.graph == b.graph && document.bytes != b.bytes) {
+            return Err(Error::Version(
+                module.name.into(),
+                format!(
+                    "same triples as {tag}, but the serialization changed: {} would get a new digest under version {found}, and consumers pin the released one",
+                    module.output
+                ),
+            ));
+        }
     }
     Ok(())
 }
 
+/// Each document holds the released file's own bytes.
 struct Released {
     tag: String,
     modules: BTreeMap<String, Document>,
@@ -177,6 +202,16 @@ struct Released {
 /// database. `development` lacks a release commit until it is synced, so the
 /// nearest tag behind HEAD can be an older one.
 fn last_release(root: &Path) -> Result<Released, Error> {
+    let none = |why: String| {
+        // A clone of one branch has no `origin/main`, and a shallow one may cut
+        // the history between main and the tag.
+        let shallow = git(root, &["rev-parse", "--is-shallow-repository"]);
+        let unshallow = match shallow.as_deref() {
+            Ok(b"true\n") => "--unshallow ",
+            _ => "",
+        };
+        Error::NoRelease(why, unshallow)
+    };
     let tags = git(
         root,
         &[
@@ -186,7 +221,7 @@ fn last_release(root: &Path) -> Result<Released, Error> {
             "refs/tags",
         ],
     )
-    .map_err(Error::NoRelease)?;
+    .map_err(none)?;
     let tag = String::from_utf8_lossy(&tags)
         .lines()
         .filter_map(|tag| {
@@ -195,28 +230,32 @@ fn last_release(root: &Path) -> Result<Released, Error> {
         })
         .max()
         .map(|(_, tag)| tag)
-        .ok_or_else(|| Error::NoRelease("no vX.Y.Z tag is merged into origin/main".into()))?;
+        .ok_or_else(|| none("no vX.Y.Z tag is merged into origin/main".into()))?;
+    let wrong = |why| Error::WrongTag(tag.clone(), why);
 
     let sources: Vec<_> = match file_at(root, &tag, MANIFEST)? {
         None if tag == BEFORE_MANIFEST => {
             vec![(CORE.name.into(), CORE.iri.into(), CORE.output.into())]
         }
-        None => return Err(at(&tag, MANIFEST, Error::Missing)),
+        None => return Err(wrong(format!("has no {MANIFEST}"))),
         Some(bytes) => {
-            let manifest: Manifest = serde_json::from_slice(&bytes)
+            let base: Base = serde_json::from_slice(&bytes)
                 .map_err(|e| at(&tag, MANIFEST, Error::Manifest(e)))?;
-            if manifest.revision != REVISION {
-                return Err(at(&tag, MANIFEST, Error::Revision(manifest.revision)));
+            if base.revision != REVISION {
+                return Err(at(&tag, MANIFEST, Error::Revision(base.revision)));
             }
-            let entries = manifest.modules.into_iter();
-            entries.map(|(name, e)| (name, e.iri, e.path)).collect()
+            if format!("v{}", base.release) != tag {
+                return Err(wrong(format!("holds release {:?}", base.release)));
+            }
+            let modules = base.modules.into_iter();
+            modules.map(|(name, m)| (name, m.iri, m.path)).collect()
         }
     };
     let mut modules = BTreeMap::new();
     for (name, iri, path) in sources {
         let bytes = file_at(root, &tag, &path)?.ok_or_else(|| at(&tag, &path, Error::Missing))?;
         let document = parse(&bytes)
-            .and_then(|(graph, bytes)| document(graph, bytes, &iri))
+            .and_then(|(graph, _)| document(graph, bytes, &iri))
             .map_err(|e| at(&tag, &path, e))?;
         modules.insert(name, document);
     }
