@@ -67,8 +67,10 @@ because nobody pins it.
 A site stores `oco:` IRIs in its data. `dist/<module>.migration.json` tells it what
 to change when it advances its pin. The record covers one step of the module:
 `from` is its version in the last release before the change, `to` is its version
-now. The [module design](design/modules.md#5-checks-and-migration-records) has
-the full rule.
+now. A term can pass from one module to another, so a site applies the records
+[release by release](../README.md#advance-your-pin), not module by module. The
+[module design](design/modules.md#5-checks-and-migration-records) has the full
+rule.
 
 A term is a class, a relation or an individual. A shape is not one. When a pull
 request removes, renames or moves a term:
@@ -92,6 +94,9 @@ request removes, renames or moves a term:
 4. Run `pins --write-extension` as in [the README](../README.md#contribute-a-class).
    It sets the record's own `from` and `to`, sorts the lists and leaves out the
    entries of the last release. Do not set those two versions by hand.
+
+A term keeps its kind: if it has to become another kind, for example a datatype
+property instead of an object property, give the new term a new IRI.
 
 Added terms need no entry. The command and the gate compare with the last release,
 so they find every removed term. They refuse a missing entry, a second one for the

@@ -391,6 +391,8 @@ when it advances its pin. The lead decided these rules on 2026-12-19:
   `Brick.ttl` that is neither retired nor an alias. A moved term must be declared
   by the module that the entry names. Added terms are not listed: they need no
   action.
+- **A term keeps its kind.** The gate refuses a released IRI that is now another
+  kind of term, in any module: the new term needs a new IRI.
 - **An author writes the entries.** The write command sets `from`, `to` and the
   order, and leaves out the last release's entries when a new step starts. It
   refuses any other wrong entry instead of removing it. The

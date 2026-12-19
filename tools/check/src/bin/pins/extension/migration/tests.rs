@@ -457,6 +457,46 @@ fn renamed_term_keeps_its_kind() {
     }
 }
 
+/// Declare `sampleRelation` as a datatype property, where `module` has it.
+fn change_kind(repo: &Repo, module: &Module) {
+    let file = repo.root.join(module.source);
+    let text = fs::read_to_string(&file).unwrap();
+    let changed = text.replace(
+        "oco:sampleRelation a owl:ObjectProperty ; rdfs:domain brick:Equipment ; rdfs:range brick:Class",
+        "oco:sampleRelation a owl:DatatypeProperty ; rdfs:domain brick:Equipment ; rdfs:range xsd:integer",
+    );
+    assert_ne!(changed, text);
+    fs::write(file, changed).unwrap();
+}
+
+#[test]
+fn term_cannot_change_its_kind_in_its_module() {
+    let repo = removed(&[]);
+    change_kind(&repo, &SYNTHETIC);
+    refuse(
+        &repo,
+        &format!(
+            "dist/synthetic.migration.json: {} changed its kind since v0.2.0, from object property to datatype property in module synthetic; use a new IRI for the new term, and list the old one in \"replaced\"",
+            oco("sampleRelation")
+        ),
+    );
+}
+
+#[test]
+fn term_cannot_change_its_kind_when_it_moves() {
+    let repo = removed(&["sampleRelation"]);
+    let core = [CORE_TERMS, &["sampleRelation"]].concat();
+    source(&repo, &CORE, "0.3.0", &core);
+    change_kind(&repo, &CORE);
+    add(&repo, &SYNTHETIC, &[moved("sampleRelation", "core")]);
+    refuse(
+        &repo,
+        "from object property to datatype property in module core; use a new IRI",
+    );
+    source(&repo, &CORE, "0.3.0", &core);
+    repo.accept(BOTH);
+}
+
 /// What the synthetic module no longer declares at `v0.3.0`, one for each list.
 const GONE: &[&str] = &["PhaseOpen", "otherRelation", "otherNumber", "Sample_Status"];
 
@@ -514,7 +554,10 @@ fn unchanged_module_keeps_the_released_record() {
     for entry in [
         retired("sampleNumber"),
         retired("PhaseOpen"),
+        // Released with another successor or module.
         successor("renamed", "PhaseOpen", &oco("Phase")),
+        successor("replaced", "otherRelation", &oco("sampleNumber")),
+        moved("otherNumber", "synthetic"),
     ] {
         repo.write(&path(&SYNTHETIC), &released);
         add(&repo, &SYNTHETIC, &[entry]);

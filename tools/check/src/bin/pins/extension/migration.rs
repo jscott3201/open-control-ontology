@@ -152,8 +152,18 @@ fn record(
 
     let refuse = |why| Error::Migration(path.clone(), why);
     let entries = record.entries();
-    let base_terms = base.into_iter().flat_map(|b| terms(&b.document.graph));
-    let removed: BTreeMap<_, _> = base_terms
+    let base_terms = || base.into_iter().flat_map(|b| terms(&b.document.graph));
+    // No list could tell a site that the IRI in its data is now another kind.
+    for (iri, kind) in base_terms() {
+        if let Some((now, new)) = declared.get(iri)
+            && *new != kind
+        {
+            return Err(refuse(format!(
+                "{iri} changed its kind since {tag}, from {kind} to {new} in module {now}; use a new IRI for the new term, and list the old one in \"replaced\""
+            )));
+        }
+    }
+    let removed: BTreeMap<_, _> = base_terms()
         .filter(|(iri, _)| declared.get(iri).is_none_or(|(now, _)| *now != module.name))
         .collect();
     if let Some((list, iri, _)) = entries.iter().find(|e| !removed.contains_key(e.1)) {

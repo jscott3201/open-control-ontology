@@ -76,22 +76,30 @@ These releases also carry:
 
 ## Advance your pin
 
-Your data holds `oco:` IRIs, and a later release can rename or remove some. Read
-each module's migration record when you advance:
+Your data holds `oco:` IRIs, and a later release can rename or remove some. A term
+can also pass from one module to another. So go release by release, not module by
+module:
 
-1. Take the module's `version` in the manifest of your old tag and of the new one.
-   If they are equal, stop: no term of that module changed. `v0.1.0` has no
-   manifest; its only module is `core` 0.1.0.
-2. Read the record at the new tag. It covers one step, `from` one version `to` the
-   next. If `from` is not your version, read the records at the release tags
-   between, until one starts at your version. Apply them oldest first.
-3. Apply the lists. Terms that are not listed stay as they are.
+1. Compare the manifests of your old tag and the new one. If every module of the
+   old tag has the same `version` in both, stop: your terms did not change.
+   `v0.1.0` has no manifest; its only module is `core` 0.1.0.
+2. List the release tags after your old one, up to the new one. Leave out
+   prereleases. Go through the tags oldest first.
+3. At each tag, compare the manifest with the one of the tag before. Find every
+   module whose `version` differs or that is new. Include modules that you do not
+   load. Apply the record that each of them has at this tag, with the table below.
+   The order within one tag does not matter, because every successor exists at that
+   tag. Terms that are not listed stay as they are.
+4. After the last tag, check that a module you load declares each `oco:` IRI in your
+   data. If none does, find the module that does, and load it. The target of
+   `renamed` or `replaced` can be in another module, and the record does not name
+   that module.
 
 | List | What to do |
 | --- | --- |
 | `renamed` | Replace the IRI `from` with `to`. The meaning is the same. |
 | `replaced` | Look at each use of `from`, and use `to` where it fits. The meaning differs. |
-| `moved` | Change no data. The module in `to` now declares the term, so load that module. |
+| `moved` | Change no data. The module in `to` now declares the term. See step 4. |
 | `retired` | Find each use of `iri` and decide. There is no successor. |
 
 **Brick's own changes are not in these records.** If `upstream_sha256` differs
