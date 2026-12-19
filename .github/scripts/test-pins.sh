@@ -33,11 +33,24 @@ reject() {
   fi
 }
 
-mkdir extensions dist
-cp "$root/extensions/brick_extension_oco.ttl" extensions/
-cp "$root"/dist/brick-extension.nt{,.sha256} dist/
-echo stale >> dist/brick-extension.nt
-reject 'dist/brick-extension.nt: stale output' --check-extension
+cp -R "$root"/{extensions,dist,CHANGELOG.md} .
+reject 'no base release to compare versions with' --check-extension
+
+# Make the files as they stand the last release.
+git add .
+git -c user.name=Test -c user.email=test@example.com -c commit.gpgSign=false commit -qm release
+git -c tag.gpgSign=false tag v0.1.0
+git update-ref refs/remotes/origin/main HEAD
+"$verifier" --check-extension >/dev/null
+source=extensions/brick_extension_oco.ttl
+sed 's/rdfs:label "Open Control Brick extension"/rdfs:label "Changed"/' "$root/$source" > "$source"
+reject 'module core: triples differ from v0.1.0: expected owl:versionInfo higher than' --check-extension
+cp "$root/$source" "$source"
+for name in dist/{brick-extension.nt,modules.json}; do
+  echo stale >> "$name"
+  reject "$name: stale output" --check-extension
+  cp "$root/$name" dist/
+done
 
 sed '/"brick": {/a\
     "unexpected": true,

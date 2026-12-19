@@ -60,7 +60,8 @@ fn pages_requires_the_verified_tag_and_exact_artifact() {
         "git merge-base --is-ancestor",
         "git cat-file -t",
         "sha256sum -c",
-        "grep 'owl:versionInfo'",
+        "jq -es",
+        "[[ -f $manifest",
         "cmp \"$source\"",
     ] {
         reject(PAGES, command, &format!("# {command}"), "Verify release");

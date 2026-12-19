@@ -59,6 +59,14 @@ Check the file your application will actually read against that same digest.
 Load it as N-Triples alongside Brick 1.5.0. Keep it a separate graph; it
 imports Brick and does not replace `Brick.ttl`.
 
+Releases after `v0.1.0` also carry a manifest, [`dist/modules.json`](dist/modules.json).
+`release` names the release. `modules` gives the IRI, namespace, version,
+consumer file and SHA-256 of each module; this extension is the module `core`.
+`upstream_sha256` is the digest of `pins/upstream.json`, for a comparison with
+your own pins. A module's `owl:versionInfo` changes only when its triples do,
+so two releases can carry the same module version. Read the manifest from a
+release tag: on `development` it names the last release, not the next one.
+
 ## Scope and upstream data
 
 The first release covers the Brick extension. Separate RealEstateCore work
@@ -75,19 +83,24 @@ See [AGENTS.md](AGENTS.md) for the contribution process and local gate.
 
 ## Contribute a class
 
-Edit [the Turtle source](extensions/brick_extension_oco.ttl). From the
-repository root, regenerate both consumer files:
+Edit [the Turtle source](extensions/brick_extension_oco.ttl). If its triples
+now differ from the last release, its `owl:versionInfo` must be higher than
+the one released; if they don't, it must be the same
+([module versions](docs/ci.md#module-versions)). From the repository root,
+fetch the release tags, then regenerate the consumer files and the manifest:
 
 ```sh
+git fetch --tags origin
 cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
 (cd dist && shasum -a 256 -c brick-extension.nt.sha256)
 ```
 
-`pins --check-extension` runs in the gate. Both modes verify the pins first
-and use the same parsed Brick triples. The checker reads at most 1 MiB of
+`pins --check-extension` runs in the gate. Both modes verify the pins first,
+refuse a module version that breaks the rule and use the same parsed Brick
+triples. The checker reads at most 1 MiB of
 source, accepts up to 32,768 distinct triples and bounds expanded N-Triples
 at 8 MiB including repeats. It sorts distinct UTF-8 lines by byte, including
-one LF per line. The gate compares both files against fresh bytes in memory.
+one LF per line. The gate compares every file against fresh bytes in memory.
 The checksum sidecar lets consumers verify `brick-extension.nt` with standard
 tools without changing the upstream pin manifest.
 

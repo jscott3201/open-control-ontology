@@ -93,6 +93,10 @@ jobs:
             [[ $(git rev-parse --verify "$GITHUB_SHA^{commit}") == "$commit" ]] || fail 'Tag moved since push'
           fi
           git merge-base --is-ancestor "$commit" origin/main || fail 'Release is not on origin/main'
+          manifest=dist/modules.json
+          [[ -f $manifest && ! -L $manifest ]] || fail 'Release has no manifest'
+          jq -es --arg release "${TAG#v}" 'length == 1 and .[0].release == $release' "$manifest" > /dev/null ||
+            fail 'The manifest release must match the tag'
           (
             cd dist
             sha256sum -c brick-extension.nt.sha256
@@ -100,8 +104,6 @@ jobs:
           )
           source=extensions/brick_extension_oco.ttl
           [[ -f $source && ! -L $source ]] || fail 'Expected a regular Turtle file'
-          version=$(grep 'owl:versionInfo' "$source") || fail 'Missing owl:versionInfo'
-          [[ $version == "    owl:versionInfo \"${TAG#v}\" ;" ]] || fail 'owl:versionInfo must match the tag'
           mkdir _site
           git show "$commit:$source" > _site/brick.ttl
           cmp "$source" _site/brick.ttl

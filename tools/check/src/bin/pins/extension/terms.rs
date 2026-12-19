@@ -307,9 +307,9 @@ pub(super) fn class_rules(
     Ok(())
 }
 
-pub(super) fn validate(graph: &Graph, brick: &Brick) -> Result<(), Error> {
+pub(super) fn validate(graph: &Graph, brick: &Brick, ontology: &str) -> Result<(), Error> {
     for (s, n) in graph {
-        if s == ONTOLOGY || s.starts_with(iri!(brick, "")) {
+        if s == ontology || s.starts_with(iri!(brick, "")) {
             continue;
         }
         let Some(name) = s

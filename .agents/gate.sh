@@ -50,7 +50,7 @@ check_vendor_set() {
   git ls-files -- third_party/ | diff -u <(printf '%s\n' third_party/{Brick.ttl,README.md,quantitykind.ttl,unit.ttl}) -
 }
 git ls-files --error-unmatch pins/upstream.json extensions/brick_extension_oco.ttl \
-  checks/classes.ttl dist/brick-extension.nt{,.sha256} >/dev/null
+  checks/classes.ttl dist/brick-extension.nt{,.sha256} dist/modules.json >/dev/null
 check_vendor_set
 git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
   tests/declarations/{derived,metadata,invalid}.ttl \
@@ -74,4 +74,4 @@ git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements
 (
   source .github/scripts/test-pins.sh
 )
-echo "Gate OK ($mode): tracked-file scan, changelog, fmt, clippy, tests, workflows, Turtle, upstream pins, extension and SHACL parity."
+echo "Gate OK ($mode): tracked-file scan, changelog, fmt, clippy, tests, workflows, Turtle, upstream pins, extension, module versions, release manifest and SHACL parity."

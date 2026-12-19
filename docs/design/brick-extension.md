@@ -25,6 +25,11 @@ with a 302 rule matching `^brick$` (fragments stay client-side), maintainer
 instead and update all IRIs **before** any pin. Compare full IRIs; never
 resolve the redirect at build time.
 
+**Superseded, 2026-12-19:** the redirect's target. By the
+[module design](modules.md#2-namespaces) it becomes a generated union of the
+`oco:` modules, and the rule is submitted once, after a release contains that
+file. `brick.ttl` stays the authored Turtle of `core`.
+
 ## 2. What do we write and ship?
 
 **Verified.** [Brick explicitly supports both manual Turtle and Python](https://docs.brickschema.org/extra/extending.html#creating-extensions).
@@ -236,8 +241,12 @@ verified files; if a shape needs another import (including BACnet), block
 until separately pinned and licensed. No claim of full import closure.
 
 Follow [revision 1 in place until 1.0.0](../../AGENTS.md).
-Record release identity in `owl:versionInfo` (first `0.1.0`), not a new
-format revision. Instead of following a branch or tag, each consumer records
+`owl:versionInfo` is the version of these triples (first `0.1.0`), not a
+format revision. It rises when a triple differs from the last release and
+otherwise stays; `dist/modules.json` names the release. The
+[module design](modules.md#3-files-versions-and-digests) decided this on
+2026-12-19. Before that, `owl:versionInfo` held the release's identity.
+Instead of following a branch or tag, each consumer records
 the full tagged commit, artifact path, SHA-256, namespace, revision and
 upstream manifest digest. Verify before parsing; reject mismatches.
 Add a class and fixtures here first, review and tag, then advance pins in

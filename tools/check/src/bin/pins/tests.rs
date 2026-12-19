@@ -1,6 +1,7 @@
 //! Run the verifier against isolated, miniature copies of the closure.
 
 use super::*;
+use extension::modules::tests::Repo;
 use serde_json::Value;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -50,22 +51,15 @@ impl Drop for Fixture {
     }
 }
 
-fn extension_fixture() -> Fixture {
-    let f = Fixture::new();
-    fs::create_dir(f.root.join("extensions")).unwrap();
-    fs::create_dir(f.root.join("dist")).unwrap();
-    fs::write(
-        f.root.join("extensions/brick_extension_oco.ttl"),
-        extension::tests::header_fixture(),
-    )
-    .unwrap();
+fn extension_fixture() -> Repo {
+    let repo = Repo::new();
     extension::run(
-        &f.root,
+        &repo.root,
         &extension::Brick::default(),
         extension::Mode::Write,
     )
     .unwrap();
-    f
+    repo
 }
 
 #[test]
@@ -97,8 +91,12 @@ fn stale_temporary_file_reports_recovery_and_preserves_output() {
 }
 
 #[test]
-fn stale_consumer_and_stale_digest_fail_independently() {
-    for name in ["dist/brick-extension.nt", "dist/brick-extension.nt.sha256"] {
+fn stale_consumer_digest_and_manifest_fail_independently() {
+    for name in [
+        "dist/brick-extension.nt",
+        "dist/brick-extension.nt.sha256",
+        "dist/modules.json",
+    ] {
         let f = extension_fixture();
         let check = || {
             extension::run(
@@ -120,6 +118,9 @@ fn extension_files_must_be_regular() {
         "extensions/brick_extension_oco.ttl",
         "dist/brick-extension.nt",
         "dist/brick-extension.nt.sha256",
+        "dist/modules.json",
+        "pins/upstream.json",
+        "CHANGELOG.md",
     ] {
         let f = extension_fixture();
         let path = f.root.join(name);

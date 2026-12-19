@@ -8,10 +8,12 @@ fn types_for<'a>(g: &'a Graph, iri: &str) -> BTreeSet<&'a str> {
 fn instance_graph(case: &str, extra: &str) -> Loaded {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let verified = super::super::verify(&root).unwrap();
-    let extension = extension::run(&root, &verified.brick, extension::Mode::Check).unwrap();
+    let modules = extension::load(&root, &verified.brick, extension::MODULES).unwrap();
     let mut input = Inputs::default();
     input.add(&verified.sources[0]).unwrap();
-    input.add(&extension).unwrap();
+    for module in &modules {
+        input.add(module.bytes()).unwrap();
+    }
     input
         .add(&std::fs::read(root.join(format!("tests/instances/{case}.ttl"))).unwrap())
         .unwrap();

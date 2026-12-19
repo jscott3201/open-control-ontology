@@ -1,7 +1,7 @@
 # CI and releases
 
 Both CI gate workflows run [the gate](../.agents/gate.sh) with full Git history
-so `commit:` pins are checked. Install Git, Bash, rustup and the Python
+and tags, so `commit:` pins and module versions are checked. Install Git, Bash, rustup and the Python
 version in `tools/.python-version`. The gate uses that version for both
 changelog checks and pySHACL. If `python3` on PATH doesn't match, the gate
 uses `uv python find "$(cat tools/.python-version)"`. In the examples
@@ -13,6 +13,32 @@ python3 scripts/changelog.py check
 python3 -m unittest discover -s scripts -p 'test_changelog.py'
 python3 -m unittest discover -s scripts/release
 ```
+
+## Module versions
+
+A module's `owl:versionInfo` follows its own triples, not the release tag.
+The gate compares each module with the last release: the highest `vX.Y.Z`
+tag merged into `origin/main`, prereleases left out. It reads that tag from
+the local clone, so fetch first with `git fetch --tags origin`. Without such
+a tag the gate fails.
+
+| Module | `owl:versionInfo` must be |
+| --- | --- |
+| Any triple differs, header text included | Higher than at the last release |
+| No triple differs | The version of the last release |
+| Not in the last release | `0.1.0` |
+| In the last release, now missing | Refused: a released module stays |
+
+Set the version in the pull request that changes the module, then run
+`pins --write-extension` as in [the README](../README.md#contribute-a-class).
+Later changes before the same release need no further increase. After a
+release, run the gate again on open pull requests that change a module: they
+now compare with the new tag. The [module design](design/modules.md#3-files-versions-and-digests)
+has the full rule.
+
+`dist/modules.json` is the release manifest. Its `release` is the newest
+version heading in `CHANGELOG.md`, so on `development` it names the last
+release until the next one is assembled.
 
 ## Release
 
@@ -31,21 +57,16 @@ python3 -m unittest discover -s scripts/release
    fragments. For a rehearsal, add `--output` with a temporary file path
    instead. Leave released history intact.
 2. Write `### Release highlights` by hand immediately below the new version
-   heading, before the generated sections. On the preparation branch, before
-   running the gate, set `owl:versionInfo` in `extensions/brick_extension_oco.ttl`
-   to `X.Y.Z` without the `v`. Pages rejects a tag whose version differs.
-   Update the expected version in `tools/check/src/bin/pins/extension.rs`
-   and any fixtures that pin it, including the header and mutation cases in
-   `tools/check/src/bin/pins/extension/tests.rs`. Keep the wrong-release
-   test's replacement distinct from the new version.
+   heading, before the generated sections. Leave every `owl:versionInfo` as it
+   is: module versions were set when the modules changed.
 
-   Regenerate `dist/brick-extension.nt` and `dist/brick-extension.nt.sha256`:
+   Regenerate `dist/modules.json`, so that its `release` is `X.Y.Z`:
 
    ```bash
    cargo run --manifest-path tools/Cargo.toml --locked --bin pins -- --write-extension
    ```
 
-   Stage the version changes, both generated files, the changelog and the
+   Only `release` should change. Stage the manifest, the changelog and the
    fragment deletions. Run the full gate and merge the preparation PR into
    `development`.
 3. Fetch `origin`. Check `git merge-base --is-ancestor origin/main origin/development`.
@@ -63,8 +84,9 @@ python3 -m unittest discover -s scripts/release
      --full-url "https://github.com/jscott3201/open-control-ontology/blob/v$version/CHANGELOG.md"
    ```
 5. Pushing the annotated release tag triggers [Pages](../.github/workflows/pages.yml).
-   The workflow checks the tag's commit against `origin/main`, the N-Triples
-   checksum and the Turtle version before publishing the authored Turtle.
+   The workflow checks the tag's commit against `origin/main`, the tag
+   against `release` in `dist/modules.json` and the N-Triples checksum before
+   publishing the authored Turtle.
    After deployment, verify HTTP 200 and `content-type: text/turtle; charset=utf-8`:
 
    ```bash
@@ -78,9 +100,12 @@ python3 -m unittest discover -s scripts/release
      deploys under `refs/heads/development`, even when the input is a tag.
    - A **tag** rule for `v*`: a tag push deploys under `refs/tags/v…`.
 
-   **One time for `v0.1.0`:** the tag predates the workflow. Run **Publish
-   extension Turtle** from `development` in Actions with `tag` set to
-   `v0.1.0`. Verify the same URL and headers before registering the redirect.
-   Keep the `development` rule for manual redeployments. Only the workflow
-   comes from that branch; every redeployment checks out the requested tag
-   and repeats the same tag and `origin/main` ancestry checks.
+   **Publishing a tag again:** run **Publish extension Turtle** from
+   `development` in Actions with `tag` set to that release. Keep the
+   `development` rule for this. Only the workflow comes from that branch;
+   every redeployment checks out the requested tag and repeats the same checks.
+
+   **`v0.1.0` can no longer be published again.** It has no
+   `dist/modules.json`, so the workflow stops with `Release has no manifest`
+   before it deploys anything. The Turtle published from that tag on
+   2026-12-13 stays online until a later release replaces it.
