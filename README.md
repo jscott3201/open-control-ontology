@@ -122,6 +122,13 @@ Brick 1.5.0:
 The first release covers the Brick extension. Separate RealEstateCore work
 and ASHRAE 223P alignments are planned.
 
+From the release after `v0.1.0`, the module `operations` describes what a host
+runs, for other tools to read: fault cases and the command claims that hold
+points, in [its Turtle source](extensions/operations.ttl) and
+`dist/operations.nt`. It extends `core` without changing it. A host pins it by
+path and digest from the manifest of a tag whose `core` digest is the one its
+library pin carries ([pin rule](docs/design/modules.md#4-the-pin-rule)).
+
 The [revision 1 pins](pins/upstream.json) name each upstream by key.
 The gate verifies the [vendored Turtle files](third_party/README.md) offline:
 Brick 1.5.0 (including REC) and QUDT 3.3.0 units and quantity kinds only.

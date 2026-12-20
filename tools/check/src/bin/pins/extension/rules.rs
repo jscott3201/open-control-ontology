@@ -49,7 +49,6 @@ pub(super) enum Individuals {
     /// Of this class only, once the module declares it.
     Of(&'static str),
     /// Of any class the module itself declares.
-    #[allow(dead_code, reason = "no shipped module has to use it")]
     OwnClasses,
 }
 
@@ -69,7 +68,6 @@ pub(super) enum Tags {
     /// point, equipment, location, measurable or collection.
     ExceptRegistries,
     /// Below `brick:Point` and `brick:Equipment`.
-    #[allow(dead_code, reason = "no shipped module has to use it")]
     PointsAndEquipment,
 }
 

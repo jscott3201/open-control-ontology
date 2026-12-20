@@ -1,0 +1,44 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Times carry the offset +00:00, not Z: pySHACL reports a time value in that
+# form, whatever the input was.
+
+<urn:test:ahu> a brick:Air_Handling_Unit ;
+    brick:hasPoint <urn:test:supply-setpoint> .
+<urn:test:supply-setpoint> a brick:Supply_Air_Temperature_Setpoint .
+<urn:test:level:operator> a oco:Claim_Level ;
+    oco:levelRank 30 .
+
+# No facts at all.
+<urn:test:claim:empty> a oco:Command_Claim .
+
+# Every fact present and wrong: equipment for the point, a holder that is a
+# literal, a value that is no literal, an end before the start, an expiry that
+# is not after it and an outcome that is a case state.
+<urn:test:claim:wrong> a oco:Command_Claim ;
+    rec:targetPoint <urn:test:ahu> ;
+    oco:claimHolder "holder" ;
+    oco:claimLevel <urn:test:level:operator> ;
+    rec:value <urn:test:supply-setpoint> ;
+    rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
+    rec:end "2026-12-19T11:00:00+00:00"^^xsd:dateTime ;
+    oco:claimExpiry "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
+    oco:claimOutcome oco:FaultCaseOpen .
+
+# A holder that is not typed as an agent, two values, and levels without a
+# rank, with a rank that is no integer, and with BACnet priorities out of range.
+<urn:test:claim:levels> a oco:Command_Claim ;
+    rec:targetPoint <urn:test:supply-setpoint> ;
+    oco:claimHolder <urn:test:holder:untyped> ;
+    oco:claimLevel <urn:test:level:unranked> ;
+    rec:value 1, 2 ;
+    rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
+    oco:claimOutcome oco:ClaimRefused .
+<urn:test:level:unranked> a oco:Claim_Level ;
+    oco:bacnetPriority 17 .
+<urn:test:level:text> a oco:Claim_Level ;
+    oco:levelRank "1" ;
+    oco:bacnetPriority 0 .

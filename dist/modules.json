@@ -13,6 +13,17 @@
         "path": "dist/core.migration.json",
         "sha256": "fbf21645bd99cb3f2643e4869b35439f97fd0c28f0cd23b0c9950ddc95a8a2e4"
       }
+    },
+    "operations": {
+      "iri": "https://w3id.org/open-control/operations",
+      "namespace": "https://w3id.org/open-control/brick#",
+      "version": "0.1.0",
+      "path": "dist/operations.nt",
+      "sha256": "4450ed1ee31ff813a6d1fa5c14028c6e784be6e3c0a1d72dda5f0b8639d4d54a",
+      "migration": {
+        "path": "dist/operations.migration.json",
+        "sha256": "13701a9723ffcb05ab67c92e212c1e6623b5236fb82b4419b331bfc7d9fcf9f0"
+      }
     }
   },
   "alignments": {}

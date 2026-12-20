@@ -66,6 +66,18 @@ Two of its vocabularies are settled:
   levels as individuals of that class, in its own namespace. The order of levels
   is a site setting, so this repository names none.
 
+**Built: fault cases and command claims**
+([#43](https://github.com/jscott3201/open-control-ontology/issues/43),
+[#44](https://github.com/jscott3201/open-control-ontology/issues/44)), in
+`extensions/operations.ttl`. `oco:Fault_Case` and `oco:Command_Claim` are
+subclasses of `rec:Event`, whose `rec:start` and `rec:end` they use. The six
+states are individuals of `oco:Fault_Case_State`, and whether a closed case was
+verified is `oco:closureVerified`. A claim's point and value are REC's
+`rec:targetPoint` and `rec:value`; its holder is a `rec:Agent`, and its outcome one
+of five individuals of `oco:Claim_Outcome`. `oco:Claim_Level` has `oco:levelRank`,
+where a higher rank wins, and an optional `oco:bacnetPriority`, where a lower
+number wins.
+
 **A term can move.** When a library row needs an `operations` term, the term
 moves to `core` in the next `core` release. It takes with it every module term
 its declaration uses: parent, domain, range and individuals. Its IRI does not

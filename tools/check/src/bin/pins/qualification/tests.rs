@@ -435,6 +435,51 @@ fn shipped_classes_have_exact_direct_semantics() {
     assert!(remaining.is_empty(), "unlisted classes: {remaining:?}");
 }
 
+/// `operations` names the shared case states and claim outcomes, and no claim
+/// level: each host publishes its own.
+#[test]
+fn operations_classes_have_their_parents_and_only_the_shared_individuals() {
+    const EVENT: &str = "<https://w3id.org/rec#Event>";
+    const ENTITY: &str = "<https://brickschema.org/schema/Brick#Entity>";
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let declarations =
+        graph(&std::fs::read(root.join("extensions/operations.ttl")).unwrap()).unwrap();
+    let mut remaining = local_classes(&declarations, OCO);
+    #[rustfmt::skip]
+    let cases = [
+        ("Fault_Case", EVENT, ""),
+        ("Fault_Case_State", ENTITY,
+            "FaultCaseOpen FaultCaseAcknowledged FaultCaseRetest FaultCaseClosed \
+             FaultCaseDismissed FaultCaseSnoozed"),
+        ("Command_Claim", EVENT, ""),
+        ("Claim_Outcome", ENTITY, "ClaimApplied ClaimShadowed ClaimRefused ClaimFailed ClaimUnknown"),
+        ("Claim_Level", ENTITY, ""),
+    ];
+    for (name, parent, individuals) in cases {
+        let iri = format!("{OCO}{name}");
+        let class = NamedNodeRef::new(&iri).unwrap();
+        assert!(
+            remaining.remove(&class.to_string()),
+            "missing or repeated {name}"
+        );
+        let parents = declarations
+            .objects_for_subject_predicate(class, RDFS_SUBCLASSOF)
+            .map(|term| term.to_string())
+            .collect::<Names>();
+        assert_eq!(parents, Names::from([parent.to_owned()]), "{name}");
+        let members = declarations
+            .subjects_for_predicate_object(RDF_TYPE, class)
+            .map(|subject| subject.to_string())
+            .collect::<Names>();
+        let expected = individuals
+            .split_whitespace()
+            .map(|local| format!("<{OCO}{local}>"))
+            .collect::<Names>();
+        assert_eq!(members, expected, "{name}");
+    }
+    assert!(remaining.is_empty(), "unlisted classes: {remaining:?}");
+}
+
 #[test]
 fn downstream_tag_rule_infers_demand_only_for_the_specialization() {
     use shifty_engine::{CompiledShapes, SessionData, SessionOptions};

@@ -1,0 +1,40 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Times carry the offset +00:00, not Z: pySHACL reports a time value in that
+# form, whatever the input was.
+
+<urn:test:ahu> a brick:Air_Handling_Unit ;
+    brick:hasPoint <urn:test:supply-temperature> .
+<urn:test:supply-temperature> a brick:Supply_Air_Temperature_Sensor .
+
+# No facts at all.
+<urn:test:case:empty> a oco:Fault_Case .
+
+# Every fact present and wrong: free text in an id, two content ids, an engine
+# version that is not SemVer, a point for the equipment and the reverse, a
+# state that is no case state, a severity below 1, a verification that is no
+# boolean on a case that is not closed, and an end before the start.
+<urn:test:case:wrong> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU 0031" ;
+    oco:ruleContentId "oce:canon1:aa", "oce:canon1:bb" ;
+    oco:ruleEngineVersion "0.13" ;
+    oco:faultCaseEquipment <urn:test:supply-temperature> ;
+    oco:faultCasePoint <urn:test:ahu> ;
+    oco:faultCaseState oco:ClaimApplied ;
+    oco:faultCaseSeverity 0 ;
+    oco:closureVerified "yes" ;
+    rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime ;
+    rec:end "2026-12-01T08:00:00+00:00"^^xsd:dateTime .
+
+# A severity above 4, and a bundle id with a language tag.
+<urn:test:case:high> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031"@en ;
+    oco:ruleContentId "oce:canon1:aa" ;
+    oco:ruleEngineVersion "0.13.0" ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 5 ;
+    rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime .

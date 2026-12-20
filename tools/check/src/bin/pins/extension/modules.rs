@@ -89,8 +89,36 @@ pub(super) const CORE: Module = Module {
     },
 };
 
+/// What a host runs: fault cases and command claims. docs/design/modules.md,
+/// section 1.
+pub(super) const OPERATIONS: Module = Module {
+    name: "operations",
+    iri: "https://w3id.org/open-control/operations",
+    namespace: iri!(oco, ""),
+    source: "extensions/operations.ttl",
+    output: "dist/operations.nt",
+    rules: Rules {
+        import: CORE.iri,
+        parents: Classes::Listed(&[iri!(brick, "Entity"), "https://w3id.org/rec#Event"]),
+        domains: Classes::Listed(&[]),
+        ranges: Classes::Listed(&[
+            iri!(brick, "Equipment"),
+            iri!(brick, "Point"),
+            "https://w3id.org/rec#Agent",
+        ]),
+        individuals: Individuals::OwnClasses,
+        tags: Tags::PointsAndEquipment,
+        shape: "urn:oco:check:ModuleClass",
+    },
+    fixtures: Fixtures {
+        dir: "tests/operations",
+        declarations: &[],
+        instances: &["cases", "claims", "wrong-case", "wrong-claim"],
+    },
+};
+
 /// Every shipped module. docs/ci.md, "Add a module", has the steps for another.
-pub(crate) const MODULES: &[Module] = &[CORE];
+pub(crate) const MODULES: &[Module] = &[CORE, OPERATIONS];
 
 #[derive(Debug)]
 pub(crate) struct Built {

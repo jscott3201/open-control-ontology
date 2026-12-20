@@ -1,0 +1,311 @@
+<https://w3id.org/open-control/brick#ClaimApplied> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#ClaimApplied> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#ClaimApplied> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ClaimApplied> <http://www.w3.org/2000/01/rdf-schema#label> "Applied"@en .
+<https://w3id.org/open-control/brick#ClaimApplied> <http://www.w3.org/2004/02/skos/core#definition> "The host wrote the claim's value to the point, and the write took effect."@en .
+<https://w3id.org/open-control/brick#ClaimFailed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#ClaimFailed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#ClaimFailed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ClaimFailed> <http://www.w3.org/2000/01/rdf-schema#label> "Failed"@en .
+<https://w3id.org/open-control/brick#ClaimFailed> <http://www.w3.org/2004/02/skos/core#definition> "The host sent the write, and the answer said that it did not take effect."@en .
+<https://w3id.org/open-control/brick#ClaimRefused> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#ClaimRefused> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#ClaimRefused> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ClaimRefused> <http://www.w3.org/2000/01/rdf-schema#label> "Refused"@en .
+<https://w3id.org/open-control/brick#ClaimRefused> <http://www.w3.org/2004/02/skos/core#definition> "The host did not accept the claim and wrote nothing."@en .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2000/01/rdf-schema#label> "Shadowed"@en .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2004/02/skos/core#definition> "The claim holds, but a claim whose level wins holds the same point, so the host does not write this claim's value."@en .
+<https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/2000/01/rdf-schema#label> "Unknown"@en .
+<https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/2004/02/skos/core#definition> "The host sent the write and does not know whether it took effect: no answer came, or the host cannot confirm the write after a restart. The host does not send it again."@en .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Level"@en .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entity> .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2004/02/skos/core#definition> "A level at which a host lets claims hold points. Each host publishes its own levels as individuals of this class, in its own namespace and as many as it has; this module names none. Of two claims on one point, the one whose level has the higher rank wins."@en .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#bacnetPriorityShape> .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#levelRankShape> .
+<https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Outcome"@en .
+<https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entity> .
+<https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/2004/02/skos/core#definition> "What became of a claim's write to its point."@en .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/2000/01/rdf-schema#label> "Command Claim"@en .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/rec#Event> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/2004/02/skos/core#definition> "A hold that one holder keeps on one point over time, at one claim level and with one value, from rec:start until it is released or lapses, rec:end. The point is the claim's rec:targetPoint and the value its rec:value. Unlike a rec:ActuationEvent, which is one message, a claim lasts; of the claims on one point, the host writes the value of the claim whose level wins."@en .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#claimExpiryShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#claimHolderShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#claimLevelShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#claimOutcomeShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#commandClaimPointShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#commandClaimStartShape> .
+<https://w3id.org/open-control/brick#Command_Claim> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#commandClaimValueShape> .
+<https://w3id.org/open-control/brick#FaultCaseAcknowledged> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FaultCaseAcknowledged> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#FaultCaseAcknowledged> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#FaultCaseAcknowledged> <http://www.w3.org/2000/01/rdf-schema#label> "Acknowledged"@en .
+<https://w3id.org/open-control/brick#FaultCaseAcknowledged> <http://www.w3.org/2004/02/skos/core#definition> "A person or an agent has taken note of the case, and no fix has been reported yet."@en .
+<https://w3id.org/open-control/brick#FaultCaseClosed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FaultCaseClosed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#FaultCaseClosed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#FaultCaseClosed> <http://www.w3.org/2000/01/rdf-schema#label> "Closed"@en .
+<https://w3id.org/open-control/brick#FaultCaseClosed> <http://www.w3.org/2004/02/skos/core#definition> "The case has ended because the fault was fixed. Whether the closing was verified is a separate fact on the case."@en .
+<https://w3id.org/open-control/brick#FaultCaseDismissed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FaultCaseDismissed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#FaultCaseDismissed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#FaultCaseDismissed> <http://www.w3.org/2000/01/rdf-schema#label> "Dismissed"@en .
+<https://w3id.org/open-control/brick#FaultCaseDismissed> <http://www.w3.org/2004/02/skos/core#definition> "A person has ended the case without a fix, for example because the finding was wrong or the condition is accepted."@en .
+<https://w3id.org/open-control/brick#FaultCaseOpen> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FaultCaseOpen> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#FaultCaseOpen> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#FaultCaseOpen> <http://www.w3.org/2000/01/rdf-schema#label> "Open"@en .
+<https://w3id.org/open-control/brick#FaultCaseOpen> <http://www.w3.org/2004/02/skos/core#definition> "The rule has found the fault and no one has responded to the case yet."@en .
+<https://w3id.org/open-control/brick#FaultCaseRetest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FaultCaseRetest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#FaultCaseRetest> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#FaultCaseRetest> <http://www.w3.org/2000/01/rdf-schema#label> "Re-test"@en .
+<https://w3id.org/open-control/brick#FaultCaseRetest> <http://www.w3.org/2004/02/skos/core#definition> "A fix has been reported, and the host is waiting for the rule to evaluate clear for its re-test period."@en .
+<https://w3id.org/open-control/brick#FaultCaseSnoozed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
+<https://w3id.org/open-control/brick#FaultCaseSnoozed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#FaultCaseSnoozed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#FaultCaseSnoozed> <http://www.w3.org/2000/01/rdf-schema#label> "Snoozed"@en .
+<https://w3id.org/open-control/brick#FaultCaseSnoozed> <http://www.w3.org/2004/02/skos/core#definition> "A person has set the case aside until a later time, when the host takes it up again."@en .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/2000/01/rdf-schema#label> "Fault Case"@en .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/rec#Event> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/2004/02/skos/core#definition> "A fault that a host's fault rule has found on one equipment, followed from the time the case opens, rec:start, to the time it ends, rec:end. The case names the rule, the equipment, its state and the rule's severity. A host gives each case a stable IRI of its own."@en .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#closureVerifiedShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#faultCaseEquipmentShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#faultCasePointShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#faultCaseSeverityShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#faultCaseStartShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#faultCaseStateShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#ruleBundleIdShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#ruleContentIdShape> .
+<https://w3id.org/open-control/brick#Fault_Case> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#ruleEngineVersionShape> .
+<https://w3id.org/open-control/brick#Fault_Case_State> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/open-control/brick#Fault_Case_State> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
+<https://w3id.org/open-control/brick#Fault_Case_State> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#Fault_Case_State> <http://www.w3.org/2000/01/rdf-schema#label> "Fault Case State"@en .
+<https://w3id.org/open-control/brick#Fault_Case_State> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entity> .
+<https://w3id.org/open-control/brick#Fault_Case_State> <http://www.w3.org/2004/02/skos/core#definition> "Where a fault case stands. This module names the shared set of states; a host with a finer lifecycle maps each of its own states onto one of them."@en .
+<https://w3id.org/open-control/brick#bacnetPriority> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#bacnetPriority> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Claim_Level> .
+<https://w3id.org/open-control/brick#bacnetPriority> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#bacnetPriority> <http://www.w3.org/2000/01/rdf-schema#label> "BACnet Priority"@en .
+<https://w3id.org/open-control/brick#bacnetPriority> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#bacnetPriority> <http://www.w3.org/2004/02/skos/core#definition> "The BACnet priority, from 1 to 16, at which the host writes the claims of this level to a BACnet point. A lower number wins, so it runs the other way from the level's rank. A level that the host does not write to BACnet has none."@en .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/ns/shacl#maxInclusive> "16"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/ns/shacl#minInclusive> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#bacnetPriorityShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#bacnetPriority> .
+<https://w3id.org/open-control/brick#claimExpiry> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#claimExpiry> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Command_Claim> .
+<https://w3id.org/open-control/brick#claimExpiry> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimExpiry> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Expiry"@en .
+<https://w3id.org/open-control/brick#claimExpiry> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://w3id.org/open-control/brick#claimExpiry> <http://www.w3.org/2004/02/skos/core#definition> "The time at which the claim lapses unless it is renewed. A claim released earlier ends then, at its rec:end. A claim without an expiry holds until it is released."@en .
+<https://w3id.org/open-control/brick#claimExpiryShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#claimExpiryShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimExpiryShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://w3id.org/open-control/brick#claimExpiryShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimExpiryShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#claimExpiry> .
+<https://w3id.org/open-control/brick#claimHolder> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#claimHolder> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Command_Claim> .
+<https://w3id.org/open-control/brick#claimHolder> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimHolder> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Holder"@en .
+<https://w3id.org/open-control/brick#claimHolder> <http://www.w3.org/2000/01/rdf-schema#range> <https://w3id.org/rec#Agent> .
+<https://w3id.org/open-control/brick#claimHolder> <http://www.w3.org/2004/02/skos/core#definition> "Who or what holds the claim: a person, an agent, a service, a control program or a schedule, named by the host's IRI for it and never by the name of a person."@en .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/ns/shacl#class> <https://w3id.org/rec#Agent> .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#IRI> .
+<https://w3id.org/open-control/brick#claimHolderShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#claimHolder> .
+<https://w3id.org/open-control/brick#claimLevel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#claimLevel> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Command_Claim> .
+<https://w3id.org/open-control/brick#claimLevel> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimLevel> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Level"@en .
+<https://w3id.org/open-control/brick#claimLevel> <http://www.w3.org/2000/01/rdf-schema#range> <https://w3id.org/open-control/brick#Claim_Level> .
+<https://w3id.org/open-control/brick#claimLevel> <http://www.w3.org/2004/02/skos/core#definition> "The level at which the claim holds its point."@en .
+<https://w3id.org/open-control/brick#claimLevelShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#claimLevelShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimLevelShape> <http://www.w3.org/ns/shacl#class> <https://w3id.org/open-control/brick#Claim_Level> .
+<https://w3id.org/open-control/brick#claimLevelShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimLevelShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimLevelShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#claimLevel> .
+<https://w3id.org/open-control/brick#claimOutcome> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#claimOutcome> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Command_Claim> .
+<https://w3id.org/open-control/brick#claimOutcome> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimOutcome> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Outcome"@en .
+<https://w3id.org/open-control/brick#claimOutcome> <http://www.w3.org/2000/01/rdf-schema#range> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#claimOutcome> <http://www.w3.org/2004/02/skos/core#definition> "What became of the claim's latest write to its point."@en .
+<https://w3id.org/open-control/brick#claimOutcomeShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#claimOutcomeShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#claimOutcomeShape> <http://www.w3.org/ns/shacl#class> <https://w3id.org/open-control/brick#Claim_Outcome> .
+<https://w3id.org/open-control/brick#claimOutcomeShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimOutcomeShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#claimOutcomeShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#claimOutcome> .
+<https://w3id.org/open-control/brick#closureVerified> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#closureVerified> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#closureVerified> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#closureVerified> <http://www.w3.org/2000/01/rdf-schema#label> "Closure Verified"@en .
+<https://w3id.org/open-control/brick#closureVerified> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#boolean> .
+<https://w3id.org/open-control/brick#closureVerified> <http://www.w3.org/2004/02/skos/core#definition> "Whether the closing of a closed case was verified. True means that the rule evaluated clear for the whole of the host's re-test period. False means that a person closed the case. A clear result that follows a change of binding or of commissioning does not verify a case. Only a closed case carries this fact."@en .
+<https://w3id.org/open-control/brick#closureVerifiedShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#closureVerifiedShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#closureVerifiedShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#boolean> .
+<https://w3id.org/open-control/brick#closureVerifiedShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#closureVerifiedShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#closureVerified> .
+<https://w3id.org/open-control/brick#commandClaimPointShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#commandClaimPointShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#commandClaimPointShape> <http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/Brick#Point> .
+<https://w3id.org/open-control/brick#commandClaimPointShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#commandClaimPointShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#commandClaimPointShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#targetPoint> .
+<https://w3id.org/open-control/brick#commandClaimStartShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#commandClaimStartShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#commandClaimStartShape> <http://www.w3.org/ns/shacl#lessThan> <https://w3id.org/open-control/brick#claimExpiry> .
+<https://w3id.org/open-control/brick#commandClaimStartShape> <http://www.w3.org/ns/shacl#lessThanOrEquals> <https://w3id.org/rec#end> .
+<https://w3id.org/open-control/brick#commandClaimStartShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#commandClaimStartShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#start> .
+<https://w3id.org/open-control/brick#commandClaimValueShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#commandClaimValueShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#commandClaimValueShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#commandClaimValueShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#commandClaimValueShape> <http://www.w3.org/ns/shacl#nodeKind> <http://www.w3.org/ns/shacl#Literal> .
+<https://w3id.org/open-control/brick#commandClaimValueShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#value> .
+<https://w3id.org/open-control/brick#faultCaseEquipment> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#faultCaseEquipment> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#faultCaseEquipment> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseEquipment> <http://www.w3.org/2000/01/rdf-schema#label> "Fault Case Equipment"@en .
+<https://w3id.org/open-control/brick#faultCaseEquipment> <http://www.w3.org/2000/01/rdf-schema#range> <https://brickschema.org/schema/Brick#Equipment> .
+<https://w3id.org/open-control/brick#faultCaseEquipment> <http://www.w3.org/2004/02/skos/core#definition> "The equipment that the case is about. A case about one point also names that point's equipment, so that cases group under their equipment."@en .
+<https://w3id.org/open-control/brick#faultCaseEquipmentShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#faultCaseEquipmentShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseEquipmentShape> <http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/Brick#Equipment> .
+<https://w3id.org/open-control/brick#faultCaseEquipmentShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseEquipmentShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseEquipmentShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#faultCaseEquipment> .
+<https://w3id.org/open-control/brick#faultCasePoint> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#faultCasePoint> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#faultCasePoint> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCasePoint> <http://www.w3.org/2000/01/rdf-schema#label> "Fault Case Point"@en .
+<https://w3id.org/open-control/brick#faultCasePoint> <http://www.w3.org/2000/01/rdf-schema#range> <https://brickschema.org/schema/Brick#Point> .
+<https://w3id.org/open-control/brick#faultCasePoint> <http://www.w3.org/2004/02/skos/core#definition> "The one point of the case's equipment that the case is about, when the fault concerns a single point."@en .
+<https://w3id.org/open-control/brick#faultCasePointShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#faultCasePointShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCasePointShape> <http://www.w3.org/ns/shacl#class> <https://brickschema.org/schema/Brick#Point> .
+<https://w3id.org/open-control/brick#faultCasePointShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCasePointShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#faultCasePoint> .
+<https://w3id.org/open-control/brick#faultCaseSeverity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#faultCaseSeverity> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#faultCaseSeverity> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseSeverity> <http://www.w3.org/2000/01/rdf-schema#label> "Fault Case Severity"@en .
+<https://w3id.org/open-control/brick#faultCaseSeverity> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseSeverity> <http://www.w3.org/2004/02/skos/core#definition> "The severity on the rule's card, from 1 to 4: 1 critical, 2 high, 3 warning and 4 information. A lower number is more severe."@en .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/ns/shacl#maxInclusive> "4"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/ns/shacl#minInclusive> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseSeverityShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#faultCaseSeverity> .
+<https://w3id.org/open-control/brick#faultCaseStartShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#faultCaseStartShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseStartShape> <http://www.w3.org/ns/shacl#lessThanOrEquals> <https://w3id.org/rec#end> .
+<https://w3id.org/open-control/brick#faultCaseStartShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseStartShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/rec#start> .
+<https://w3id.org/open-control/brick#faultCaseState> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://w3id.org/open-control/brick#faultCaseState> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#faultCaseState> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseState> <http://www.w3.org/2000/01/rdf-schema#label> "Fault Case State"@en .
+<https://w3id.org/open-control/brick#faultCaseState> <http://www.w3.org/2000/01/rdf-schema#range> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#faultCaseState> <http://www.w3.org/2004/02/skos/core#definition> "The state the case is in now."@en .
+<https://w3id.org/open-control/brick#faultCaseStateShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#faultCaseStateShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#faultCaseStateShape> <http://www.w3.org/ns/shacl#class> <https://w3id.org/open-control/brick#Fault_Case_State> .
+<https://w3id.org/open-control/brick#faultCaseStateShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseStateShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#faultCaseStateShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#faultCaseState> .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Claim_Level> .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#label> "Level Rank"@en .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2004/02/skos/core#definition> "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a BACnet priority. Two levels of one host do not share a rank."@en .
+<https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#levelRank> .
+<https://w3id.org/open-control/brick#ruleBundleId> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#ruleBundleId> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#ruleBundleId> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ruleBundleId> <http://www.w3.org/2000/01/rdf-schema#label> "Rule Bundle ID"@en .
+<https://w3id.org/open-control/brick#ruleBundleId> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/open-control/brick#ruleBundleId> <http://www.w3.org/2004/02/skos/core#definition> "The bundle id of the rule that found the fault, such as AHU-0031."@en .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#ruleBundleId> .
+<https://w3id.org/open-control/brick#ruleBundleIdShape> <http://www.w3.org/ns/shacl#pattern> "^\\S+$" .
+<https://w3id.org/open-control/brick#ruleContentId> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#ruleContentId> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#ruleContentId> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ruleContentId> <http://www.w3.org/2000/01/rdf-schema#label> "Rule Content ID"@en .
+<https://w3id.org/open-control/brick#ruleContentId> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/open-control/brick#ruleContentId> <http://www.w3.org/2004/02/skos/core#definition> "The content id of the rule's graph, as the engine computed it. It identifies one graph only together with the engine version beside it: an engine release can change every content id, so the same id from two engine versions may name two graphs."@en .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#ruleContentId> .
+<https://w3id.org/open-control/brick#ruleContentIdShape> <http://www.w3.org/ns/shacl#pattern> "^\\S+$" .
+<https://w3id.org/open-control/brick#ruleEngineVersion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#ruleEngineVersion> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Fault_Case> .
+<https://w3id.org/open-control/brick#ruleEngineVersion> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ruleEngineVersion> <http://www.w3.org/2000/01/rdf-schema#label> "Rule Engine Version"@en .
+<https://w3id.org/open-control/brick#ruleEngineVersion> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/open-control/brick#ruleEngineVersion> <http://www.w3.org/2004/02/skos/core#definition> "The version of the engine that computed the rule's content id: major, minor and patch, with an optional SemVer suffix."@en .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/ns/shacl#minCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#ruleEngineVersion> .
+<https://w3id.org/open-control/brick#ruleEngineVersionShape> <http://www.w3.org/ns/shacl#pattern> "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$" .
+<https://w3id.org/open-control/brick#verifiedCaseStateShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#verifiedCaseStateShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#verifiedCaseStateShape> <http://www.w3.org/ns/shacl#hasValue> <https://w3id.org/open-control/brick#FaultCaseClosed> .
+<https://w3id.org/open-control/brick#verifiedCaseStateShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#faultCaseState> .
+<https://w3id.org/open-control/brick#verifiedCaseStateShape> <http://www.w3.org/ns/shacl#targetSubjectsOf> <https://w3id.org/open-control/brick#closureVerified> .
+<https://w3id.org/open-control/operations> <http://purl.org/dc/terms/creator> "Open Control contributors" .
+<https://w3id.org/open-control/operations> <http://purl.org/dc/terms/description> "Facts about what a host runs, for other tools to read: fault cases and the claims that hold points. No term carries free text or the name of a person."@en .
+<https://w3id.org/open-control/operations> <http://purl.org/dc/terms/license> <https://spdx.org/licenses/Apache-2.0.html> .
+<https://w3id.org/open-control/operations> <http://purl.org/dc/terms/license> <https://spdx.org/licenses/MIT.html> .
+<https://w3id.org/open-control/operations> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .
+<https://w3id.org/open-control/operations> <http://www.w3.org/2000/01/rdf-schema#label> "Open Control operations"@en .
+<https://w3id.org/open-control/operations> <http://www.w3.org/2002/07/owl#imports> <https://w3id.org/open-control/brick> .
+<https://w3id.org/open-control/operations> <http://www.w3.org/2002/07/owl#versionInfo> "0.1.0" .
