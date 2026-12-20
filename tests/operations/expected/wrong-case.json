@@ -2,6 +2,22 @@
   "conforms": false,
   "results": [
     {
+      "focus": "<urn:test:case:blank-equipment>",
+      "path": "<https://w3id.org/open-control/brick#faultCaseEquipment>",
+      "component": "http://www.w3.org/ns/shacl#NodeKindConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseEquipmentShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "[<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://brickschema.org/schema/Brick#Air_Handling_Unit>]"
+    },
+    {
+      "focus": "<urn:test:case:blank-point>",
+      "path": "<https://w3id.org/open-control/brick#faultCasePoint>",
+      "component": "http://www.w3.org/ns/shacl#NodeKindConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCasePointShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "[<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://brickschema.org/schema/Brick#Supply_Air_Temperature_Sensor>]"
+    },
+    {
       "focus": "<urn:test:case:empty>",
       "path": "<https://w3id.org/open-control/brick#faultCaseEquipment>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
@@ -74,6 +90,14 @@
       "value": null
     },
     {
+      "focus": "<urn:test:case:newline>",
+      "path": "<https://w3id.org/open-control/brick#ruleBundleId>",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#ruleBundleIdShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"AHU-0031\\n\""
+    },
+    {
       "focus": "<urn:test:case:wrong>",
       "path": null,
       "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
@@ -132,7 +156,7 @@
     {
       "focus": "<urn:test:case:wrong>",
       "path": "<https://w3id.org/open-control/brick#ruleBundleId>",
-      "component": "http://www.w3.org/ns/shacl#PatternConstraintComponent",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
       "shape": "<https://w3id.org/open-control/brick#ruleBundleIdShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"AHU 0031\""

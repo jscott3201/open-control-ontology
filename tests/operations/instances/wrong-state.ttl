@@ -3,8 +3,8 @@
 @prefix rec: <https://w3id.org/rec#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# Each case is whole and breaks one rule that ties its state to its end or to
-# its verification, and nothing else.
+# Each case but the last is whole and breaks one rule that ties its state to its
+# end or to its verification, and nothing else.
 
 <urn:test:ahu> a brick:Air_Handling_Unit .
 <urn:test:revision> a oco:Content_Revision ;
@@ -74,3 +74,45 @@
     oco:faultCaseState oco:FaultCaseDismissed ;
     oco:faultCaseSeverity 3 ;
     rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .
+
+# Acknowledged and in re-test, each with an end.
+<urn:test:case:acknowledged-ended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseAcknowledged ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+<urn:test:case:retest-ended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseRetest ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+
+# A state that a host added against the definition. The shapes cannot refuse
+# it, and treat it as a state that has not ended.
+<urn:test:state:parked> a oco:Fault_Case_State .
+<urn:test:case:parked-ended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState <urn:test:state:parked> ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+
+# No state, but an end and a verified fact: the missing state and the
+# verification without a closed state are refused, and the rules that tie a
+# state to an end do not add to them.
+<urn:test:case:stateless> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseSeverity 3 ;
+    oco:faultCaseClosureVerified true ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .

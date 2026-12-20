@@ -19,7 +19,7 @@
       "namespace": "https://w3id.org/open-control/brick#",
       "version": "0.1.0",
       "path": "dist/operations.nt",
-      "sha256": "4c8fb43efdc4c0ca78c81af188f69d9535e744e1a83ee4e12731f1157c3a6e98",
+      "sha256": "115d1f8c6a367384a8dc3efbd17147af8075107758d1b0364a1d97b861b65f98",
       "migration": {
         "path": "dist/operations.migration.json",
         "sha256": "13701a9723ffcb05ab67c92e212c1e6623b5236fb82b4419b331bfc7d9fcf9f0"

@@ -2,6 +2,14 @@
   "conforms": false,
   "results": [
     {
+      "focus": "<urn:test:case:acknowledged-ended>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseNoEndShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:case:acknowledged-ended>"
+    },
+    {
       "focus": "<urn:test:case:closed-unended>",
       "path": null,
       "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
@@ -50,12 +58,44 @@
       "value": null
     },
     {
+      "focus": "<urn:test:case:parked-ended>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseNoEndShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:case:parked-ended>"
+    },
+    {
+      "focus": "<urn:test:case:retest-ended>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseNoEndShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:case:retest-ended>"
+    },
+    {
       "focus": "<urn:test:case:snoozed-ended>",
       "path": null,
       "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
       "shape": "<https://w3id.org/open-control/brick#faultCaseNoEndShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "<urn:test:case:snoozed-ended>"
+    },
+    {
+      "focus": "<urn:test:case:stateless>",
+      "path": "<https://w3id.org/open-control/brick#faultCaseState>",
+      "component": "http://www.w3.org/ns/shacl#HasValueConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseVerifiedStateShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
+      "focus": "<urn:test:case:stateless>",
+      "path": "<https://w3id.org/open-control/brick#faultCaseState>",
+      "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseStateShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
     }
   ]
 }

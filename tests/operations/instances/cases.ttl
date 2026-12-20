@@ -85,6 +85,17 @@
     oco:faultCaseSeverity 4 ;
     rec:start "2026-12-16T12:00:00Z"^^xsd:dateTime .
 
+# A state that a host added against the definition, on a case with no end. The
+# shapes cannot refuse it, and treat it as a state that has not ended.
+<urn:test:state:parked> a oco:Fault_Case_State .
+<urn:test:case:parked> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision:ahu-0031> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState <urn:test:state:parked> ;
+    oco:faultCaseSeverity 4 ;
+    rec:start "2026-12-15T12:00:00Z"^^xsd:dateTime .
+
 # The shared states, as a reader may restate them.
 oco:FaultCaseOpen a oco:Fault_Case_State .
 oco:FaultCaseClosed a oco:Fault_Case_State .

@@ -10,6 +10,14 @@
       "value": "[<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Content_Revision>; <https://w3id.org/open-control/brick#revisionContentId> \"oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28\"; <https://w3id.org/open-control/brick#revisionEngineVersion> \"0.13.0\"]"
     },
     {
+      "focus": "<urn:test:revision:content-newline>",
+      "path": "<https://w3id.org/open-control/brick#revisionContentId>",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#revisionContentIdShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28\\n\""
+    },
+    {
       "focus": "<urn:test:revision:empty>",
       "path": "<https://w3id.org/open-control/brick#revisionContentId>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
@@ -28,7 +36,7 @@
     {
       "focus": "<urn:test:revision:padded>",
       "path": "<https://w3id.org/open-control/brick#revisionEngineVersion>",
-      "component": "http://www.w3.org/ns/shacl#PatternConstraintComponent",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
       "shape": "<https://w3id.org/open-control/brick#revisionEngineVersionShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"0.013.0\""
@@ -36,7 +44,7 @@
     {
       "focus": "<urn:test:revision:short>",
       "path": "<https://w3id.org/open-control/brick#revisionContentId>",
-      "component": "http://www.w3.org/ns/shacl#PatternConstraintComponent",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
       "shape": "<https://w3id.org/open-control/brick#revisionContentIdShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"oce:canon1:85051e43b27a0bcc\""
@@ -44,7 +52,7 @@
     {
       "focus": "<urn:test:revision:suffix>",
       "path": "<https://w3id.org/open-control/brick#revisionEngineVersion>",
-      "component": "http://www.w3.org/ns/shacl#PatternConstraintComponent",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
       "shape": "<https://w3id.org/open-control/brick#revisionEngineVersionShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"0.13.0-rc.1\""
@@ -52,10 +60,18 @@
     {
       "focus": "<urn:test:revision:upper>",
       "path": "<https://w3id.org/open-control/brick#revisionContentId>",
-      "component": "http://www.w3.org/ns/shacl#PatternConstraintComponent",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
       "shape": "<https://w3id.org/open-control/brick#revisionContentIdShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"oce:canon1:85051E43B27A0BCC4EAB4CF641D363771A43450323170DB1043BFF69B3043E28\""
+    },
+    {
+      "focus": "<urn:test:revision:version-newline>",
+      "path": "<https://w3id.org/open-control/brick#revisionEngineVersion>",
+      "component": "http://www.w3.org/ns/shacl#NodeConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#revisionEngineVersionShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"0.13.0\\n\""
     }
   ]
 }

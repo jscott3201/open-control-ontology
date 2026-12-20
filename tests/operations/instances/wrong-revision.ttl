@@ -40,3 +40,11 @@
     oco:faultCaseState oco:FaultCaseOpen ;
     oco:faultCaseSeverity 3 ;
     rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .
+
+# A content id and an engine version that end in a line break.
+<urn:test:revision:content-newline> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28\n" ;
+    oco:revisionEngineVersion "0.13.0" .
+<urn:test:revision:version-newline> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.13.0\n" .

@@ -43,3 +43,33 @@
 <urn:test:revision:other> a oco:Content_Revision ;
     oco:revisionContentId "oce:canon1:e6ee364603a6dae1b5d51cdcd47712c3441518a867c8ce958d1cbbb7ac3a2cef" ;
     oco:revisionEngineVersion "0.13.0" .
+
+# Each of these cases is whole and breaks one rule.
+
+# A bundle id that ends in a line break.
+<urn:test:case:newline> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031\n" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime .
+
+# Equipment that is a blank node, which other records cannot name.
+<urn:test:case:blank-equipment> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment [ a brick:Air_Handling_Unit ] ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime .
+
+# A point that is a blank node.
+<urn:test:case:blank-point> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCasePoint [ a brick:Supply_Air_Temperature_Sensor ] ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime .
