@@ -67,7 +67,7 @@
 <https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
 <https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2000/01/rdf-schema#label> "Shadowed"@en .
-<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2004/02/skos/core#definition> "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot, such as a lower BACnet priority."@en .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2004/02/skos/core#definition> "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot of the point's priority array."@en .
 <https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
 <https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
@@ -1045,7 +1045,7 @@
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#label> "Level Rank"@en .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2004/02/skos/core#definition> "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a BACnet priority. Two levels of one host do not share a rank."@en .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2004/02/skos/core#definition> "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a level priority. Two levels of one host do not share a rank."@en .
 <https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
 <https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .
