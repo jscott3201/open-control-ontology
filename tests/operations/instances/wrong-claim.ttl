@@ -30,7 +30,7 @@
     oco:claimOutcome oco:FaultCaseOpen .
 
 # A holder that is not typed as an agent, two values, and levels without a
-# rank, with a rank that is no integer, and with BACnet priorities out of range.
+# rank, with a rank that is no integer, and with slots out of range.
 <urn:test:claim:levels> a oco:Command_Claim ;
     rec:targetPoint <urn:test:supply-setpoint> ;
     oco:claimHolder <urn:test:holder:untyped> ;
@@ -39,10 +39,10 @@
     rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
     oco:claimOutcome oco:ClaimRefused .
 <urn:test:level:unranked> a oco:Claim_Level ;
-    oco:levelBacnetPriority 17 .
+    oco:levelPriority 17 .
 <urn:test:level:text> a oco:Claim_Level ;
     oco:levelRank "1" ;
-    oco:levelBacnetPriority 0 .
+    oco:levelPriority 0 .
 
 # Each of these claims is whole and breaks one rule.
 

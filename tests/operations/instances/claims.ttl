@@ -8,14 +8,14 @@
 <urn:test:supply-setpoint> a brick:Supply_Air_Temperature_Setpoint .
 <urn:test:fan-command> a brick:Start_Stop_Command .
 
-# A host's own levels: a rank always, a BACnet priority only for a level that
-# it writes to BACnet.
+# A host's own levels: a rank always, and a slot of the priority array only
+# where the host gives one.
 <urn:test:level:operator> a oco:Claim_Level ;
     oco:levelRank 30 ;
-    oco:levelBacnetPriority 8 .
+    oco:levelPriority 8 .
 <urn:test:level:optimizer> a oco:Claim_Level ;
     oco:levelRank 10 ;
-    oco:levelBacnetPriority 16 .
+    oco:levelPriority 16 .
 <urn:test:level:internal> a oco:Claim_Level ;
     oco:levelRank 1 .
 
