@@ -67,7 +67,7 @@
 <https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
 <https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2000/01/rdf-schema#label> "Shadowed"@en .
-<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2004/02/skos/core#definition> "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot, such as a lower BACnet priority."@en .
+<https://w3id.org/open-control/brick#ClaimShadowed> <http://www.w3.org/2004/02/skos/core#definition> "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot of the point's priority array."@en .
 <https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#NamedIndividual> .
 <https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://w3id.org/open-control/brick#Claim_Outcome> .
 <https://w3id.org/open-control/brick#ClaimUnknown> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
@@ -79,7 +79,7 @@
 <https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2000/01/rdf-schema#label> "Claim Level"@en .
 <https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://brickschema.org/schema/Brick#Entity> .
 <https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/2004/02/skos/core#definition> "A level at which a host lets claims hold points. Each host publishes its own levels as individuals of this class, in its own namespace and as many as it has; this module names none. Of two claims on one point, the one whose level has the higher rank wins."@en .
-<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#levelBacnetPriorityShape> .
+<https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#levelPriorityShape> .
 <https://w3id.org/open-control/brick#Claim_Level> <http://www.w3.org/ns/shacl#property> <https://w3id.org/open-control/brick#levelRankShape> .
 <https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
 <https://w3id.org/open-control/brick#Claim_Outcome> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
@@ -1027,25 +1027,25 @@
 <https://w3id.org/open-control/brick#languageTaggedValueShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#NodeShape> .
 <https://w3id.org/open-control/brick#languageTaggedValueShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#languageTaggedValueShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/1999/02/22-rdf-syntax-ns#langString> .
-<https://w3id.org/open-control/brick#levelBacnetPriority> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
-<https://w3id.org/open-control/brick#levelBacnetPriority> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Claim_Level> .
-<https://w3id.org/open-control/brick#levelBacnetPriority> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
-<https://w3id.org/open-control/brick#levelBacnetPriority> <http://www.w3.org/2000/01/rdf-schema#label> "Level BACnet Priority"@en .
-<https://w3id.org/open-control/brick#levelBacnetPriority> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelBacnetPriority> <http://www.w3.org/2004/02/skos/core#definition> "The BACnet priority, from 1 to 16, at which the host writes the claims of a level to a BACnet point. A lower number wins, so it runs the other way from the level's rank. A level that the host does not write to BACnet has none."@en .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/ns/shacl#maxInclusive> "16"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/ns/shacl#minInclusive> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelBacnetPriorityShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#levelBacnetPriority> .
+<https://w3id.org/open-control/brick#levelPriority> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://w3id.org/open-control/brick#levelPriority> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Claim_Level> .
+<https://w3id.org/open-control/brick#levelPriority> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#levelPriority> <http://www.w3.org/2000/01/rdf-schema#label> "Level Priority"@en .
+<https://w3id.org/open-control/brick#levelPriority> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelPriority> <http://www.w3.org/2004/02/skos/core#definition> "The slot, from 1 to 16, of the priority array in which the host places the claims of a level on any point, whether the device keeps that array or the host keeps it in place of a device or protocol that has none. The array has the shape that ASHRAE 135, Clause 19.2, defines for a commandable object. A lower number wins, so the order runs opposite to the level's rank. Two levels of one host never have the same level priority. A host that arbitrates its claims without a priority array gives its levels none."@en .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/ns/shacl#maxCount> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/ns/shacl#maxInclusive> "16"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/ns/shacl#minInclusive> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://w3id.org/open-control/brick#levelPriorityShape> <http://www.w3.org/ns/shacl#path> <https://w3id.org/open-control/brick#levelPriority> .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#domain> <https://w3id.org/open-control/brick#Claim_Level> .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#label> "Level Rank"@en .
 <https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
-<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2004/02/skos/core#definition> "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a BACnet priority. Two levels of one host do not share a rank."@en .
+<https://w3id.org/open-control/brick#levelRank> <http://www.w3.org/2004/02/skos/core#definition> "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a level priority. Two levels of one host do not share a rank."@en .
 <https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/shacl#PropertyShape> .
 <https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/2000/01/rdf-schema#isDefinedBy> <https://w3id.org/open-control/operations> .
 <https://w3id.org/open-control/brick#levelRankShape> <http://www.w3.org/ns/shacl#datatype> <http://www.w3.org/2001/XMLSchema#integer> .

@@ -62,9 +62,9 @@ Two of its vocabularies are settled:
   that sites have stored needs a migration. Whether a closed case was verified
   is a separate fact on the case, not a seventh state.
 - **Claim levels** are the host's own. The module defines the class of a claim
-  level, with its rank and an optional BACnet priority. Each host publishes its
-  levels as individuals of that class, in its own namespace. The order of levels
-  is a site setting, so this repository names none.
+  level, with its rank and an optional slot in a point's priority array. Each
+  host publishes its levels as individuals of that class, in its own namespace.
+  The order of levels is a site setting, so this repository names none.
 
 **Built: fault cases and command claims**
 ([#43](https://github.com/jscott3201/open-control-ontology/issues/43),
@@ -81,10 +81,15 @@ closed case carries `oco:faultCaseClosureVerified`, exactly once. A claim's poin
 and value are REC's `rec:targetPoint` and `rec:value`; its holder is a
 `rec:Agent`, its end is never after its `oco:claimExpiry`, and its outcome is one
 of five individuals of `oco:Claim_Outcome`. `oco:Claim_Level` has
-`oco:levelRank`, where a higher rank wins, and an optional
-`oco:levelBacnetPriority`, where a lower number wins. The term names start with
-the name of the class they describe: `faultCase`, `claim`, `level` and
-`revision`, and `rule` for the case's rule.
+`oco:levelRank`, where a higher rank wins, and an optional `oco:levelPriority`,
+its slot in the priority array that the device or the host keeps for a point,
+where a lower number wins
+([#60](https://github.com/jscott3201/open-control-ontology/issues/60)). Two
+levels of one host never have the same rank or the same level priority. No
+shape checks either rule: no term ties a level to its host, and a graph may hold
+the levels of more than one. The term names start with the name of the class
+they describe: `faultCase`, `claim`, `level` and `revision`, and `rule` for the
+case's rule.
 
 **A term can move.** When a library row needs an `operations` term, the term
 moves to `core` in the next `core` release. It takes with it every module term

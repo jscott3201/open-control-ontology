@@ -448,7 +448,7 @@ oco:ClaimApplied a owl:NamedIndividual, oco:Claim_Outcome ;
 
 oco:ClaimShadowed a owl:NamedIndividual, oco:Claim_Outcome ;
     rdfs:label "Shadowed"@en ;
-    skos:definition "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot, such as a lower BACnet priority."@en ;
+    skos:definition "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot of the point's priority array."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ClaimRefused a owl:NamedIndividual, oco:Claim_Outcome ;
@@ -474,20 +474,20 @@ oco:Claim_Level a owl:Class, sh:NodeShape ;
     rdfs:label "Claim Level"@en ;
     skos:definition "A level at which a host lets claims hold points. Each host publishes its own levels as individuals of this class, in its own namespace and as many as it has; this module names none. Of two claims on one point, the one whose level has the higher rank wins."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> ;
-    sh:property oco:levelRankShape, oco:levelBacnetPriorityShape .
+    sh:property oco:levelRankShape, oco:levelPriorityShape .
 
 oco:levelRank a owl:DatatypeProperty ;
     rdfs:domain oco:Claim_Level ;
     rdfs:range xsd:integer ;
     rdfs:label "Level Rank"@en ;
-    skos:definition "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a BACnet priority. Two levels of one host do not share a rank."@en ;
+    skos:definition "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a level priority. Two levels of one host do not share a rank."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:levelBacnetPriority a owl:DatatypeProperty ;
+oco:levelPriority a owl:DatatypeProperty ;
     rdfs:domain oco:Claim_Level ;
     rdfs:range xsd:integer ;
-    rdfs:label "Level BACnet Priority"@en ;
-    skos:definition "The BACnet priority, from 1 to 16, at which the host writes the claims of a level to a BACnet point. A lower number wins, so it runs the other way from the level's rank. A level that the host does not write to BACnet has none."@en ;
+    rdfs:label "Level Priority"@en ;
+    skos:definition "The slot, from 1 to 16, of the priority array in which the host places the claims of a level on any point, whether the device keeps that array or the host keeps it in place of a device or protocol that has none. The array has the shape that ASHRAE 135, Clause 19.2, defines for a commandable object. A lower number wins, so the order runs opposite to the level's rank. Two levels of one host never have the same level priority. A host that arbitrates its claims without a priority array gives its levels none."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:levelRankShape a sh:PropertyShape ;
@@ -497,8 +497,8 @@ oco:levelRankShape a sh:PropertyShape ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:levelBacnetPriorityShape a sh:PropertyShape ;
-    sh:path oco:levelBacnetPriority ;
+oco:levelPriorityShape a sh:PropertyShape ;
+    sh:path oco:levelPriority ;
     sh:datatype xsd:integer ;
     sh:minInclusive 1 ;
     sh:maxInclusive 16 ;

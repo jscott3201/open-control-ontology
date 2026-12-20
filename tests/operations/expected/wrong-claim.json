@@ -147,9 +147,9 @@
     },
     {
       "focus": "<urn:test:level:text>",
-      "path": "<https://w3id.org/open-control/brick#levelBacnetPriority>",
+      "path": "<https://w3id.org/open-control/brick#levelPriority>",
       "component": "http://www.w3.org/ns/shacl#MinInclusiveConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#levelBacnetPriorityShape>",
+      "shape": "<https://w3id.org/open-control/brick#levelPriorityShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"0\"^^<http://www.w3.org/2001/XMLSchema#integer>"
     },
@@ -163,9 +163,9 @@
     },
     {
       "focus": "<urn:test:level:unranked>",
-      "path": "<https://w3id.org/open-control/brick#levelBacnetPriority>",
+      "path": "<https://w3id.org/open-control/brick#levelPriority>",
       "component": "http://www.w3.org/ns/shacl#MaxInclusiveConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#levelBacnetPriorityShape>",
+      "shape": "<https://w3id.org/open-control/brick#levelPriorityShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"17\"^^<http://www.w3.org/2001/XMLSchema#integer>"
     },
