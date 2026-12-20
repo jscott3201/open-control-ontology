@@ -1,0 +1,50 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Each revision breaks one rule.
+
+# No facts at all.
+<urn:test:revision:empty> a oco:Content_Revision .
+
+# A content id cut short.
+<urn:test:revision:short> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc" ;
+    oco:revisionEngineVersion "0.13.0" .
+
+# A content id in upper-case hexadecimal.
+<urn:test:revision:upper> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051E43B27A0BCC4EAB4CF641D363771A43450323170DB1043BFF69B3043E28" ;
+    oco:revisionEngineVersion "0.13.0" .
+
+# An engine version with a pre-release suffix: the engine records three
+# numbers only.
+<urn:test:revision:suffix> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.13.0-rc.1" .
+
+# An engine version with a leading zero.
+<urn:test:revision:padded> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.013.0" .
+
+# A case whose revision is a blank node, which no other record can share.
+<urn:test:ahu> a brick:Air_Handling_Unit .
+<urn:test:case:blank> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision [ a oco:Content_Revision ;
+        oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+        oco:revisionEngineVersion "0.13.0" ] ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .
+
+# A content id and an engine version that end in a line break.
+<urn:test:revision:content-newline> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28\n" ;
+    oco:revisionEngineVersion "0.13.0" .
+<urn:test:revision:version-newline> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.13.0\n" .

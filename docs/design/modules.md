@@ -60,11 +60,31 @@ Two of its vocabularies are settled:
   acknowledged, re-test, closed, dismissed and snoozed. A host with a finer
   lifecycle maps its states onto them. States can be added later; removing one
   that sites have stored needs a migration. Whether a closed case was verified
-  is a separate fact on the case, not a seventh state (proposed).
+  is a separate fact on the case, not a seventh state.
 - **Claim levels** are the host's own. The module defines the class of a claim
   level, with its rank and an optional BACnet priority. Each host publishes its
   levels as individuals of that class, in its own namespace. The order of levels
   is a site setting, so this repository names none.
+
+**Built: fault cases and command claims**
+([#43](https://github.com/jscott3201/open-control-ontology/issues/43),
+[#44](https://github.com/jscott3201/open-control-ontology/issues/44)), in
+`extensions/operations.ttl`. `oco:Fault_Case` and `oco:Command_Claim` are
+subclasses of `rec:Event`, whose `rec:start` and `rec:end` they use. A case names
+its rule by `oco:ruleBundleId` and by `oco:ruleRevision`, an
+`oco:Content_Revision` that holds the content id and the engine version that
+computed it, so that many cases share one revision; the control program
+([#46](https://github.com/jscott3201/open-control-ontology/issues/46)) will link to
+the same class. The six states are individuals of `oco:Fault_Case_State`. A
+closed or dismissed case carries `rec:end` and the other four do not, and only a
+closed case carries `oco:faultCaseClosureVerified`, exactly once. A claim's point
+and value are REC's `rec:targetPoint` and `rec:value`; its holder is a
+`rec:Agent`, its end is never after its `oco:claimExpiry`, and its outcome is one
+of five individuals of `oco:Claim_Outcome`. `oco:Claim_Level` has
+`oco:levelRank`, where a higher rank wins, and an optional
+`oco:levelBacnetPriority`, where a lower number wins. The term names start with
+the name of the class they describe: `faultCase`, `claim`, `level` and
+`revision`, and `rule` for the case's rule.
 
 **A term can move.** When a library row needs an `operations` term, the term
 moves to `core` in the next `core` release. It takes with it every module term
@@ -82,7 +102,7 @@ at any tag.
 | Measured demand | `brick:Demand_Sensor`, `Peak_Demand_Sensor`, `Demand_Setpoint` | Nothing for a measured value |
 | Load shedding | `brick:Load_Shed_Command`, `_Status`, `_Setpoint`, `Curtailment_Override_Command` | Level, phase and exemption |
 | Demand group | `brick:Automation_Collection`, whose definition invites subclasses; members by `rec:includes` | The subclass |
-| Fault case | `rec:Event`, with `rec:start` and `rec:end`. `brick:Fault_Status` is a point, not a case | A case that names its rule, equipment and state |
+| Fault case | `rec:Event`, with `rec:start` and `rec:end`. `brick:Fault_Status` is a point, not a case. Not `rec:AlarmObject` or `rec:ServiceObject`: their shapes fix `rec:status` and `rec:severity` to short lists of strings | A case that names its rule, equipment and state |
 | Command claim | `rec:ActuationEvent` is one message to a point; `rec:Agent` can be the holder | A claim that is held over time |
 | Control program | No match by name in Brick or REC | The class |
 | Field device | `brick:Controller` and its Modbus and BACnet subclasses, `brick:hosts` | Nothing |
@@ -90,11 +110,10 @@ at any tag.
 | Writable range | `brick:Limit`, `Min_Limit`, `Max_Limit`, which are points | A range that is not itself a point |
 | Protective function | `brick:Freeze_Status`, `Low_Freeze_Protect_Temperature_Parameter` and others name single cases | A mark that covers them all |
 
-**Open, per module issue:** the class names. The checker ties a name's ending
-to its Brick ancestor for every `oco:` class: Sensor, Status, Setpoint, Command,
-Parameter, Alarm and Limit. The rule stays. A scheduled occupancy input may not
-end in `_Status` or `_Command`, and the class of fault case states may not end
-in `_Status`.
+**Class names.** The checker ties a name's ending to its Brick ancestor for
+every `oco:` class: Sensor, Status, Setpoint, Command, Parameter, Alarm and
+Limit. The rule stays. A scheduled occupancy input may not end in `_Status` or
+`_Command`, and the class of fault case states is `oco:Fault_Case_State`.
 
 ## 2. Namespaces
 
@@ -301,9 +320,9 @@ so the current checker was run on one-term probes appended to the extension:
 | Property shape with its own IRI | Accepted |
 | Relation with the domain `brick:Equipment`, `brick:Entity` or `brick:Collection` | Accepted |
 | Class under `brick:Entity` with a Brick tag and an `xsd:integer` rank | Accepted |
-| Subclass of `ref:ExternalReference` or `rec:Event` | Refused: a parent must be a `brick:` class |
+| Subclass of `ref:ExternalReference` or `rec:Event` | Refused under `core`'s rules: a parent must be a `brick:` class. A module's rules may list either; `operations` lists `rec:Event` |
 | Datatype property with the domain `ref:ExternalReference` | Refused |
-| Relation with the range `brick:Equipment`, `brick:Point` or `rec:Agent` | Refused |
+| Relation with the range `brick:Equipment`, `brick:Point` or `rec:Agent` | Refused under `core`'s rules; `operations` lists all three |
 | Relation with the domain `rec:Space`, the deprecated `brick:Location`, or two domains | Refused |
 | Named individual of an `oco:` class that is not `oco:DerivationFunction` | Refused |
 | Class under `brick:Automation_Collection` or `brick:Entity` without a Brick tag | Refused |
