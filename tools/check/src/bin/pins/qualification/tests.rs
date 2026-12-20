@@ -447,6 +447,7 @@ fn operations_classes_have_their_parents_and_only_the_shared_individuals() {
     let mut remaining = local_classes(&declarations, OCO);
     #[rustfmt::skip]
     let cases = [
+        ("Content_Revision", ENTITY, ""),
         ("Fault_Case", EVENT, ""),
         ("Fault_Case_State", ENTITY,
             "FaultCaseOpen FaultCaseAcknowledged FaultCaseRetest FaultCaseClosed \

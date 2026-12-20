@@ -53,8 +53,8 @@ git ls-files --error-unmatch pins/upstream.json extensions/brick_extension_oco.t
   checks/classes.ttl dist/{brick-extension,open-control}.nt{,.sha256} \
   dist/modules.json dist/core.migration.json \
   extensions/operations.ttl dist/operations.nt{,.sha256} dist/operations.migration.json \
-  tests/operations/instances/{cases,claims,wrong-case,wrong-claim}.ttl \
-  tests/operations/expected/{declarations,cases,claims,wrong-case,wrong-claim}.json >/dev/null
+  tests/operations/instances/{cases,claims,wrong-case,wrong-state,wrong-revision,wrong-claim}.ttl \
+  tests/operations/expected/{declarations,cases,claims,wrong-case,wrong-state,wrong-revision,wrong-claim}.json >/dev/null
 check_vendor_set
 git ls-files --error-unmatch tools/{.python-version,requirements.in,requirements.txt} \
   tests/declarations/{derived,metadata,invalid}.ttl \

@@ -2,6 +2,14 @@
   "conforms": false,
   "results": [
     {
+      "focus": "<urn:test:claim:blank>",
+      "path": "<https://w3id.org/rec#targetPoint>",
+      "component": "http://www.w3.org/ns/shacl#NodeKindConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#claimPointShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "[<http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://brickschema.org/schema/Brick#Supply_Air_Temperature_Setpoint>]"
+    },
+    {
       "focus": "<urn:test:claim:empty>",
       "path": "<https://w3id.org/open-control/brick#claimHolder>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
@@ -29,7 +37,7 @@
       "focus": "<urn:test:claim:empty>",
       "path": "<https://w3id.org/rec#start>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimStartShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimStartShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
     },
@@ -37,7 +45,7 @@
       "focus": "<urn:test:claim:empty>",
       "path": "<https://w3id.org/rec#targetPoint>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimPointShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimPointShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
     },
@@ -45,9 +53,17 @@
       "focus": "<urn:test:claim:empty>",
       "path": "<https://w3id.org/rec#value>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimValueShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimValueShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
+    },
+    {
+      "focus": "<urn:test:claim:late>",
+      "path": "<https://w3id.org/rec#end>",
+      "component": "http://www.w3.org/ns/shacl#LessThanOrEqualsConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#claimEndShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"2026-12-19T15:00:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>"
     },
     {
       "focus": "<urn:test:claim:levels>",
@@ -61,9 +77,17 @@
       "focus": "<urn:test:claim:levels>",
       "path": "<https://w3id.org/rec#value>",
       "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimValueShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimValueShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
+    },
+    {
+      "focus": "<urn:test:claim:text>",
+      "path": "<https://w3id.org/rec#value>",
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#claimValueShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "\"warm\"@en"
     },
     {
       "focus": "<urn:test:claim:wrong>",
@@ -93,7 +117,7 @@
       "focus": "<urn:test:claim:wrong>",
       "path": "<https://w3id.org/rec#start>",
       "component": "http://www.w3.org/ns/shacl#LessThanConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimStartShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimStartShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"2026-12-19T12:00:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>"
     },
@@ -101,7 +125,7 @@
       "focus": "<urn:test:claim:wrong>",
       "path": "<https://w3id.org/rec#start>",
       "component": "http://www.w3.org/ns/shacl#LessThanOrEqualsConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimStartShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimStartShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"2026-12-19T12:00:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>"
     },
@@ -109,7 +133,7 @@
       "focus": "<urn:test:claim:wrong>",
       "path": "<https://w3id.org/rec#targetPoint>",
       "component": "http://www.w3.org/ns/shacl#ClassConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimPointShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimPointShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "<urn:test:ahu>"
     },
@@ -117,15 +141,15 @@
       "focus": "<urn:test:claim:wrong>",
       "path": "<https://w3id.org/rec#value>",
       "component": "http://www.w3.org/ns/shacl#NodeKindConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#commandClaimValueShape>",
+      "shape": "<https://w3id.org/open-control/brick#claimValueShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "<urn:test:supply-setpoint>"
     },
     {
       "focus": "<urn:test:level:text>",
-      "path": "<https://w3id.org/open-control/brick#bacnetPriority>",
+      "path": "<https://w3id.org/open-control/brick#levelBacnetPriority>",
       "component": "http://www.w3.org/ns/shacl#MinInclusiveConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#bacnetPriorityShape>",
+      "shape": "<https://w3id.org/open-control/brick#levelBacnetPriorityShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"0\"^^<http://www.w3.org/2001/XMLSchema#integer>"
     },
@@ -139,9 +163,9 @@
     },
     {
       "focus": "<urn:test:level:unranked>",
-      "path": "<https://w3id.org/open-control/brick#bacnetPriority>",
+      "path": "<https://w3id.org/open-control/brick#levelBacnetPriority>",
       "component": "http://www.w3.org/ns/shacl#MaxInclusiveConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#bacnetPriorityShape>",
+      "shape": "<https://w3id.org/open-control/brick#levelBacnetPriorityShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"17\"^^<http://www.w3.org/2001/XMLSchema#integer>"
     },

@@ -35,17 +35,9 @@
     },
     {
       "focus": "<urn:test:case:empty>",
-      "path": "<https://w3id.org/open-control/brick#ruleContentId>",
+      "path": "<https://w3id.org/open-control/brick#ruleRevision>",
       "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#ruleContentIdShape>",
-      "severity": "http://www.w3.org/ns/shacl#Violation",
-      "value": null
-    },
-    {
-      "focus": "<urn:test:case:empty>",
-      "path": "<https://w3id.org/open-control/brick#ruleEngineVersion>",
-      "component": "http://www.w3.org/ns/shacl#MinCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#ruleEngineVersionShape>",
+      "shape": "<https://w3id.org/open-control/brick#ruleRevisionShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
     },
@@ -74,10 +66,26 @@
       "value": "\"AHU-0031\"@en"
     },
     {
+      "focus": "<urn:test:case:high>",
+      "path": "<https://w3id.org/open-control/brick#ruleRevision>",
+      "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#ruleRevisionShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": null
+    },
+    {
       "focus": "<urn:test:case:wrong>",
-      "path": "<https://w3id.org/open-control/brick#closureVerified>",
+      "path": null,
+      "component": "http://www.w3.org/ns/shacl#NotConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseNoEndShape>",
+      "severity": "http://www.w3.org/ns/shacl#Violation",
+      "value": "<urn:test:case:wrong>"
+    },
+    {
+      "focus": "<urn:test:case:wrong>",
+      "path": "<https://w3id.org/open-control/brick#faultCaseClosureVerified>",
       "component": "http://www.w3.org/ns/shacl#DatatypeConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#closureVerifiedShape>",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseClosureVerifiedShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": "\"yes\""
     },
@@ -117,7 +125,7 @@
       "focus": "<urn:test:case:wrong>",
       "path": "<https://w3id.org/open-control/brick#faultCaseState>",
       "component": "http://www.w3.org/ns/shacl#HasValueConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#verifiedCaseStateShape>",
+      "shape": "<https://w3id.org/open-control/brick#faultCaseVerifiedStateShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
       "value": null
     },
@@ -131,19 +139,11 @@
     },
     {
       "focus": "<urn:test:case:wrong>",
-      "path": "<https://w3id.org/open-control/brick#ruleContentId>",
-      "component": "http://www.w3.org/ns/shacl#MaxCountConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#ruleContentIdShape>",
+      "path": "<https://w3id.org/open-control/brick#ruleRevision>",
+      "component": "http://www.w3.org/ns/shacl#ClassConstraintComponent",
+      "shape": "<https://w3id.org/open-control/brick#ruleRevisionShape>",
       "severity": "http://www.w3.org/ns/shacl#Violation",
-      "value": null
-    },
-    {
-      "focus": "<urn:test:case:wrong>",
-      "path": "<https://w3id.org/open-control/brick#ruleEngineVersion>",
-      "component": "http://www.w3.org/ns/shacl#PatternConstraintComponent",
-      "shape": "<https://w3id.org/open-control/brick#ruleEngineVersionShape>",
-      "severity": "http://www.w3.org/ns/shacl#Violation",
-      "value": "\"0.13\""
+      "value": "<urn:test:ahu>"
     },
     {
       "focus": "<urn:test:case:wrong>",

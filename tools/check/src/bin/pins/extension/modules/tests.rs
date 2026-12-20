@@ -8,7 +8,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
-const OPERATIONS: Module = Module {
+const SECOND: Module = Module {
     name: "operations",
     iri: "https://w3id.org/open-control/operations",
     namespace: iri!(oco, ""),
@@ -18,7 +18,7 @@ const OPERATIONS: Module = Module {
 };
 /// For tests of one module's files, whatever else is shipped.
 pub(crate) const ONE: &[Module] = &[CORE];
-const TWO: &[Module] = &[CORE, OPERATIONS];
+const TWO: &[Module] = &[CORE, SECOND];
 /// Not in the `oco:` namespace.
 const BINDING: Module = Module {
     name: "binding",
@@ -145,7 +145,7 @@ impl Repo {
     /// Both modules released with a manifest: `core` 0.1.0 and `operations` 0.1.0.
     fn with_operations() -> Self {
         let repo = Self::new();
-        repo.source(&OPERATIONS, "0.1.0", "Test");
+        repo.source(&SECOND, "0.1.0", "Test");
         repo.run(Mode::Write, TWO).unwrap();
         repo.release("v0.2.0");
         repo
@@ -174,7 +174,7 @@ impl Drop for Repo {
 #[test]
 fn manifest_bytes_are_fixed() {
     let repo = Repo::new();
-    repo.source(&OPERATIONS, "0.1.0", "Test");
+    repo.source(&SECOND, "0.1.0", "Test");
     repo.changelog("## [Unreleased]\n\n## [0.2.0] - 2027-01-02\n\n## [0.1.0] - 2026-12-13\n");
     let built = repo.run(Mode::Write, TWO).unwrap();
     let digest = |path: &str| {
@@ -262,17 +262,17 @@ fn union_of_one_module_is_that_module() {
 
 #[test]
 fn union_holds_every_oco_module_and_no_other() {
-    const THREE: &[Module] = &[BINDING, CORE, OPERATIONS];
+    const THREE: &[Module] = &[BINDING, CORE, SECOND];
     let repo = Repo::new();
-    repo.source(&OPERATIONS, "0.1.0", "Operations");
+    repo.source(&SECOND, "0.1.0", "Operations");
     repo.source(&BINDING, "0.1.0", "Binding");
     repo.accept(THREE);
     let read = |path: &str| fs::read_to_string(repo.root.join(path)).unwrap();
     let union = read(UNION);
-    let both = read(CORE.output) + &read(OPERATIONS.output);
+    let both = read(CORE.output) + &read(SECOND.output);
     let lines: BTreeSet<_> = both.split_inclusive('\n').collect();
     assert!(union.split_inclusive('\n').eq(lines));
-    let ontologies = [CORE.iri, OPERATIONS.iri]
+    let ontologies = [CORE.iri, SECOND.iri]
         .map(|iri| format!("<{iri}> <{TYPE}> <{}> .\n", iri!(owl, "Ontology")));
     for header in ontologies {
         assert_eq!(union.matches(&header).count(), 1, "{header}");
@@ -295,7 +295,7 @@ fn union_holds_a_shared_triple_once_and_is_sorted_by_byte() {
     let shared = "<urn:b> <urn:p> \"\u{e9}\" .\n";
     let built = [
         built(&CORE, &format!("<urn:a> <urn:p> \"1\" .\n{shared}")),
-        built(&OPERATIONS, &format!("<urn:B> <urn:p> \"2\" .\n{shared}")),
+        built(&SECOND, &format!("<urn:B> <urn:p> \"2\" .\n{shared}")),
     ];
     let expected = format!("<urn:B> <urn:p> \"2\" .\n<urn:a> <urn:p> \"1\" .\n{shared}");
     assert_eq!(String::from_utf8(union(&built)).unwrap(), expected);
@@ -306,7 +306,7 @@ fn changed_triples_need_a_higher_version() {
     let repo = Repo::with_operations();
     // Only header text differs, and it counts.
     for found in ["0.1.0", "0.0.9", "0.1.0-rc.1", "0.1.0+build"] {
-        repo.source(&OPERATIONS, found, "Changed");
+        repo.source(&SECOND, found, "Changed");
         repo.refuse(
             TWO,
             &format!(
@@ -315,7 +315,7 @@ fn changed_triples_need_a_higher_version() {
         );
     }
     for found in ["0.1.1", "0.2.0-rc.1", "0.2.0"] {
-        repo.source(&OPERATIONS, found, "Changed");
+        repo.source(&SECOND, found, "Changed");
         repo.accept(TWO);
     }
 }
@@ -416,12 +416,12 @@ fn unchanged_triples_keep_their_version() {
 #[test]
 fn versions_compare_as_numbers() {
     let repo = Repo::with_operations();
-    repo.source(&OPERATIONS, "0.9.0", "Changed");
+    repo.source(&SECOND, "0.9.0", "Changed");
     repo.accept(TWO);
     repo.release("v0.3.0");
-    repo.source(&OPERATIONS, "0.10.0", "Changed again");
+    repo.source(&SECOND, "0.10.0", "Changed again");
     repo.accept(TWO);
-    repo.source(&OPERATIONS, "0.8.0", "Changed again");
+    repo.source(&SECOND, "0.8.0", "Changed again");
     repo.refuse(TWO, "higher than 0.9.0, found 0.8.0");
 }
 
@@ -458,7 +458,7 @@ fn versions_must_be_semver() {
 fn new_module_starts_at_its_first_version() {
     let repo = Repo::new();
     for found in ["0.0.1", "0.2.0", "0.1.0-rc.1"] {
-        repo.source(&OPERATIONS, found, "Test");
+        repo.source(&SECOND, found, "Test");
         repo.refuse(
             TWO,
             &format!(
@@ -468,7 +468,7 @@ fn new_module_starts_at_its_first_version() {
     }
     // Until its first release it can change without a new version.
     for label in ["Test", "Changed"] {
-        repo.source(&OPERATIONS, "0.1.0", label);
+        repo.source(&SECOND, "0.1.0", label);
         repo.accept(TWO);
     }
 }
@@ -486,14 +486,14 @@ fn released_module_cannot_be_removed() {
 fn base_is_the_highest_release_on_main() {
     let repo = Repo::with_operations();
     // v0.10.0 sorts before v0.2.0 by name, and neither later tag is a release on main.
-    repo.source(&OPERATIONS, "0.2.0", "Changed");
+    repo.source(&SECOND, "0.2.0", "Changed");
     repo.run(Mode::Write, TWO).unwrap();
     repo.release("v0.10.0");
     repo.release("v0.11.0-rc.1");
     repo.tag_main("not-a-release");
-    repo.source(&OPERATIONS, "0.3.0", "Changed again");
+    repo.source(&SECOND, "0.3.0", "Changed again");
     repo.tag("v0.12.0");
-    repo.source(&OPERATIONS, "0.2.0", "Changed again");
+    repo.source(&SECOND, "0.2.0", "Changed again");
     repo.refuse(
         TWO,
         "triples differ from v0.10.0: expected owl:versionInfo higher than 0.2.0",
@@ -505,7 +505,7 @@ fn base_is_read_from_the_tag_and_not_the_working_tree() {
     let repo = Repo::with_operations();
     for path in [
         CORE.output,
-        OPERATIONS.output,
+        SECOND.output,
         MANIFEST,
         "dist/core.migration.json",
         "dist/operations.migration.json",
@@ -547,7 +547,7 @@ fn tag_on_another_releases_commit_is_refused() {
     let repo = Repo::with_operations();
     // Left in place, v0.3.0 would stay the base after v0.2.1, and hide its versions.
     repo.tag_main("v0.3.0");
-    repo.source(&OPERATIONS, "0.1.1", "Changed");
+    repo.source(&SECOND, "0.1.1", "Changed");
     repo.refuse(
         TWO,
         "tag v0.3.0 is not a release: its commit holds release \"0.2.0\". ",
@@ -555,7 +555,7 @@ fn tag_on_another_releases_commit_is_refused() {
     repo.git(&["tag", "-d", "v0.3.0"]);
     repo.accept(TWO);
     repo.release("v0.2.1");
-    repo.source(&OPERATIONS, "0.1.1", "Changed again");
+    repo.source(&SECOND, "0.1.1", "Changed again");
     repo.refuse(
         TWO,
         "triples differ from v0.2.1: expected owl:versionInfo higher than 0.1.1",
@@ -646,7 +646,7 @@ fn unreadable_base_manifest_is_refused() {
 fn base_manifest_needs_only_what_the_rule_reads() {
     let repo = Repo::with_operations();
     fs::rename(
-        repo.root.join(OPERATIONS.output),
+        repo.root.join(SECOND.output),
         repo.root.join("dist/moved.nt"),
     )
     .unwrap();
@@ -658,7 +658,7 @@ fn base_manifest_needs_only_what_the_rule_reads() {
                 "migration": {{"path": "dist/core.migration.json", "later": {{}}}}}},
             "operations": {{"iri": "{}", "path": "dist/moved.nt",
                 "migration": {{"path": "dist/operations.migration.json"}}}}}}}}"#,
-            CORE.iri, CORE.output, OPERATIONS.iri
+            CORE.iri, CORE.output, SECOND.iri
         ),
     );
     repo.release("v0.3.0");
@@ -677,7 +677,7 @@ fn unreadable_base_module_is_refused() {
             "blank nodes are forbidden",
         ),
         (
-            header.replace(CORE.iri, OPERATIONS.iri),
+            header.replace(CORE.iri, SECOND.iri),
             "expected one owl:Ontology",
         ),
         (

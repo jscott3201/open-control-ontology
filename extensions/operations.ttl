@@ -5,6 +5,7 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -17,18 +18,56 @@
     dcterms:license <https://spdx.org/licenses/MIT.html>,
         <https://spdx.org/licenses/Apache-2.0.html> .
 
+# Content revisions. The control program (#46) will link here too.
+
+oco:Content_Revision a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf brick:Entity ;
+    rdfs:label "Content Revision"@en ;
+    skos:definition "One revision of a graph, named by its content id together with the version of the engine that computed that id. A host gives each revision an IRI of its own, and many records may share one: a fault case links to the revision of its rule, and a control program will link to the revision it runs."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> ;
+    sh:property oco:revisionContentIdShape, oco:revisionEngineVersionShape .
+
+oco:revisionContentId a owl:DatatypeProperty ;
+    rdfs:domain oco:Content_Revision ;
+    rdfs:range xsd:string ;
+    rdfs:label "Revision Content ID"@en ;
+    skos:definition "The content id of the graph, as the engine computes it: a tag such as oce:canon1: followed by 64 lower-case hexadecimal digits. It names one graph only together with the revision's engine version."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:revisionEngineVersion a owl:DatatypeProperty ;
+    rdfs:domain oco:Content_Revision ;
+    rdfs:range xsd:string ;
+    rdfs:label "Revision Engine Version"@en ;
+    skos:definition "The version of the engine that computed the revision's content id, as exactly three numbers: major, minor and patch. A content id means nothing without it: an engine release can change the content id of an unchanged graph, so one id from two engine versions may name two graphs, and one graph may have two ids."@en ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:revisionContentIdShape a sh:PropertyShape ;
+    sh:path oco:revisionContentId ;
+    sh:datatype xsd:string ;
+    sh:pattern "^oce:canon[0-9]+:[0-9a-f]{64}$" ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:revisionEngineVersionShape a sh:PropertyShape ;
+    sh:path oco:revisionEngineVersion ;
+    sh:datatype xsd:string ;
+    sh:pattern "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
 # Fault cases (#43).
 
 oco:Fault_Case a owl:Class, sh:NodeShape ;
     rdfs:subClassOf rec:Event ;
     rdfs:label "Fault Case"@en ;
-    skos:definition "A fault that a host's fault rule has found on one equipment, followed from the time the case opens, rec:start, to the time it ends, rec:end. The case names the rule, the equipment, its state and the rule's severity. A host gives each case a stable IRI of its own."@en ;
+    skos:definition "A fault that a host's fault rule has found on one equipment, followed from the time the case opens, rec:start, to the time it ends, rec:end. The case names the rule and its revision, the equipment, its state and the rule's severity. A host gives each case a stable IRI of its own."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> ;
-    sh:property oco:ruleBundleIdShape, oco:ruleContentIdShape,
-        oco:ruleEngineVersionShape, oco:faultCaseEquipmentShape,
-        oco:faultCasePointShape, oco:faultCaseStateShape,
-        oco:faultCaseSeverityShape, oco:closureVerifiedShape,
-        oco:faultCaseStartShape .
+    sh:property oco:ruleBundleIdShape, oco:ruleRevisionShape,
+        oco:faultCaseEquipmentShape, oco:faultCasePointShape,
+        oco:faultCaseStateShape, oco:faultCaseSeverityShape,
+        oco:faultCaseClosureVerifiedShape, oco:faultCaseStartShape .
 
 oco:ruleBundleId a owl:DatatypeProperty ;
     rdfs:domain oco:Fault_Case ;
@@ -37,18 +76,11 @@ oco:ruleBundleId a owl:DatatypeProperty ;
     skos:definition "The bundle id of the rule that found the fault, such as AHU-0031."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:ruleContentId a owl:DatatypeProperty ;
+oco:ruleRevision a owl:ObjectProperty ;
     rdfs:domain oco:Fault_Case ;
-    rdfs:range xsd:string ;
-    rdfs:label "Rule Content ID"@en ;
-    skos:definition "The content id of the rule's graph, as the engine computed it. It identifies one graph only together with the engine version beside it: an engine release can change every content id, so the same id from two engine versions may name two graphs."@en ;
-    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
-
-oco:ruleEngineVersion a owl:DatatypeProperty ;
-    rdfs:domain oco:Fault_Case ;
-    rdfs:range xsd:string ;
-    rdfs:label "Rule Engine Version"@en ;
-    skos:definition "The version of the engine that computed the rule's content id: major, minor and patch, with an optional SemVer suffix."@en ;
+    rdfs:range oco:Content_Revision ;
+    rdfs:label "Rule Revision"@en ;
+    skos:definition "The revision of the rule's graph that found the fault: its content id and the engine version that computed it. Cases of one rule on one engine share it."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:faultCaseEquipment a owl:ObjectProperty ;
@@ -62,7 +94,7 @@ oco:faultCasePoint a owl:ObjectProperty ;
     rdfs:domain oco:Fault_Case ;
     rdfs:range brick:Point ;
     rdfs:label "Fault Case Point"@en ;
-    skos:definition "The one point of the case's equipment that the case is about, when the fault concerns a single point."@en ;
+    skos:definition "The one point that the case is about, when the fault concerns a single point. The host guarantees that the point belongs to the case's equipment or to one of its parts; the shapes do not check it."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:faultCaseState a owl:ObjectProperty ;
@@ -79,11 +111,11 @@ oco:faultCaseSeverity a owl:DatatypeProperty ;
     skos:definition "The severity on the rule's card, from 1 to 4: 1 critical, 2 high, 3 warning and 4 information. A lower number is more severe."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:closureVerified a owl:DatatypeProperty ;
+oco:faultCaseClosureVerified a owl:DatatypeProperty ;
     rdfs:domain oco:Fault_Case ;
     rdfs:range xsd:boolean ;
-    rdfs:label "Closure Verified"@en ;
-    skos:definition "Whether the closing of a closed case was verified. True means that the rule evaluated clear for the whole of the host's re-test period. False means that a person closed the case. A clear result that follows a change of binding or of commissioning does not verify a case. Only a closed case carries this fact."@en ;
+    rdfs:label "Fault Case Closure Verified"@en ;
+    skos:definition "Whether the closing of a closed case was verified. True means that the rule evaluated clear for the whole of the host's re-test period. False means that a person closed the case. A clear result that follows a change of binding or of commissioning does not verify a case. A closed case carries this fact exactly once, and a case in any other state carries none."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ruleBundleIdShape a sh:PropertyShape ;
@@ -94,18 +126,10 @@ oco:ruleBundleIdShape a sh:PropertyShape ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:ruleContentIdShape a sh:PropertyShape ;
-    sh:path oco:ruleContentId ;
-    sh:datatype xsd:string ;
-    sh:pattern "^\\S+$" ;
-    sh:minCount 1 ;
-    sh:maxCount 1 ;
-    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
-
-oco:ruleEngineVersionShape a sh:PropertyShape ;
-    sh:path oco:ruleEngineVersion ;
-    sh:datatype xsd:string ;
-    sh:pattern "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$" ;
+oco:ruleRevisionShape a sh:PropertyShape ;
+    sh:path oco:ruleRevision ;
+    sh:nodeKind sh:IRI ;
+    sh:class oco:Content_Revision ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
@@ -139,8 +163,8 @@ oco:faultCaseSeverityShape a sh:PropertyShape ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:closureVerifiedShape a sh:PropertyShape ;
-    sh:path oco:closureVerified ;
+oco:faultCaseClosureVerifiedShape a sh:PropertyShape ;
+    sh:path oco:faultCaseClosureVerified ;
     sh:datatype xsd:boolean ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
@@ -152,50 +176,135 @@ oco:faultCaseStartShape a sh:PropertyShape ;
     sh:lessThanOrEquals rec:end ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-# Only a closed case says whether its closing was verified.
-oco:verifiedCaseStateShape a sh:PropertyShape ;
-    sh:targetSubjectsOf oco:closureVerified ;
+# The rules that tie a case's state to its end and to its verification. SHACL
+# has no implication without a list, so each rule refuses the combination that
+# breaks it.
+
+# A state value that is the closed state, the dismissed state, neither of them,
+# or one of them.
+oco:faultCaseClosedValueShape a sh:NodeShape ;
+    sh:hasValue oco:FaultCaseClosed ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseDismissedValueShape a sh:NodeShape ;
+    sh:hasValue oco:FaultCaseDismissed ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseUnendedValueShape a sh:NodeShape ;
+    sh:not oco:faultCaseClosedValueShape, oco:faultCaseDismissedValueShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseEndedValueShape a sh:NodeShape ;
+    sh:not oco:faultCaseUnendedValueShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseUnendedStateShape a sh:PropertyShape ;
+    sh:path oco:faultCaseState ;
+    sh:minCount 1 ;
+    sh:node oco:faultCaseUnendedValueShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseEndedStateShape a sh:PropertyShape ;
+    sh:path oco:faultCaseState ;
+    sh:minCount 1 ;
+    sh:node oco:faultCaseEndedValueShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseClosedStateShape a sh:PropertyShape ;
     sh:path oco:faultCaseState ;
     sh:hasValue oco:FaultCaseClosed ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-# The six shared states. States can be added later; removing one that sites
-# store needs a migration record.
+oco:faultCaseEndPresentShape a sh:PropertyShape ;
+    sh:path rec:end ;
+    sh:minCount 1 ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseEndAbsentShape a sh:PropertyShape ;
+    sh:path rec:end ;
+    sh:maxCount 0 ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseVerificationAbsentShape a sh:PropertyShape ;
+    sh:path oco:faultCaseClosureVerified ;
+    sh:maxCount 0 ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# The combinations that the rules refuse.
+oco:faultCaseUnendedWithEndShape a sh:NodeShape ;
+    sh:property oco:faultCaseEndPresentShape, oco:faultCaseUnendedStateShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseEndedWithoutEndShape a sh:NodeShape ;
+    sh:property oco:faultCaseEndAbsentShape, oco:faultCaseEndedStateShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:faultCaseClosedUnverifiedShape a sh:NodeShape ;
+    sh:property oco:faultCaseClosedStateShape, oco:faultCaseVerificationAbsentShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# An open, acknowledged, re-test or snoozed case has not ended.
+oco:faultCaseNoEndShape a sh:NodeShape ;
+    sh:targetClass oco:Fault_Case ;
+    sh:not oco:faultCaseUnendedWithEndShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# A closed or dismissed case has ended.
+oco:faultCaseEndShape a sh:NodeShape ;
+    sh:targetClass oco:Fault_Case ;
+    sh:not oco:faultCaseEndedWithoutEndShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# A closed case says whether its closing was verified.
+oco:faultCaseVerificationShape a sh:NodeShape ;
+    sh:targetClass oco:Fault_Case ;
+    sh:not oco:faultCaseClosedUnverifiedShape ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# Only a closed case says whether its closing was verified.
+oco:faultCaseVerifiedStateShape a sh:PropertyShape ;
+    sh:targetSubjectsOf oco:faultCaseClosureVerified ;
+    sh:path oco:faultCaseState ;
+    sh:hasValue oco:FaultCaseClosed ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# The six shared states. States can be added here later; removing one that
+# sites store needs a migration record.
 
 oco:Fault_Case_State a owl:Class, sh:NodeShape ;
     rdfs:subClassOf brick:Entity ;
     rdfs:label "Fault Case State"@en ;
-    skos:definition "Where a fault case stands. This module names the shared set of states; a host with a finer lifecycle maps each of its own states onto one of them."@en ;
+    skos:definition "Where a fault case stands. This module names the shared set of states. A host maps each of its own states onto one of them and adds none. A closed or dismissed case has ended and carries rec:end; a case in any other state carries none."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:FaultCaseOpen a owl:NamedIndividual, oco:Fault_Case_State ;
     rdfs:label "Open"@en ;
-    skos:definition "The rule has found the fault and no one has responded to the case yet."@en ;
+    skos:definition "The rule has found the fault and no one has responded to the case yet. The case has not ended: it carries no rec:end."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:FaultCaseAcknowledged a owl:NamedIndividual, oco:Fault_Case_State ;
     rdfs:label "Acknowledged"@en ;
-    skos:definition "A person or an agent has taken note of the case, and no fix has been reported yet."@en ;
+    skos:definition "A person or an agent has taken note of the case, and no fix has been reported yet. The case has not ended: it carries no rec:end."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:FaultCaseRetest a owl:NamedIndividual, oco:Fault_Case_State ;
     rdfs:label "Re-test"@en ;
-    skos:definition "A fix has been reported, and the host is waiting for the rule to evaluate clear for its re-test period."@en ;
+    skos:definition "A fix has been reported, and the host is waiting for the rule to evaluate clear for its re-test period. The case has not ended: it carries no rec:end."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:FaultCaseClosed a owl:NamedIndividual, oco:Fault_Case_State ;
     rdfs:label "Closed"@en ;
-    skos:definition "The case has ended because the fault was fixed. Whether the closing was verified is a separate fact on the case."@en ;
+    skos:definition "The case has ended because the fault was fixed. It carries rec:end, and faultCaseClosureVerified says whether the closing was verified."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:FaultCaseDismissed a owl:NamedIndividual, oco:Fault_Case_State ;
     rdfs:label "Dismissed"@en ;
-    skos:definition "A person has ended the case without a fix, for example because the finding was wrong or the condition is accepted."@en ;
+    skos:definition "A person has ended the case without a fix, for example because the finding was wrong or the condition is accepted. It carries rec:end and no faultCaseClosureVerified."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:FaultCaseSnoozed a owl:NamedIndividual, oco:Fault_Case_State ;
     rdfs:label "Snoozed"@en ;
-    skos:definition "A person has set the case aside until a later time, when the host takes it up again."@en ;
+    skos:definition "A person has set the case aside until a later time, when the host takes it up again. The case has not ended: it carries no rec:end."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 # Command claims (#44).
@@ -203,18 +312,17 @@ oco:FaultCaseSnoozed a owl:NamedIndividual, oco:Fault_Case_State ;
 oco:Command_Claim a owl:Class, sh:NodeShape ;
     rdfs:subClassOf rec:Event ;
     rdfs:label "Command Claim"@en ;
-    skos:definition "A hold that one holder keeps on one point over time, at one claim level and with one value, from rec:start until it is released or lapses, rec:end. The point is the claim's rec:targetPoint and the value its rec:value. Unlike a rec:ActuationEvent, which is one message, a claim lasts; of the claims on one point, the host writes the value of the claim whose level wins."@en ;
+    skos:definition "A hold that one holder keeps on one point over time, at one claim level and with one value, from rec:start until it is released or lapses, rec:end. The point is the claim's rec:targetPoint and the value its rec:value. Unlike a rec:ActuationEvent, which is one message, a claim lasts; of the claims on one point, the value of the claim whose level ranks highest is the one in force."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> ;
-    sh:property oco:commandClaimPointShape, oco:claimHolderShape,
-        oco:claimLevelShape, oco:commandClaimValueShape,
-        oco:commandClaimStartShape, oco:claimExpiryShape,
-        oco:claimOutcomeShape .
+    sh:property oco:claimPointShape, oco:claimHolderShape,
+        oco:claimLevelShape, oco:claimValueShape, oco:claimStartShape,
+        oco:claimEndShape, oco:claimExpiryShape, oco:claimOutcomeShape .
 
 oco:claimHolder a owl:ObjectProperty ;
     rdfs:domain oco:Command_Claim ;
     rdfs:range rec:Agent ;
     rdfs:label "Claim Holder"@en ;
-    skos:definition "Who or what holds the claim: a person, an agent, a service, a control program or a schedule, named by the host's IRI for it and never by the name of a person."@en ;
+    skos:definition "Who or what holds the claim: a person, an agent, a service, a control program or a schedule, named by the host's IRI for it and never by the name of a person. The holder is typed rec:Agent; a host types a schedule or program holder as rec:Agent as well."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:claimLevel a owl:ObjectProperty ;
@@ -228,18 +336,19 @@ oco:claimExpiry a owl:DatatypeProperty ;
     rdfs:domain oco:Command_Claim ;
     rdfs:range xsd:dateTime ;
     rdfs:label "Claim Expiry"@en ;
-    skos:definition "The time at which the claim lapses unless it is renewed. A claim released earlier ends then, at its rec:end. A claim without an expiry holds until it is released."@en ;
+    skos:definition "The time at which the claim lapses unless it is renewed. A claim released earlier ends then, at its rec:end, which is never after the expiry. A claim without an expiry holds until it is released."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:claimOutcome a owl:ObjectProperty ;
     rdfs:domain oco:Command_Claim ;
     rdfs:range oco:Claim_Outcome ;
     rdfs:label "Claim Outcome"@en ;
-    skos:definition "What became of the claim's latest write to its point."@en ;
+    skos:definition "What became of the claim at its point."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:commandClaimPointShape a sh:PropertyShape ;
+oco:claimPointShape a sh:PropertyShape ;
     sh:path rec:targetPoint ;
+    sh:nodeKind sh:IRI ;
     sh:class brick:Point ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
@@ -260,19 +369,32 @@ oco:claimLevelShape a sh:PropertyShape ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:commandClaimValueShape a sh:PropertyShape ;
+# A claim's value is a number or a boolean, never free text. The shape refuses
+# a string with a language tag.
+oco:claimValueShape a sh:PropertyShape ;
     sh:path rec:value ;
     sh:nodeKind sh:Literal ;
+    sh:not oco:languageTaggedValueShape ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-# A claim cannot end, or lapse, before it starts.
-oco:commandClaimStartShape a sh:PropertyShape ;
+oco:languageTaggedValueShape a sh:NodeShape ;
+    sh:datatype rdf:langString ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+# A claim cannot end, or lapse, before it starts, and ends at its expiry at the
+# latest.
+oco:claimStartShape a sh:PropertyShape ;
     sh:path rec:start ;
     sh:minCount 1 ;
     sh:lessThanOrEquals rec:end ;
     sh:lessThan oco:claimExpiry ;
+    rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
+
+oco:claimEndShape a sh:PropertyShape ;
+    sh:path rec:end ;
+    sh:lessThanOrEquals oco:claimExpiry ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:claimExpiryShape a sh:PropertyShape ;
@@ -291,32 +413,32 @@ oco:claimOutcomeShape a sh:PropertyShape ;
 oco:Claim_Outcome a owl:Class, sh:NodeShape ;
     rdfs:subClassOf brick:Entity ;
     rdfs:label "Claim Outcome"@en ;
-    skos:definition "What became of a claim's write to its point."@en ;
+    skos:definition "What became of a claim at its point: whether its value is the one in force there and, if it should be, whether the host's write of it took effect."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ClaimApplied a owl:NamedIndividual, oco:Claim_Outcome ;
     rdfs:label "Applied"@en ;
-    skos:definition "The host wrote the claim's value to the point, and the write took effect."@en ;
+    skos:definition "The claim's value is the one in force at the point: no claim of a higher-ranking level holds it, the host wrote the value and the write took effect."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ClaimShadowed a owl:NamedIndividual, oco:Claim_Outcome ;
     rdfs:label "Shadowed"@en ;
-    skos:definition "The claim holds, but a claim whose level wins holds the same point, so the host does not write this claim's value."@en ;
+    skos:definition "The claim holds, but its value is not the one in force at the point, because a claim of a higher-ranking level holds the same point. This is so whether or not the host wrote the value to a lower slot, such as a lower BACnet priority."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ClaimRefused a owl:NamedIndividual, oco:Claim_Outcome ;
     rdfs:label "Refused"@en ;
-    skos:definition "The host did not accept the claim and wrote nothing."@en ;
+    skos:definition "The host did not accept the claim, so the claim holds nothing and the host wrote nothing for it."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ClaimFailed a owl:NamedIndividual, oco:Claim_Outcome ;
     rdfs:label "Failed"@en ;
-    skos:definition "The host sent the write, and the answer said that it did not take effect."@en ;
+    skos:definition "No claim of a higher-ranking level holds the point, and the host sent the claim's value to it, but the answer said that the write did not take effect."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:ClaimUnknown a owl:NamedIndividual, oco:Claim_Outcome ;
     rdfs:label "Unknown"@en ;
-    skos:definition "The host sent the write and does not know whether it took effect: no answer came, or the host cannot confirm the write after a restart. The host does not send it again."@en ;
+    skos:definition "No claim of a higher-ranking level holds the point, and the host sent the claim's value to it, but does not know whether the write took effect: no answer came, or the host cannot confirm the write after a restart. The host does not send it again."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 # Claim levels. Each host publishes its own, in its own namespace; this
@@ -327,7 +449,7 @@ oco:Claim_Level a owl:Class, sh:NodeShape ;
     rdfs:label "Claim Level"@en ;
     skos:definition "A level at which a host lets claims hold points. Each host publishes its own levels as individuals of this class, in its own namespace and as many as it has; this module names none. Of two claims on one point, the one whose level has the higher rank wins."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> ;
-    sh:property oco:levelRankShape, oco:bacnetPriorityShape .
+    sh:property oco:levelRankShape, oco:levelBacnetPriorityShape .
 
 oco:levelRank a owl:DatatypeProperty ;
     rdfs:domain oco:Claim_Level ;
@@ -336,11 +458,11 @@ oco:levelRank a owl:DatatypeProperty ;
     skos:definition "The authority of a claim level within its host. A higher rank wins over a lower one, the opposite of a BACnet priority. Two levels of one host do not share a rank."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:bacnetPriority a owl:DatatypeProperty ;
+oco:levelBacnetPriority a owl:DatatypeProperty ;
     rdfs:domain oco:Claim_Level ;
     rdfs:range xsd:integer ;
-    rdfs:label "BACnet Priority"@en ;
-    skos:definition "The BACnet priority, from 1 to 16, at which the host writes the claims of this level to a BACnet point. A lower number wins, so it runs the other way from the level's rank. A level that the host does not write to BACnet has none."@en ;
+    rdfs:label "Level BACnet Priority"@en ;
+    skos:definition "The BACnet priority, from 1 to 16, at which the host writes the claims of a level to a BACnet point. A lower number wins, so it runs the other way from the level's rank. A level that the host does not write to BACnet has none."@en ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
 oco:levelRankShape a sh:PropertyShape ;
@@ -350,8 +472,8 @@ oco:levelRankShape a sh:PropertyShape ;
     sh:maxCount 1 ;
     rdfs:isDefinedBy <https://w3id.org/open-control/operations> .
 
-oco:bacnetPriorityShape a sh:PropertyShape ;
-    sh:path oco:bacnetPriority ;
+oco:levelBacnetPriorityShape a sh:PropertyShape ;
+    sh:path oco:levelBacnetPriority ;
     sh:datatype xsd:integer ;
     sh:minInclusive 1 ;
     sh:maxInclusive 16 ;

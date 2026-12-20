@@ -3,57 +3,87 @@
 @prefix rec: <https://w3id.org/rec#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-# One equipment with one point, and four cases about them.
+# One equipment with one point, and cases about them.
 <urn:test:ahu> a brick:Air_Handling_Unit ;
     brick:hasPoint <urn:test:supply-temperature> .
 <urn:test:supply-temperature> a brick:Supply_Air_Temperature_Sensor .
 
+# Rule revisions. Cases of one rule on one engine share a revision; the same
+# content id computed by another engine version is another revision.
+<urn:test:revision:ahu-0031> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.13.0" .
+<urn:test:revision:ahu-0031-before> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.12.0" .
+<urn:test:revision:ahu-0004> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:e6ee364603a6dae1b5d51cdcd47712c3441518a867c8ce958d1cbbb7ac3a2cef" ;
+    oco:revisionEngineVersion "10.0.0" .
+
 # Open, about the equipment, with no end yet.
 <urn:test:case:open> a oco:Fault_Case ;
     oco:ruleBundleId "AHU-0031" ;
-    oco:ruleContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
-    oco:ruleEngineVersion "0.13.0" ;
+    oco:ruleRevision <urn:test:revision:ahu-0031> ;
     oco:faultCaseEquipment <urn:test:ahu> ;
     oco:faultCaseState oco:FaultCaseOpen ;
     oco:faultCaseSeverity 3 ;
     rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .
 
-# Closed and verified, about one point of the equipment. The engine version
-# may carry a SemVer suffix.
+# Closed and verified, about one point of the equipment.
 <urn:test:case:verified> a oco:Fault_Case ;
     oco:ruleBundleId "AHU-0004" ;
-    oco:ruleContentId "oce:canon1:e6ee364603a6dae1b5d51cdcd47712c3441518a867c8ce958d1cbbb7ac3a2cef" ;
-    oco:ruleEngineVersion "0.13.0-rc.1+build.7" ;
+    oco:ruleRevision <urn:test:revision:ahu-0004> ;
     oco:faultCaseEquipment <urn:test:ahu> ;
     oco:faultCasePoint <urn:test:supply-temperature> ;
     oco:faultCaseState oco:FaultCaseClosed ;
     oco:faultCaseSeverity 1 ;
-    oco:closureVerified true ;
+    oco:faultCaseClosureVerified true ;
     rec:start "2026-12-01T08:00:00Z"^^xsd:dateTime ;
     rec:end "2026-12-03T08:00:00Z"^^xsd:dateTime .
 
-# Closed by a person, and so not verified.
+# Closed by a person, and so not verified; found by the earlier engine.
 <urn:test:case:unverified> a oco:Fault_Case ;
     oco:ruleBundleId "AHU-0031" ;
-    oco:ruleContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
-    oco:ruleEngineVersion "0.12.0" ;
+    oco:ruleRevision <urn:test:revision:ahu-0031-before> ;
     oco:faultCaseEquipment <urn:test:ahu> ;
     oco:faultCaseState oco:FaultCaseClosed ;
     oco:faultCaseSeverity 4 ;
-    oco:closureVerified false ;
+    oco:faultCaseClosureVerified false ;
     rec:start "2026-11-01T08:00:00Z"^^xsd:dateTime ;
     rec:end "2026-11-01T08:00:00Z"^^xsd:dateTime .
 
 # Dismissed: it ended, and carries no verification.
 <urn:test:case:dismissed> a oco:Fault_Case ;
     oco:ruleBundleId "AHU-0031" ;
-    oco:ruleContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
-    oco:ruleEngineVersion "0.13.0" ;
+    oco:ruleRevision <urn:test:revision:ahu-0031> ;
     oco:faultCaseEquipment <urn:test:ahu> ;
     oco:faultCaseState oco:FaultCaseDismissed ;
     oco:faultCaseSeverity 2 ;
     rec:start "2026-10-01T08:00:00Z"^^xsd:dateTime ;
     rec:end "2026-10-02T08:00:00Z"^^xsd:dateTime .
+
+# Acknowledged, in re-test and snoozed: none has ended.
+<urn:test:case:acknowledged> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision:ahu-0031> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseAcknowledged ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-18T12:00:00Z"^^xsd:dateTime .
+<urn:test:case:retest> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0004" ;
+    oco:ruleRevision <urn:test:revision:ahu-0004> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseRetest ;
+    oco:faultCaseSeverity 1 ;
+    rec:start "2026-12-17T12:00:00Z"^^xsd:dateTime .
+<urn:test:case:snoozed> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision:ahu-0031> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseSnoozed ;
+    oco:faultCaseSeverity 4 ;
+    rec:start "2026-12-16T12:00:00Z"^^xsd:dateTime .
 
 # The shared states, as a reader may restate them.
 oco:FaultCaseOpen a oco:Fault_Case_State .

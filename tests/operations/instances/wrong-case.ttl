@@ -9,32 +9,37 @@
 <urn:test:ahu> a brick:Air_Handling_Unit ;
     brick:hasPoint <urn:test:supply-temperature> .
 <urn:test:supply-temperature> a brick:Supply_Air_Temperature_Sensor .
+<urn:test:revision> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.13.0" .
 
 # No facts at all.
 <urn:test:case:empty> a oco:Fault_Case .
 
-# Every fact present and wrong: free text in an id, two content ids, an engine
-# version that is not SemVer, a point for the equipment and the reverse, a
-# state that is no case state, a severity below 1, a verification that is no
-# boolean on a case that is not closed, and an end before the start.
+# Every fact present and wrong: free text in an id, a revision that is no
+# revision, a point for the equipment and the reverse, a state that is no case
+# state, a severity below 1, a verification that is no boolean on a case that
+# is not closed, and an end before the start. The state is not one that ends a
+# case, so the end is refused as well.
 <urn:test:case:wrong> a oco:Fault_Case ;
     oco:ruleBundleId "AHU 0031" ;
-    oco:ruleContentId "oce:canon1:aa", "oce:canon1:bb" ;
-    oco:ruleEngineVersion "0.13" ;
+    oco:ruleRevision <urn:test:ahu> ;
     oco:faultCaseEquipment <urn:test:supply-temperature> ;
     oco:faultCasePoint <urn:test:ahu> ;
     oco:faultCaseState oco:ClaimApplied ;
     oco:faultCaseSeverity 0 ;
-    oco:closureVerified "yes" ;
+    oco:faultCaseClosureVerified "yes" ;
     rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime ;
     rec:end "2026-12-01T08:00:00+00:00"^^xsd:dateTime .
 
-# A severity above 4, and a bundle id with a language tag.
+# A severity above 4, a bundle id with a language tag, and two revisions.
 <urn:test:case:high> a oco:Fault_Case ;
     oco:ruleBundleId "AHU-0031"@en ;
-    oco:ruleContentId "oce:canon1:aa" ;
-    oco:ruleEngineVersion "0.13.0" ;
+    oco:ruleRevision <urn:test:revision>, <urn:test:revision:other> ;
     oco:faultCaseEquipment <urn:test:ahu> ;
     oco:faultCaseState oco:FaultCaseOpen ;
     oco:faultCaseSeverity 5 ;
     rec:start "2026-12-03T08:00:00+00:00"^^xsd:dateTime .
+<urn:test:revision:other> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:e6ee364603a6dae1b5d51cdcd47712c3441518a867c8ce958d1cbbb7ac3a2cef" ;
+    oco:revisionEngineVersion "0.13.0" .

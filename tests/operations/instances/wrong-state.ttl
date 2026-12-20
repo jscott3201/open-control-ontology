@@ -1,0 +1,76 @@
+@prefix oco: <https://w3id.org/open-control/brick#> .
+@prefix brick: <https://brickschema.org/schema/Brick#> .
+@prefix rec: <https://w3id.org/rec#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Each case is whole and breaks one rule that ties its state to its end or to
+# its verification, and nothing else.
+
+<urn:test:ahu> a brick:Air_Handling_Unit .
+<urn:test:revision> a oco:Content_Revision ;
+    oco:revisionContentId "oce:canon1:85051e43b27a0bcc4eab4cf641d363771a43450323170db1043bff69b3043e28" ;
+    oco:revisionEngineVersion "0.13.0" .
+
+# Only a closed case says whether its closing was verified.
+<urn:test:case:open-verified> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 3 ;
+    oco:faultCaseClosureVerified true ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .
+<urn:test:case:dismissed-verified> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseDismissed ;
+    oco:faultCaseSeverity 3 ;
+    oco:faultCaseClosureVerified false ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+
+# A closed case says whether its closing was verified.
+<urn:test:case:closed-unverified> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseClosed ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+
+# A case that has not ended carries no end.
+<urn:test:case:open-ended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseOpen ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+<urn:test:case:snoozed-ended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseSnoozed ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T13:00:00Z"^^xsd:dateTime .
+
+# A closed or dismissed case carries its end.
+<urn:test:case:closed-unended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseClosed ;
+    oco:faultCaseSeverity 3 ;
+    oco:faultCaseClosureVerified true ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .
+<urn:test:case:dismissed-unended> a oco:Fault_Case ;
+    oco:ruleBundleId "AHU-0031" ;
+    oco:ruleRevision <urn:test:revision> ;
+    oco:faultCaseEquipment <urn:test:ahu> ;
+    oco:faultCaseState oco:FaultCaseDismissed ;
+    oco:faultCaseSeverity 3 ;
+    rec:start "2026-12-19T12:00:00Z"^^xsd:dateTime .

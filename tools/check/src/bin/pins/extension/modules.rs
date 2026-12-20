@@ -113,7 +113,14 @@ pub(super) const OPERATIONS: Module = Module {
     fixtures: Fixtures {
         dir: "tests/operations",
         declarations: &[],
-        instances: &["cases", "claims", "wrong-case", "wrong-claim"],
+        instances: &[
+            "cases",
+            "claims",
+            "wrong-case",
+            "wrong-state",
+            "wrong-revision",
+            "wrong-claim",
+        ],
     },
 };
 

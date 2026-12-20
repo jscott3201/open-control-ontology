@@ -11,6 +11,7 @@
 <urn:test:supply-setpoint> a brick:Supply_Air_Temperature_Setpoint .
 <urn:test:level:operator> a oco:Claim_Level ;
     oco:levelRank 30 .
+<urn:test:holder> a rec:Agent .
 
 # No facts at all.
 <urn:test:claim:empty> a oco:Command_Claim .
@@ -38,7 +39,38 @@
     rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
     oco:claimOutcome oco:ClaimRefused .
 <urn:test:level:unranked> a oco:Claim_Level ;
-    oco:bacnetPriority 17 .
+    oco:levelBacnetPriority 17 .
 <urn:test:level:text> a oco:Claim_Level ;
     oco:levelRank "1" ;
-    oco:bacnetPriority 0 .
+    oco:levelBacnetPriority 0 .
+
+# Each of these claims is whole and breaks one rule.
+
+# Released after its expiry.
+<urn:test:claim:late> a oco:Command_Claim ;
+    rec:targetPoint <urn:test:supply-setpoint> ;
+    oco:claimHolder <urn:test:holder> ;
+    oco:claimLevel <urn:test:level:operator> ;
+    rec:value 13.5 ;
+    rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
+    rec:end "2026-12-19T15:00:00+00:00"^^xsd:dateTime ;
+    oco:claimExpiry "2026-12-19T14:00:00+00:00"^^xsd:dateTime ;
+    oco:claimOutcome oco:ClaimApplied .
+
+# A value in free text.
+<urn:test:claim:text> a oco:Command_Claim ;
+    rec:targetPoint <urn:test:supply-setpoint> ;
+    oco:claimHolder <urn:test:holder> ;
+    oco:claimLevel <urn:test:level:operator> ;
+    rec:value "warm"@en ;
+    rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
+    oco:claimOutcome oco:ClaimRefused .
+
+# A point that is a blank node, which a host cannot address.
+<urn:test:claim:blank> a oco:Command_Claim ;
+    rec:targetPoint [ a brick:Supply_Air_Temperature_Setpoint ] ;
+    oco:claimHolder <urn:test:holder> ;
+    oco:claimLevel <urn:test:level:operator> ;
+    rec:value 13.5 ;
+    rec:start "2026-12-19T12:00:00+00:00"^^xsd:dateTime ;
+    oco:claimOutcome oco:ClaimFailed .

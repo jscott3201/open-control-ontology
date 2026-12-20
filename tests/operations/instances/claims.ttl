@@ -12,14 +12,14 @@
 # it writes to BACnet.
 <urn:test:level:operator> a oco:Claim_Level ;
     oco:levelRank 30 ;
-    oco:bacnetPriority 8 .
+    oco:levelBacnetPriority 8 .
 <urn:test:level:optimizer> a oco:Claim_Level ;
     oco:levelRank 10 ;
-    oco:bacnetPriority 16 .
+    oco:levelBacnetPriority 16 .
 <urn:test:level:internal> a oco:Claim_Level ;
     oco:levelRank 1 .
 
-# Holders are IRIs, never names.
+# Holders are IRIs, never names; a schedule is typed rec:Agent too.
 <urn:test:holder:person> a rec:Person .
 <urn:test:holder:optimizer> a rec:Agent .
 <urn:test:holder:schedule> a rec:Agent .
@@ -53,5 +53,16 @@
     rec:end "2026-12-19T18:00:00Z"^^xsd:dateTime ;
     oco:claimExpiry "2026-12-19T20:00:00Z"^^xsd:dateTime ;
     oco:claimOutcome oco:ClaimUnknown .
+
+# Released at its expiry, the latest time it may end.
+<urn:test:claim:override> a oco:Command_Claim ;
+    rec:targetPoint <urn:test:fan-command> ;
+    oco:claimHolder <urn:test:holder:optimizer> ;
+    oco:claimLevel <urn:test:level:optimizer> ;
+    rec:value 0 ;
+    rec:start "2026-12-19T08:00:00Z"^^xsd:dateTime ;
+    rec:end "2026-12-19T09:00:00Z"^^xsd:dateTime ;
+    oco:claimExpiry "2026-12-19T09:00:00Z"^^xsd:dateTime ;
+    oco:claimOutcome oco:ClaimShadowed .
 
 oco:ClaimApplied a oco:Claim_Outcome .
